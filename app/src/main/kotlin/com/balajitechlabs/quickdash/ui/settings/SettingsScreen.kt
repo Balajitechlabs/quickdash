@@ -38,12 +38,12 @@ import dev.chrisbanes.haze.hazeSource
 @Composable
 fun SettingsScreen(
     prefs: QuickDashPrefs,
+    hazeState: HazeState,
     onOpenAppearance: () -> Unit,
     onReplayOnboarding: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
-    val hazeState = remember { HazeState() }
 
     val paletteLabel = when (prefs.themeColorSeed) {
         THEME_SEED_SYSTEM -> "Dynamic"
@@ -56,21 +56,13 @@ fun SettingsScreen(
         append(" · $paletteLabel")
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        QuickDashAnimatedBackground(
-            stepIndex = 0,
-            ambientDrift = true,
-            modifier = Modifier
-                .fillMaxSize()
-                .hazeSource(state = hazeState),
-        )
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-        ) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
@@ -141,7 +133,6 @@ fun SettingsScreen(
                         subtitle = "Flavor: ${BuildConfig.FLAVOR} · Zero trackers · On-device",
                         badgeLabel = "QD",
                         badgeColors = extras.badgeMint,
-                        badgeDrawableRes = R.drawable.ic_launcher_monochrome,
                     )
                 }
             }
@@ -156,7 +147,6 @@ fun SettingsScreen(
                 }
             }
         }
-    }
 }
 
 @Composable

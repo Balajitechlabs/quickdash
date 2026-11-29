@@ -623,7 +623,6 @@ private fun SetupWelcomeStep(
     SetupStepScaffold(
         stepIndex = 0,
         heroIcon = Icons.Rounded.Bolt,
-        heroDrawableRes = R.drawable.ic_launcher_monochrome,
         heroShapeKind = 0,
         badgeText = stringResource(R.string.onboarding_step1_badge),
         title = stringResource(R.string.onboarding_step1_title),

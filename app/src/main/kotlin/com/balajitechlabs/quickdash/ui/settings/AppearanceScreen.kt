@@ -74,6 +74,7 @@ import dev.chrisbanes.haze.hazeSource
 @Composable
 fun AppearanceScreen(
     prefs: QuickDashPrefs,
+    hazeState: HazeState,
     onBack: () -> Unit,
     onSelectThemeMode: (ThemeMode) -> Unit,
     onToggleAmoled: (Boolean) -> Unit,
@@ -81,21 +82,12 @@ fun AppearanceScreen(
 ) {
     val scheme = MaterialTheme.colorScheme
     val effectiveDark = isQuickDashDarkTheme()
-    val hazeState = remember { HazeState() }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        QuickDashAnimatedBackground(
-            stepIndex = 2,
-            ambientDrift = true,
-            modifier = Modifier
-                .fillMaxSize()
-                .hazeSource(state = hazeState),
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding(),
-        ) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding(),
+    ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -189,7 +181,6 @@ fun AppearanceScreen(
                 item { Spacer(Modifier.height(16.dp)) }
             }
         }
-    }
 }
 
 @Composable
@@ -228,31 +219,12 @@ private fun LiveThemePreviewCard(prefs: QuickDashPrefs) {
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(28.dp)
-                                        .clip(CircleShape)
-                                        .background(previewScheme.primaryContainer),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_launcher_monochrome),
-                                        contentDescription = null,
-                                        tint = previewScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(22.dp),
-                                    )
-                                }
-                                Text(
-                                    "QuickDash",
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = previewScheme.onBackground,
-                                )
-                            }
+                            Text(
+                                "QuickDash",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = previewScheme.onBackground,
+                            )
                             Surface(shape = CircleShape, color = previewScheme.primaryContainer) {
                                 Text(
                                     prefs.themeMode.label,

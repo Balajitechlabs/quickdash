@@ -6,25 +6,36 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
+import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
+
+private val SmoothEase = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
 
 private enum class AppDestination {
     SETTINGS,
@@ -58,37 +69,61 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 } else {
+                    val hazeState = remember { HazeState() }
                     BackHandler(enabled = destination == AppDestination.APPEARANCE) {
                         destination = AppDestination.SETTINGS
                     }
-                    AnimatedContent(
-                        targetState = destination,
-                        transitionSpec = {
-                            if (targetState == AppDestination.APPEARANCE) {
-                                (slideInHorizontally(tween(280)) { it / 4 } + fadeIn(tween(240)))
-                                    .togetherWith(slideOutHorizontally(tween(220)) { -it / 4 } + fadeOut(tween(160)))
-                            } else {
-                                (slideInHorizontally(tween(280)) { -it / 4 } + fadeIn(tween(240)))
-                                    .togetherWith(slideOutHorizontally(tween(220)) { it / 4 } + fadeOut(tween(160)))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background),
+                    ) {
+                        QuickDashAnimatedBackground(
+                            stepIndex = if (destination == AppDestination.APPEARANCE) 2 else 0,
+                            ambientDrift = true,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .hazeSource(state = hazeState),
+                        )
+                        AnimatedContent(
+                            targetState = destination,
+                            transitionSpec = {
+                                if (targetState == AppDestination.APPEARANCE) {
+                                    (slideInHorizontally(tween(340, easing = SmoothEase)) { it / 5 } +
+                                        fadeIn(tween(280, easing = SmoothEase)))
+                                        .togetherWith(
+                                            slideOutHorizontally(tween(260, easing = SmoothEase)) { -it / 5 } +
+                                                fadeOut(tween(200)),
+                                        )
+                                } else {
+                                    (slideInHorizontally(tween(340, easing = SmoothEase)) { -it / 5 } +
+                                        fadeIn(tween(280, easing = SmoothEase)))
+                                        .togetherWith(
+                                            slideOutHorizontally(tween(260, easing = SmoothEase)) { it / 5 } +
+                                                fadeOut(tween(200)),
+                                        )
+                                }
+                            },
+                            label = "settings_nav",
+                        ) { screen ->
+                            when (screen) {
+                                AppDestination.SETTINGS -> SettingsScreen(
+                                    prefs = prefs,
+                                    hazeState = hazeState,
+                                    onOpenAppearance = { destination = AppDestination.APPEARANCE },
+                                    onReplayOnboarding = {
+                                        scope.launch { store.setOnboardingCompleted(false) }
+                                    },
+                                )
+                                AppDestination.APPEARANCE -> AppearanceScreen(
+                                    prefs = prefs,
+                                    hazeState = hazeState,
+                                    onBack = { destination = AppDestination.SETTINGS },
+                                    onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
+                                    onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
+                                    onSelectSeed = { seed -> scope.launch { store.setThemeColorSeed(seed) } },
+                                )
                             }
-                        },
-                        label = "settings_nav",
-                    ) { screen ->
-                        when (screen) {
-                            AppDestination.SETTINGS -> SettingsScreen(
-                                prefs = prefs,
-                                onOpenAppearance = { destination = AppDestination.APPEARANCE },
-                                onReplayOnboarding = {
-                                    scope.launch { store.setOnboardingCompleted(false) }
-                                },
-                            )
-                            AppDestination.APPEARANCE -> AppearanceScreen(
-                                prefs = prefs,
-                                onBack = { destination = AppDestination.SETTINGS },
-                                onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
-                                onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
-                                onSelectSeed = { seed -> scope.launch { store.setThemeColorSeed(seed) } },
-                            )
                         }
                     }
                 }
