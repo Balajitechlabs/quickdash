@@ -1,3 +1,69 @@
 <resources>
     <string name="app_name">QuickDash</string>
+
+    <!-- Onboarding: Common -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_back">← Back</string>
+    <string name="onboarding_get_started">Get Started →</string>
+    <string name="onboarding_next_looks">Next: Looks &amp; Triggers →</string>
+    <string name="onboarding_finish">Finish Setup ✓</string>
+
+    <!-- Onboarding: Step 1 (Welcome) -->
+    <string name="onboarding_step1_badge">WELCOME TO QUICKDASH</string>
+    <string name="onboarding_step1_title">One Gesture.\nEvery Useful Tool.</string>
+    <string name="onboarding_step1_message">Open QuickDash on top of any app to scan QR codes, pay with UPI, clean links, or control phone apps without leaving your screen.</string>
+    <string name="onboarding_step1_preview_header">TAP A TOOL TO PREVIEW HOW IT FLOATS</string>
+    <string name="onboarding_tool_pw_code">PW</string>
+    <string name="onboarding_tool_pw_label">Power Tools · Freeze or stop apps</string>
+    <string name="onboarding_tool_pw_cmd">Freeze background apps · Free up RAM</string>
+    <string name="onboarding_tool_pw_action">Run</string>
+    <string name="onboarding_tool_tx_code">TX</string>
+    <string name="onboarding_tool_tx_label">Text Helper · Clean links &amp; decode</string>
+    <string name="onboarding_tool_tx_cmd">Clean link · Tracking tags removed</string>
+    <string name="onboarding_tool_tx_action">Copy</string>
+    <string name="onboarding_tool_qr_code">QR</string>
+    <string name="onboarding_tool_qr_label">Quick Collect · Show your UPI QR</string>
+    <string name="onboarding_tool_qr_cmd">upi://pay?pa=quickdash@upi</string>
+    <string name="onboarding_tool_qr_action">Show QR</string>
+
+    <!-- Onboarding: Step 2 (Permissions) -->
+    <string name="onboarding_step2_badge">STEP 2 OF 3 · ACCESS</string>
+    <string name="onboarding_step2_title">Allow Access\nOnce</string>
+    <string name="onboarding_step2_message">QuickDash only asks for what it needs to float over apps. Everything stays strictly on your phone.</string>
+    <string name="onboarding_perm_overlay_title">Show Over Other Apps</string>
+    <string name="onboarding_perm_overlay_sub">Lets the floating pills and search bar appear anywhere</string>
+    <string name="onboarding_perm_overlay_badge">OV</string>
+    <string name="onboarding_perm_allowed">Allowed</string>
+    <string name="onboarding_perm_allow">Allow</string>
+    <string name="onboarding_perm_shizuku_title">Shizuku (Optional Power Mode)</string>
+    <string name="onboarding_perm_shizuku_sub">Lets you freeze apps, block tracking, and tweak settings</string>
+    <string name="onboarding_perm_shizuku_badge">SH</string>
+    <string name="onboarding_perm_connected">Connected</string>
+    <string name="onboarding_perm_connect">Connect</string>
+    <string name="onboarding_perm_text_title">Text Selection Button</string>
+    <string name="onboarding_perm_text_sub">Adds QuickDash right inside your Copy | Cut menu</string>
+    <string name="onboarding_perm_text_badge">TX</string>
+    <string name="onboarding_perm_ready">Ready</string>
+    <string name="onboarding_perm_shizuku_hint">Don\'t have Shizuku? You can skip it now and turn it on anytime in Settings.</string>
+
+    <!-- Onboarding: Step 3 (Looks & Triggers) -->
+    <string name="onboarding_step3_badge">STEP 3 OF 3 · LOOKS &amp; TRIGGERS</string>
+    <string name="onboarding_step3_title">Pick Style &amp;\nTriggers</string>
+    <string name="onboarding_step3_message">After setup, tapping the QuickDash app icon opens only Settings. Summon tools anytime using your triggers.</string>
+    <string name="onboarding_theme_mode_header">THEME MODE</string>
+    <string name="onboarding_oled_black">OLED Pitch Black</string>
+    <string name="onboarding_triggers_header">OPEN QUICKDASH BY</string>
+    <string name="onboarding_trigger_bubble">Bubble</string>
+    <string name="onboarding_trigger_shake">Shake</string>
+    <string name="onboarding_trigger_tilt">Tilt</string>
+    <string name="onboarding_trigger_native">Native</string>
+    <string name="onboarding_pills_header">QUICK PILLS (%1$d/5)</string>
+    <string name="onboarding_pill_quick_collect">Quick Collect</string>
+    <string name="onboarding_pill_power_tools">Power Tools</string>
+    <string name="onboarding_pill_freeze_apps">Freeze Apps</string>
+    <string name="onboarding_pill_scan_qr">Scan QR</string>
+    <string name="onboarding_pill_text_tools">Text Tools</string>
+    <string name="onboarding_pill_network_check">Network Check</string>
+    <string name="onboarding_pill_selected">✓ %1$s</string>
+    <string name="onboarding_pill_unselected">+ %1$s</string>
 </resources>

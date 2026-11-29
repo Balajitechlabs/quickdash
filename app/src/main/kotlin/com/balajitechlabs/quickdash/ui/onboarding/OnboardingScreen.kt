@@ -5,10 +5,17 @@ import android.net.Uri
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -19,9 +26,12 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,12 +86,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeMode
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
@@ -92,6 +104,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -276,12 +289,46 @@ private fun SetupStepScaffold(
 
     val heroScale = remember(stepIndex) { Animatable(0.4f) }
     val heroRotation = remember(stepIndex) { Animatable(-40f) }
+    val titleReveal = remember(stepIndex) { Animatable(0f) }
+    val cardReveal = remember(stepIndex) { Animatable(0f) }
+    val ctaReveal = remember(stepIndex) { Animatable(0f) }
     var heroCenter by remember { mutableStateOf(Offset.Zero) }
+
+    val pulseTransition = rememberInfiniteTransition(label = "heroHalo")
+    val haloScale by pulseTransition.animateFloat(
+        initialValue = 1.0f,
+        targetValue = 1.24f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200, easing = EmphasizedDecelerate),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "haloScale",
+    )
+    val haloAlpha by pulseTransition.animateFloat(
+        initialValue = 0.28f,
+        targetValue = 0.06f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200, easing = EmphasizedDecelerate),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "haloAlpha",
+    )
+
     LaunchedEffect(stepIndex) {
-        heroScale.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 360f))
-    }
-    LaunchedEffect(stepIndex) {
-        heroRotation.animateTo(0f, spring(dampingRatio = 0.68f, stiffness = 300f))
+        launch { heroScale.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 360f)) }
+        launch { heroRotation.animateTo(0f, spring(dampingRatio = 0.68f, stiffness = 300f)) }
+        launch {
+            delay(50)
+            titleReveal.animateTo(1f, tween(340, easing = EmphasizedDecelerate))
+        }
+        launch {
+            delay(130)
+            cardReveal.animateTo(1f, tween(380, easing = EmphasizedDecelerate))
+        }
+        launch {
+            delay(200)
+            ctaReveal.animateTo(1f, tween(360, easing = EmphasizedDecelerate))
+        }
     }
 
     Column(
@@ -315,21 +362,47 @@ private fun SetupStepScaffold(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     repeat(3) { index ->
                         val active = index == stepIndex
+                        val dotWidth by animateDpAsState(
+                            targetValue = if (active) 26.dp else 7.dp,
+                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+                            label = "dotWidth$index",
+                        )
+                        val dotColor by animateColorAsState(
+                            targetValue = if (active) scheme.primary else scheme.outline.copy(alpha = 0.65f),
+                            animationSpec = tween(250),
+                            label = "dotColor$index",
+                        )
                         Box(
                             modifier = Modifier
-                                .width(if (active) 24.dp else 6.dp)
-                                .height(6.dp)
+                                .width(dotWidth)
+                                .height(7.dp)
                                 .clip(CircleShape)
-                                .background(if (active) scheme.primary else scheme.outline),
+                                .background(dotColor),
                         )
                     }
                 }
             }
 
-            // Interactive Material 3 Expressive Hero Shape (drag to spin + spring snap-back)
+            // Interactive Material 3 Expressive Hero Orb with ambient halo + drag-to-spin
             Box(
-                modifier = Modifier
-                    .size(68.dp)
+                modifier = Modifier.size(84.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(72.dp)
+                        .graphicsLayer {
+                            scaleX = haloScale * heroScale.value
+                            scaleY = haloScale * heroScale.value
+                            rotationZ = heroRotation.value * 0.4f
+                            alpha = haloAlpha
+                        }
+                        .clip(shape)
+                        .background(scheme.primary),
+                )
+                Box(
+                    modifier = Modifier
+                        .size(68.dp)
                     .onSizeChanged {
                         heroCenter = Offset(it.width / 2f, it.height / 2f)
                     }
@@ -435,8 +508,15 @@ private fun SetupStepScaffold(
                     modifier = Modifier.size(30.dp),
                 )
             }
+            }
 
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(
+                modifier = Modifier.graphicsLayer {
+                    alpha = titleReveal.value
+                    translationY = (1f - titleReveal.value) * 28f
+                },
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Text(
                     text = title,
                     fontSize = 28.sp,
@@ -452,13 +532,34 @@ private fun SetupStepScaffold(
                 )
             }
 
-            // Frosted Glass Content Container
+            // Frosted Glass Content Container with subtle luminous rim border
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .graphicsLayer {
+                        alpha = cardReveal.value
+                        translationY = (1f - cardReveal.value) * 36f
+                    }
                     .clip(RoundedCornerShape(28.dp))
                     .hazeBlur(input = HazeInput.Backdrop(hazeState), style = HazeMaterials.ultraThin())
                     .background(scheme.surfaceContainerLow.copy(alpha = 0.72f))
+                    .animateContentSize(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow,
+                        ),
+                    )
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.linearGradient(
+                            listOf(
+                                scheme.onSurface.copy(alpha = 0.16f),
+                                scheme.primary.copy(alpha = 0.14f),
+                                scheme.onSurface.copy(alpha = 0.04f),
+                            ),
+                        ),
+                        shape = RoundedCornerShape(28.dp),
+                    )
                     .padding(14.dp),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -469,8 +570,28 @@ private fun SetupStepScaffold(
 
         Spacer(Modifier.height(12.dp))
 
+        val secondaryInteraction = remember { MutableInteractionSource() }
+        val primaryInteraction = remember { MutableInteractionSource() }
+        val secondaryPressed by secondaryInteraction.collectIsPressedAsState()
+        val primaryPressed by primaryInteraction.collectIsPressedAsState()
+        val secondaryScale by animateFloatAsState(
+            targetValue = if (secondaryPressed) 0.94f else 1f,
+            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+            label = "secondaryBtnScale",
+        )
+        val primaryScale by animateFloatAsState(
+            targetValue = if (primaryPressed) 0.96f else 1f,
+            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+            label = "primaryBtnScale",
+        )
+
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    alpha = ctaReveal.value
+                    translationY = (1f - ctaReveal.value) * 24f
+                },
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             FilledTonalButton(
@@ -478,7 +599,13 @@ private fun SetupStepScaffold(
                     view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     onSecondaryClick()
                 },
-                modifier = Modifier.height(54.dp),
+                interactionSource = secondaryInteraction,
+                modifier = Modifier
+                    .height(54.dp)
+                    .graphicsLayer {
+                        scaleX = secondaryScale
+                        scaleY = secondaryScale
+                    },
                 shape = CircleShape,
             ) {
                 Text(secondaryButtonText, fontWeight = FontWeight.SemiBold)
@@ -488,9 +615,14 @@ private fun SetupStepScaffold(
                     view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     onPrimaryClick()
                 },
+                interactionSource = primaryInteraction,
                 modifier = Modifier
                     .weight(1f)
-                    .height(54.dp),
+                    .height(54.dp)
+                    .graphicsLayer {
+                        scaleX = primaryScale
+                        scaleY = primaryScale
+                    },
                 shape = CircleShape,
             ) {
                 Text(primaryButtonText, fontWeight = FontWeight.Bold)
@@ -505,38 +637,73 @@ private fun SetupWelcomeStep(
     onSkip: () -> Unit,
     onNext: () -> Unit,
 ) {
+    val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
+    var selectedTool by remember { mutableIntStateOf(0) }
+
+    val tools = listOf(
+        Triple(stringResource(R.string.onboarding_tool_pw_code), stringResource(R.string.onboarding_tool_pw_label), extras.badgeSky),
+        Triple(stringResource(R.string.onboarding_tool_tx_code), stringResource(R.string.onboarding_tool_tx_label), extras.badgeLavender),
+        Triple(stringResource(R.string.onboarding_tool_qr_code), stringResource(R.string.onboarding_tool_qr_label), extras.badgeMint),
+    )
+    val previews = listOf(
+        stringResource(R.string.onboarding_tool_pw_cmd) to stringResource(R.string.onboarding_tool_pw_action),
+        stringResource(R.string.onboarding_tool_tx_cmd) to stringResource(R.string.onboarding_tool_tx_action),
+        stringResource(R.string.onboarding_tool_qr_cmd) to stringResource(R.string.onboarding_tool_qr_action),
+    )
 
     SetupStepScaffold(
         stepIndex = 0,
         heroIcon = Icons.Rounded.Bolt,
         heroShapeKind = 0,
-        badgeText = "WELCOME TO QUICKDASH",
-        title = "One Gesture.\nEvery Useful Tool.",
-        message = "Open QuickDash on top of any app to scan QR codes, pay with UPI, clean links, or control phone apps without leaving your screen.",
-        secondaryButtonText = "Skip",
-        primaryButtonText = "Get Started →",
+        badgeText = stringResource(R.string.onboarding_step1_badge),
+        title = stringResource(R.string.onboarding_step1_title),
+        message = stringResource(R.string.onboarding_step1_message),
+        secondaryButtonText = stringResource(R.string.onboarding_skip),
+        primaryButtonText = stringResource(R.string.onboarding_get_started),
         onSecondaryClick = onSkip,
         onPrimaryClick = onNext,
         hazeState = hazeState,
     ) {
         Text(
-            text = "HOW IT FLOATS OVER ANY APP",
+            text = stringResource(R.string.onboarding_step1_preview_header),
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.8.sp,
             color = scheme.primary,
         )
 
-        listOf(
-            Triple("PW", "Power Tools · Freeze or stop apps", extras.badgeSky),
-            Triple("TX", "Text Helper · Clean links & decode", extras.badgeLavender),
-            Triple("QR", "Quick Collect · Show your UPI QR", extras.badgeMint),
-        ).forEach { (code, label, badge) ->
-            Surface(shape = CircleShape, color = scheme.surfaceContainerHigh) {
+        tools.forEachIndexed { index, (code, label, badge) ->
+            val selected = selectedTool == index
+            val rowBg by animateColorAsState(
+                targetValue = if (selected) scheme.primaryContainer.copy(alpha = 0.7f) else scheme.surfaceContainerHigh,
+                animationSpec = tween(220),
+                label = "toolRowBg$index",
+            )
+            val rowScale by animateFloatAsState(
+                targetValue = if (selected) 1.02f else 1f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                label = "toolRowScale$index",
+            )
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        scaleX = rowScale
+                        scaleY = rowScale
+                    }
+                    .clip(CircleShape)
+                    .clickable {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        selectedTool = index
+                    },
+                shape = CircleShape,
+                color = rowBg,
+                border = if (selected) BorderStroke(1.dp, scheme.primary.copy(alpha = 0.45f)) else null,
+            ) {
                 Row(
-                    modifier = Modifier.padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                    modifier = Modifier.padding(start = 6.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
@@ -549,7 +716,12 @@ private fun SetupWelcomeStep(
                         Text(code, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = badge.content)
                     }
                     Spacer(Modifier.width(9.dp))
-                    Text(label, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = scheme.onSurface)
+                    Text(
+                        text = label,
+                        fontSize = 12.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
+                    )
                 }
             }
         }
@@ -559,20 +731,38 @@ private fun SetupWelcomeStep(
             shape = RoundedCornerShape(18.dp),
             color = scheme.surfaceContainerHighest,
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Search any tool or type here...", fontSize = 12.sp, color = scheme.onSurfaceVariant)
-                Surface(shape = CircleShape, color = scheme.primary) {
+            AnimatedContent(
+                targetState = selectedTool,
+                transitionSpec = {
+                    (fadeIn(tween(200)) + slideInHorizontally { it / 5 })
+                        .togetherWith(fadeOut(tween(150)) + slideOutHorizontally { -it / 5 })
+                },
+                label = "commandPreview",
+            ) { idx ->
+                val (cmdText, actionText) = previews[idx]
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        "Run",
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = scheme.onPrimary,
+                        text = cmdText,
+                        fontSize = 12.sp,
+                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
                     )
+                    Spacer(Modifier.width(8.dp))
+                    Surface(shape = CircleShape, color = scheme.primary) {
+                        Text(
+                            actionText,
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 4.dp),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = scheme.onPrimary,
+                        )
+                    }
                 }
             }
         }
@@ -589,6 +779,7 @@ private fun SetupPermissionsStep(
     onBack: () -> Unit,
     onNext: () -> Unit,
 ) {
+    val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
 
@@ -596,46 +787,52 @@ private fun SetupPermissionsStep(
         stepIndex = 1,
         heroIcon = Icons.Rounded.Lock,
         heroShapeKind = 1,
-        badgeText = "STEP 2 OF 3 · ACCESS",
-        title = "Allow Access\nOnce",
-        message = "QuickDash only asks for what it needs to float over apps. Everything stays strictly on your phone.",
-        secondaryButtonText = "← Back",
-        primaryButtonText = "Next: Looks & Triggers →",
+        badgeText = stringResource(R.string.onboarding_step2_badge),
+        title = stringResource(R.string.onboarding_step2_title),
+        message = stringResource(R.string.onboarding_step2_message),
+        secondaryButtonText = stringResource(R.string.onboarding_back),
+        primaryButtonText = stringResource(R.string.onboarding_next_looks),
         onSecondaryClick = onBack,
         onPrimaryClick = onNext,
         hazeState = hazeState,
     ) {
         SegmentedCardGroup {
             SegmentedItemCard(
-                title = "Show Over Other Apps",
-                subtitle = "Lets the floating pills and search bar appear anywhere",
-                badgeLabel = "OV",
+                title = stringResource(R.string.onboarding_perm_overlay_title),
+                subtitle = stringResource(R.string.onboarding_perm_overlay_sub),
+                badgeLabel = stringResource(R.string.onboarding_perm_overlay_badge),
                 badgeColors = extras.badgeMint,
-                trailingText = if (hasOverlay) "Allowed" else "Allow",
+                trailingText = stringResource(if (hasOverlay) R.string.onboarding_perm_allowed else R.string.onboarding_perm_allow),
                 isGranted = hasOverlay,
-                onClick = onGrantOverlay,
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    onGrantOverlay()
+                },
             )
             SegmentedItemCard(
-                title = "Shizuku (Optional Power Mode)",
-                subtitle = "Lets you freeze apps, block tracking, and tweak settings",
-                badgeLabel = "SH",
+                title = stringResource(R.string.onboarding_perm_shizuku_title),
+                subtitle = stringResource(R.string.onboarding_perm_shizuku_sub),
+                badgeLabel = stringResource(R.string.onboarding_perm_shizuku_badge),
                 badgeColors = extras.badgeSky,
-                trailingText = if (shizukuConnected) "Connected" else "Connect",
+                trailingText = stringResource(if (shizukuConnected) R.string.onboarding_perm_connected else R.string.onboarding_perm_connect),
                 isGranted = shizukuConnected,
-                onClick = onToggleShizuku,
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    onToggleShizuku()
+                },
             )
             SegmentedItemCard(
-                title = "Text Selection Button",
-                subtitle = "Adds QuickDash right inside your Copy | Cut menu",
-                badgeLabel = "TX",
+                title = stringResource(R.string.onboarding_perm_text_title),
+                subtitle = stringResource(R.string.onboarding_perm_text_sub),
+                badgeLabel = stringResource(R.string.onboarding_perm_text_badge),
                 badgeColors = extras.badgeLavender,
-                trailingText = "Ready",
+                trailingText = stringResource(R.string.onboarding_perm_ready),
                 isGranted = true,
             )
         }
 
         Text(
-            text = "Don't have Shizuku? You can skip it now and turn it on anytime in Settings.",
+            text = stringResource(R.string.onboarding_perm_shizuku_hint),
             fontSize = 12.sp,
             color = scheme.onSurfaceVariant,
         )
@@ -656,25 +853,41 @@ private fun SetupLooksAndTriggersStep(
     onBack: () -> Unit,
     onFinish: () -> Unit,
 ) {
+    val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
+
+    val triggerOptions = listOf(
+        "Bubble" to stringResource(R.string.onboarding_trigger_bubble),
+        "Shake" to stringResource(R.string.onboarding_trigger_shake),
+        "Tilt" to stringResource(R.string.onboarding_trigger_tilt),
+        "Native" to stringResource(R.string.onboarding_trigger_native),
+    )
+    val pillOptions = listOf(
+        Triple("Quick Collect", stringResource(R.string.onboarding_pill_quick_collect), extras.badgeMint),
+        Triple("Power Tools", stringResource(R.string.onboarding_pill_power_tools), extras.badgeSky),
+        Triple("Freeze Apps", stringResource(R.string.onboarding_pill_freeze_apps), extras.badgeRose),
+        Triple("Scan QR", stringResource(R.string.onboarding_pill_scan_qr), extras.badgeAmber),
+        Triple("Text Tools", stringResource(R.string.onboarding_pill_text_tools), extras.badgeLavender),
+        Triple("Network Check", stringResource(R.string.onboarding_pill_network_check), extras.badgeSky),
+    )
 
     SetupStepScaffold(
         stepIndex = 2,
         heroIcon = Icons.Rounded.Tune,
         heroShapeKind = 2,
-        badgeText = "STEP 3 OF 3 · LOOKS & TRIGGERS",
-        title = "Pick Style &\nTriggers",
-        message = "After setup, tapping the QuickDash app icon opens only Settings. Summon tools anytime using your triggers.",
-        secondaryButtonText = "← Back",
-        primaryButtonText = "Finish Setup ✓",
+        badgeText = stringResource(R.string.onboarding_step3_badge),
+        title = stringResource(R.string.onboarding_step3_title),
+        message = stringResource(R.string.onboarding_step3_message),
+        secondaryButtonText = stringResource(R.string.onboarding_back),
+        primaryButtonText = stringResource(R.string.onboarding_finish),
         onSecondaryClick = onBack,
         onPrimaryClick = onFinish,
         hazeState = hazeState,
     ) {
         // Theme mode selector right inside onboarding
         Text(
-            text = "THEME MODE",
+            text = stringResource(R.string.onboarding_theme_mode_header),
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.8.sp,
@@ -686,13 +899,30 @@ private fun SetupLooksAndTriggersStep(
         ) {
             ThemeMode.entries.forEach { mode ->
                 val active = prefs.themeMode == mode
+                val chipColor by animateColorAsState(
+                    targetValue = if (active) scheme.primary else scheme.surfaceContainerHigh,
+                    animationSpec = tween(220),
+                    label = "themeModeBg_${mode.name}",
+                )
+                val chipScale by animateFloatAsState(
+                    targetValue = if (active) 1.03f else 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                    label = "themeModeScale_${mode.name}",
+                )
                 Surface(
                     modifier = Modifier
                         .weight(1f)
+                        .graphicsLayer {
+                            scaleX = chipScale
+                            scaleY = chipScale
+                        }
                         .clip(CircleShape)
-                        .clickable { onSelectThemeMode(mode) },
+                        .clickable {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            onSelectThemeMode(mode)
+                        },
                     shape = CircleShape,
-                    color = if (active) scheme.primary else scheme.surfaceContainerHigh,
+                    color = chipColor,
                 ) {
                     Box(modifier = Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                         Text(
@@ -711,12 +941,18 @@ private fun SetupLooksAndTriggersStep(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("OLED Pitch Black", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = scheme.onSurface)
-            Switch(checked = prefs.amoledMode, onCheckedChange = onToggleAmoled)
+            Text(stringResource(R.string.onboarding_oled_black), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = scheme.onSurface)
+            Switch(
+                checked = prefs.amoledMode,
+                onCheckedChange = {
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    onToggleAmoled(it)
+                },
+            )
         }
 
         Text(
-            text = "OPEN QUICKDASH BY",
+            text = stringResource(R.string.onboarding_triggers_header),
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.8.sp,
@@ -726,15 +962,32 @@ private fun SetupLooksAndTriggersStep(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf("Bubble", "Shake", "Tilt", "Native").forEach { label ->
-                val active = label in selectedTriggers
+            triggerOptions.forEach { (key, label) ->
+                val active = key in selectedTriggers
+                val triggerColor by animateColorAsState(
+                    targetValue = if (active) scheme.primaryContainer else scheme.surfaceContainerHigh,
+                    animationSpec = tween(200),
+                    label = "triggerBg_$key",
+                )
+                val triggerScale by animateFloatAsState(
+                    targetValue = if (active) 1.03f else 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                    label = "triggerScale_$key",
+                )
                 Surface(
                     modifier = Modifier
                         .weight(1f)
+                        .graphicsLayer {
+                            scaleX = triggerScale
+                            scaleY = triggerScale
+                        }
                         .clip(RoundedCornerShape(14.dp))
-                        .clickable { onToggleTrigger(label) },
+                        .clickable {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            onToggleTrigger(key)
+                        },
                     shape = RoundedCornerShape(14.dp),
-                    color = if (active) scheme.primaryContainer else scheme.surfaceContainerHigh,
+                    color = triggerColor,
                     border = BorderStroke(1.dp, if (active) scheme.primary else scheme.outlineVariant),
                 ) {
                     Box(modifier = Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
@@ -750,7 +1003,7 @@ private fun SetupLooksAndTriggersStep(
         }
 
         Text(
-            text = "QUICK PILLS (${selectedPills.size}/5)",
+            text = stringResource(R.string.onboarding_pills_header, selectedPills.size),
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.8.sp,
@@ -760,25 +1013,38 @@ private fun SetupLooksAndTriggersStep(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf(
-                "Quick Collect" to extras.badgeMint,
-                "Power Tools" to extras.badgeSky,
-                "Freeze Apps" to extras.badgeRose,
-                "Scan QR" to extras.badgeAmber,
-                "Text Tools" to extras.badgeLavender,
-                "Network Check" to extras.badgeSky,
-            ).forEach { (name, badge) ->
-                val selected = name in selectedPills
+            pillOptions.forEach { (key, label, badge) ->
+                val selected = key in selectedPills
+                val pillColor by animateColorAsState(
+                    targetValue = if (selected) scheme.surfaceContainerHigh else scheme.surfaceContainerLow,
+                    animationSpec = tween(200),
+                    label = "pillBg_$key",
+                )
+                val pillScale by animateFloatAsState(
+                    targetValue = if (selected) 1.04f else 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                    label = "pillScale_$key",
+                )
                 Surface(
                     modifier = Modifier
+                        .graphicsLayer {
+                            scaleX = pillScale
+                            scaleY = pillScale
+                        }
                         .clip(CircleShape)
-                        .clickable { onTogglePill(name) },
+                        .clickable {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            onTogglePill(key)
+                        },
                     shape = CircleShape,
-                    color = if (selected) scheme.surfaceContainerHigh else scheme.surfaceContainerLow,
+                    color = pillColor,
                     border = BorderStroke(1.dp, if (selected) badge.container else scheme.outlineVariant),
                 ) {
                     Text(
-                        text = if (selected) "✓ $name" else "+ $name",
+                        text = stringResource(
+                            if (selected) R.string.onboarding_pill_selected else R.string.onboarding_pill_unselected,
+                            label,
+                        ),
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         fontSize = 12.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
