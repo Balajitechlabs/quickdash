@@ -6,13 +6,25 @@ plugins {
 
 android {
   namespace = "com.balajitechlabs.quickdash"
-  compileSdk = 37
+  compileSdk = 36
   defaultConfig {
     applicationId = "com.balajitechlabs.quickdash"
     minSdk = 26
-    targetSdk = 37
-    versionCode = 1
-    versionName = "1.0"
+    targetSdk = 36
+    versionCode = 527
+    versionName = "6.0.0"
+  }
+
+  flavorDimensions += "distribution"
+  productFlavors {
+    create("play") {
+      dimension = "distribution"
+    }
+    create("foss") {
+      dimension = "distribution"
+      applicationIdSuffix = ".foss"
+      versionNameSuffix = "-foss"
+    }
   }
 
   buildTypes {
@@ -28,7 +40,7 @@ android {
   buildFeatures {
     compose = true
     aidl = false
-    buildConfig = false
+    buildConfig = true
     shaders = false
   }
 
