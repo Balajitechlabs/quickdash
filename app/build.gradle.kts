@@ -6,11 +6,11 @@ plugins {
 
 android {
   namespace = "com.balajitechlabs.quickdash"
-  compileSdk = 36
+  compileSdk = 37
   defaultConfig {
     applicationId = "com.balajitechlabs.quickdash"
     minSdk = 26
-    targetSdk = 36
+    targetSdk = 37
     versionCode = 527
     versionName = "6.0.0"
   }
@@ -73,6 +73,15 @@ dependencies {
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.compose.material3)
+  implementation(libs.androidx.compose.material.icons.extended)
+  implementation(libs.androidx.graphics.shapes)
+
+  // Theme & Frosted Glass
+  implementation(libs.material.kolor)
+  implementation(libs.material.color.utilities)
+  implementation(libs.haze.blur)
+  implementation(libs.haze.blur.materials)
+  implementation(libs.androidx.datastore.preferences)
   // Tooling
   debugImplementation(libs.androidx.compose.ui.tooling)
   // Instrumented tests
