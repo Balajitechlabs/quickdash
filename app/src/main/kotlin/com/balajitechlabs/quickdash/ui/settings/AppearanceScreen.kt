@@ -40,6 +40,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +55,7 @@ import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.THEME_SEED_NEUTRAL
 import com.balajitechlabs.quickdash.data.THEME_SEED_SYSTEM
 import com.balajitechlabs.quickdash.data.ThemeMode
+import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.ui.theme.colorSchemeFromSeed
@@ -61,6 +63,11 @@ import com.balajitechlabs.quickdash.ui.theme.isQuickDashDarkTheme
 import com.balajitechlabs.quickdash.ui.theme.neutralColorScheme
 import com.balajitechlabs.quickdash.ui.theme.presetPalettes
 import com.balajitechlabs.quickdash.ui.theme.rememberQuickDashColorScheme
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.blur.materials.HazeMaterials
+import dev.chrisbanes.haze.hazeSource
 
 @Composable
 fun AppearanceScreen(
@@ -72,8 +79,16 @@ fun AppearanceScreen(
 ) {
     val scheme = MaterialTheme.colorScheme
     val effectiveDark = isQuickDashDarkTheme()
+    val hazeState = remember { HazeState() }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = scheme.background) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        QuickDashAnimatedBackground(
+            stepIndex = 2,
+            ambientDrift = true,
+            modifier = Modifier
+                .fillMaxSize()
+                .hazeSource(state = hazeState),
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -118,9 +133,12 @@ fun AppearanceScreen(
                 // OLED Pitch-Black Toggle
                 item {
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp))
+                            .hazeBlur(input = HazeInput.Backdrop(hazeState), style = HazeMaterials.ultraThin()),
                         shape = RoundedCornerShape(24.dp),
-                        color = scheme.surfaceContainer,
+                        color = scheme.surfaceContainer.copy(alpha = 0.72f),
                     ) {
                         Row(
                             modifier = Modifier

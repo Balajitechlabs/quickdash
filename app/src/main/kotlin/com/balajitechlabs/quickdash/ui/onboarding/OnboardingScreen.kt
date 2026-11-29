@@ -96,6 +96,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeMode
+import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
@@ -146,7 +147,7 @@ fun OnboardingFlow(
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Drifting animated gradient blobs behind frosted glass panels
-        SetupAnimatedBackground(
+        QuickDashAnimatedBackground(
             stepIndex = step,
             modifier = Modifier
                 .fillMaxSize()
@@ -210,55 +211,6 @@ fun OnboardingFlow(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SetupAnimatedBackground(
-    stepIndex: Int,
-    modifier: Modifier = Modifier,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val xShift by animateFloatAsState(
-        targetValue = when (stepIndex) {
-            0 -> 0.22f
-            1 -> 0.78f
-            else -> 0.45f
-        },
-        animationSpec = spring(stiffness = Spring.StiffnessVeryLow, dampingRatio = Spring.DampingRatioNoBouncy),
-        label = "blobX",
-    )
-    val yShift by animateFloatAsState(
-        targetValue = when (stepIndex) {
-            0 -> 0.18f
-            1 -> 0.34f
-            else -> 0.24f
-        },
-        animationSpec = spring(stiffness = Spring.StiffnessVeryLow, dampingRatio = Spring.DampingRatioNoBouncy),
-        label = "blobY",
-    )
-
-    Canvas(modifier = modifier.background(scheme.background)) {
-        val w = size.width
-        val h = size.height
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(scheme.primary.copy(alpha = 0.28f), Color.Transparent),
-                center = Offset(w * xShift, h * yShift),
-                radius = w * 0.75f,
-            ),
-            radius = w * 0.75f,
-            center = Offset(w * xShift, h * yShift),
-        )
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(scheme.tertiary.copy(alpha = 0.22f), Color.Transparent),
-                center = Offset(w * (1f - xShift), h * (yShift + 0.35f)),
-                radius = w * 0.65f,
-            ),
-            radius = w * 0.65f,
-            center = Offset(w * (1f - xShift), h * (yShift + 0.35f)),
-        )
     }
 }
 
@@ -796,7 +748,7 @@ private fun SetupPermissionsStep(
         onPrimaryClick = onNext,
         hazeState = hazeState,
     ) {
-        SegmentedCardGroup {
+        SegmentedCardGroup(hazeState = hazeState) {
             SegmentedItemCard(
                 title = stringResource(R.string.onboarding_perm_overlay_title),
                 subtitle = stringResource(R.string.onboarding_perm_overlay_sub),

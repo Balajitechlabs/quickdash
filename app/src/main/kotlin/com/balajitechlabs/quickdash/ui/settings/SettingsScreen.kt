@@ -1,6 +1,7 @@
 package com.balajitechlabs.quickdash.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -24,10 +26,13 @@ import com.balajitechlabs.quickdash.BuildConfig
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.THEME_SEED_NEUTRAL
 import com.balajitechlabs.quickdash.data.THEME_SEED_SYSTEM
+import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.ui.theme.presetPalettes
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 
 @Composable
 fun SettingsScreen(
@@ -37,6 +42,7 @@ fun SettingsScreen(
 ) {
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
+    val hazeState = remember { HazeState() }
 
     val paletteLabel = when (prefs.themeColorSeed) {
         THEME_SEED_SYSTEM -> "Dynamic"
@@ -49,7 +55,14 @@ fun SettingsScreen(
         append(" · $paletteLabel")
     }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = scheme.background) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        QuickDashAnimatedBackground(
+            stepIndex = 0,
+            ambientDrift = true,
+            modifier = Modifier
+                .fillMaxSize()
+                .hazeSource(state = hazeState),
+        )
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -76,7 +89,7 @@ fun SettingsScreen(
             item {
                 SectionLabel("APPEARANCE")
                 Spacer(Modifier.height(8.dp))
-                SegmentedCardGroup {
+                SegmentedCardGroup(hazeState = hazeState) {
                     SegmentedItemCard(
                         title = "Theme & Colors",
                         subtitle = appearanceSummary,
@@ -91,7 +104,7 @@ fun SettingsScreen(
             item {
                 SectionLabel("TRIGGERS & FLOATING")
                 Spacer(Modifier.height(8.dp))
-                SegmentedCardGroup {
+                SegmentedCardGroup(hazeState = hazeState) {
                     SegmentedItemCard(
                         title = "Launch Triggers",
                         subtitle = prefs.selectedTriggers.joinToString(" · ").ifEmpty { "None selected" },
@@ -121,7 +134,7 @@ fun SettingsScreen(
             item {
                 SectionLabel("ABOUT")
                 Spacer(Modifier.height(8.dp))
-                SegmentedCardGroup {
+                SegmentedCardGroup(hazeState = hazeState) {
                     SegmentedItemCard(
                         title = "QuickDash v${BuildConfig.VERSION_NAME}",
                         subtitle = "Flavor: ${BuildConfig.FLAVOR} · Zero trackers · On-device",
