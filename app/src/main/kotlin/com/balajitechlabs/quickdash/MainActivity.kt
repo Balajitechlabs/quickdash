@@ -2,11 +2,15 @@ package com.balajitechlabs.quickdash
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,9 +58,20 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 } else {
+                    BackHandler(enabled = destination == AppDestination.APPEARANCE) {
+                        destination = AppDestination.SETTINGS
+                    }
                     AnimatedContent(
                         targetState = destination,
-                        transitionSpec = { fadeIn().togetherWith(fadeOut()) },
+                        transitionSpec = {
+                            if (targetState == AppDestination.APPEARANCE) {
+                                (slideInHorizontally(tween(280)) { it / 4 } + fadeIn(tween(240)))
+                                    .togetherWith(slideOutHorizontally(tween(220)) { -it / 4 } + fadeOut(tween(160)))
+                            } else {
+                                (slideInHorizontally(tween(280)) { -it / 4 } + fadeIn(tween(240)))
+                                    .togetherWith(slideOutHorizontally(tween(220)) { it / 4 } + fadeOut(tween(160)))
+                            }
+                        },
                         label = "settings_nav",
                     ) { screen ->
                         when (screen) {

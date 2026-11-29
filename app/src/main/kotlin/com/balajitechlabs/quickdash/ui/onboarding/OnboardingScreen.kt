@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -126,6 +127,9 @@ fun OnboardingFlow(
     val hazeState = remember { HazeState() }
 
     var step by remember { mutableIntStateOf(0) }
+    BackHandler(enabled = step > 0) {
+        step -= 1
+    }
     var hasOverlayPermission by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     var shizukuConnected by remember { mutableStateOf(false) }
 
