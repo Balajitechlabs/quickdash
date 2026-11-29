@@ -86,6 +86,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -219,6 +220,7 @@ fun OnboardingFlow(
 private fun SetupStepScaffold(
     stepIndex: Int,
     heroIcon: ImageVector,
+    heroDrawableRes: Int? = null,
     heroShapeKind: Int,
     badgeText: String,
     title: String,
@@ -453,12 +455,21 @@ private fun SetupStepScaffold(
                     .background(scheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = heroIcon,
-                    contentDescription = null,
-                    tint = scheme.onPrimaryContainer,
-                    modifier = Modifier.size(30.dp),
-                )
+                if (heroDrawableRes != null) {
+                    Icon(
+                        painter = painterResource(heroDrawableRes),
+                        contentDescription = null,
+                        tint = scheme.onPrimaryContainer,
+                        modifier = Modifier.size(52.dp),
+                    )
+                } else {
+                    Icon(
+                        imageVector = heroIcon,
+                        contentDescription = null,
+                        tint = scheme.onPrimaryContainer,
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
             }
             }
 
@@ -608,6 +619,7 @@ private fun SetupWelcomeStep(
     SetupStepScaffold(
         stepIndex = 0,
         heroIcon = Icons.Rounded.Bolt,
+        heroDrawableRes = R.drawable.ic_launcher_monochrome,
         heroShapeKind = 0,
         badgeText = stringResource(R.string.onboarding_step1_badge),
         title = stringResource(R.string.onboarding_step1_title),

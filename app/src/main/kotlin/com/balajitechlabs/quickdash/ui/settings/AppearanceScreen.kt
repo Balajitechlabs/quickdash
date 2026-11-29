@@ -48,9 +48,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.THEME_SEED_NEUTRAL
 import com.balajitechlabs.quickdash.data.THEME_SEED_SYSTEM
@@ -226,12 +228,31 @@ private fun LiveThemePreviewCard(prefs: QuickDashPrefs) {
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                "QuickDash",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = previewScheme.onBackground,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .background(previewScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_launcher_monochrome),
+                                        contentDescription = null,
+                                        tint = previewScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                }
+                                Text(
+                                    "QuickDash",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = previewScheme.onBackground,
+                                )
+                            }
                             Surface(shape = CircleShape, color = previewScheme.primaryContainer) {
                                 Text(
                                     prefs.themeMode.label,

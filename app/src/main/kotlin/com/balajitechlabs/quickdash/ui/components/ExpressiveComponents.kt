@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -175,6 +177,7 @@ fun SegmentedItemCard(
     subtitle: String,
     badgeLabel: String,
     badgeColors: PastelBadgeColors,
+    badgeDrawableRes: Int? = null,
     trailingText: String? = null,
     isGranted: Boolean = false,
     onClick: () -> Unit = {},
@@ -200,12 +203,21 @@ fun SegmentedItemCard(
                     .background(badgeColors.container),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = badgeLabel,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = badgeColors.content,
-                )
+                if (badgeDrawableRes != null) {
+                    Icon(
+                        painter = painterResource(badgeDrawableRes),
+                        contentDescription = null,
+                        tint = badgeColors.content,
+                        modifier = Modifier.size(30.dp),
+                    )
+                } else {
+                    Text(
+                        text = badgeLabel,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = badgeColors.content,
+                    )
+                }
             }
 
             Spacer(Modifier.width(14.dp))

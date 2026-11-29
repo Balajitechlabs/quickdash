@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.balajitechlabs.quickdash.BuildConfig
+import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.THEME_SEED_NEUTRAL
 import com.balajitechlabs.quickdash.data.THEME_SEED_SYSTEM
@@ -140,6 +141,7 @@ fun SettingsScreen(
                         subtitle = "Flavor: ${BuildConfig.FLAVOR} · Zero trackers · On-device",
                         badgeLabel = "QD",
                         badgeColors = extras.badgeMint,
+                        badgeDrawableRes = R.drawable.ic_launcher_monochrome,
                     )
                 }
             }
