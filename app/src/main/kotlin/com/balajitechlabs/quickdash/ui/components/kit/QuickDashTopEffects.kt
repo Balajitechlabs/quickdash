@@ -224,14 +224,14 @@ fun QuickDashNeuralParticles(
  * so titles and cards dissolve cleanly to 0% opacity without darkening the background.
  */
 fun Modifier.topEdgeFadeMask(
-    extraFadeHeight: Dp = 56.dp,
+    extraFadeHeight: Dp = 78.dp,
 ): Modifier = composed {
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val fadeEndPx = with(androidx.compose.ui.platform.LocalDensity.current) {
         (statusTop + extraFadeHeight).toPx()
     }
     val fadeStartPx = with(androidx.compose.ui.platform.LocalDensity.current) {
-        (statusTop + 4.dp).toPx()
+        (statusTop + 14.dp).toPx()
     }
     this
         .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
