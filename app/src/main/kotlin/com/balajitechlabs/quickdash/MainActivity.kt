@@ -49,7 +49,7 @@ import com.balajitechlabs.quickdash.ui.components.EdgeNotificationBanner
 import com.balajitechlabs.quickdash.ui.components.EdgeNotificationOverlay
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
-import com.balajitechlabs.quickdash.ui.components.kit.QuickDashNeuralEdgeAurora
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashNeuralParticles
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopStatusFade
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopTabBar
 import com.balajitechlabs.quickdash.ui.components.liquidRipple
@@ -264,8 +264,8 @@ class MainActivity : ComponentActivity() {
                                     modifier = Modifier.align(Alignment.TopCenter),
                                 )
 
-                                // Gemini-style Neural Edge Aurora on tab/page change
-                                QuickDashNeuralEdgeAurora(
+                                // Neural Expressive particle dots around top nav pill on tab/page change
+                                QuickDashNeuralParticles(
                                     trigger = tabGlowTrigger,
                                 )
 

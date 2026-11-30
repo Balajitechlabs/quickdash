@@ -24,8 +24,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,6 +33,11 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
 import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlinx.coroutines.launch
 
 private val SmoothEaseOut = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
@@ -123,87 +126,91 @@ fun QuickDashTopGlowWave(
     }
 }
 
+private data class NeuralParticleSeed(
+    val angle: Float,
+    val radialNorm: Float,
+    val phase: Float,
+    val speedMul: Float,
+    val sizeNorm: Float,
+    val isAccent: Boolean,
+)
+
 /**
- * Gemini-style Neural Edge Aurora: an animated multi-color iridescent halo
- * that sweeps along the screen perimeter and top nav bar, breathes in, and fades out.
+ * Neural Expressive Particle Field (inspired by Essentials' GeminiParticlePill):
+ * sparkling micro-dots that drift, swirl, and fade smoothly around the top nav pill
+ * whenever [trigger] increments on tab/page change.
  */
 @Composable
-fun QuickDashNeuralEdgeAurora(
+fun QuickDashNeuralParticles(
     trigger: Int,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
     val progress = remember { Animatable(0f) }
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+
+    val seeds = remember {
+        List(110) { idx ->
+            val golden = (idx * 2.3999632f) % (2f * PI.toFloat())
+            val r = sqrt((idx + 0.5f) / 110f)
+            NeuralParticleSeed(
+                angle = golden,
+                radialNorm = r,
+                phase = (idx * 0.618034f) * 2f * PI.toFloat(),
+                speedMul = 0.7f + 0.6f * ((idx * 37 % 100) / 100f),
+                sizeNorm = 0.45f + 0.55f * ((idx * 53 % 100) / 100f),
+                isAccent = idx % 3 == 0,
+            )
+        }
+    }
 
     LaunchedEffect(trigger) {
         if (trigger > 0) {
             progress.snapTo(0f)
-            progress.animateTo(1f, tween(durationMillis = 950, easing = LinearEasing))
+            progress.animateTo(1f, tween(durationMillis = 1250, easing = LinearEasing))
         }
     }
 
     val p = progress.value
     if (p > 0f && p < 1f) {
-        // Fast smooth rise (0..0.25), graceful decay (0.25..1.0)
-        val envelope = if (p < 0.25f) {
-            SmoothEaseOut.transform(p / 0.25f)
+        val envelope = if (p < 0.2f) {
+            SmoothEaseOut.transform(p / 0.2f)
         } else {
-            1f - SmoothEaseOut.transform((p - 0.25f) / 0.75f)
+            1f - SmoothEaseOut.transform((p - 0.2f) / 0.8f)
         }
-        val sweepAngle = p * 220f
-        val auroraColors = listOf(
-            scheme.primary,
-            Color(0xFF4FC3F7),
-            Color(0xFFB388FF),
-            scheme.tertiary,
-            Color(0xFFFF80AB),
-            scheme.secondary,
-            scheme.primary,
-        )
 
         Canvas(modifier = modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            val center = Offset(w / 2f, h / 2f)
-            val corner = 34.dp.toPx()
+            val pillCenterX = size.width / 2f
+            val pillCenterY = statusTop.toPx() + 8.dp.toPx() + 23.dp.toPx()
+            val halfPillW = 98.dp.toPx()
+            val halfPillH = 23.dp.toPx()
+            val outerBand = 66.dp.toPx()
+            val driftAmp = 14.dp.toPx()
+            val time = p * 4.2f
 
-            // Top-edge luminous neural bloom under the nav bar
-            drawRect(
-                brush = Brush.verticalGradient(
-                    0.0f to Color(0xFF4FC3F7).copy(alpha = 0.24f * envelope),
-                    0.35f to Color(0xFFB388FF).copy(alpha = 0.14f * envelope),
-                    1.0f to Color.Transparent,
-                    startY = 0f,
-                    endY = 190.dp.toPx(),
-                ),
-                size = Size(w, 190.dp.toPx()),
-            )
+            seeds.forEach { s ->
+                val bandOffset = s.radialNorm * outerBand
+                val rx = halfPillW + bandOffset
+                val ry = halfPillH + bandOffset * 0.85f
+                val theta = s.angle + time * 0.18f * s.speedMul
+                val swirlX = cos(time * s.speedMul + s.phase) * driftAmp * (0.4f + 0.6f * s.radialNorm)
+                val swirlY = sin(time * 1.15f * s.speedMul + s.phase) * driftAmp * (0.4f + 0.6f * s.radialNorm)
 
-            // Rotating multi-color neural edge aurora around the screen perimeter
-            rotate(degrees = sweepAngle, pivot = center) {
-                val sweepBrush = Brush.sweepGradient(
-                    colors = auroraColors.map { it.copy(alpha = 0.42f * envelope) },
-                    center = center,
-                )
-                // Soft outer glow stroke
-                drawRoundRect(
-                    brush = sweepBrush,
-                    topLeft = Offset.Zero,
-                    size = size,
-                    cornerRadius = CornerRadius(corner, corner),
-                    style = Stroke(width = 22.dp.toPx()),
-                )
-                // Crisp inner neural highlight
-                drawRoundRect(
-                    brush = Brush.sweepGradient(
-                        colors = auroraColors.map { it.copy(alpha = 0.75f * envelope) },
-                        center = center,
-                    ),
-                    topLeft = Offset(1.dp.toPx(), 1.dp.toPx()),
-                    size = Size(w - 2.dp.toPx(), h - 2.dp.toPx()),
-                    cornerRadius = CornerRadius(corner, corner),
-                    style = Stroke(width = 3.5.dp.toPx()),
-                )
+                val x = pillCenterX + cos(theta) * rx + swirlX
+                val y = pillCenterY + sin(theta) * ry + swirlY
+
+                val falloff = (1f - s.radialNorm).pow(2.2f)
+                val twinkle = 0.55f + 0.45f * sin(time * 3.1f + s.phase)
+                val dotAlpha = (envelope * falloff * twinkle * 0.85f).coerceIn(0f, 1f)
+                if (dotAlpha > 0.02f) {
+                    val dotRadius = (0.7f + 1.3f * s.sizeNorm * twinkle).dp.toPx()
+                    val dotColor = if (s.isAccent) scheme.tertiary else scheme.primary
+                    drawCircle(
+                        color = dotColor.copy(alpha = dotAlpha),
+                        radius = dotRadius,
+                        center = Offset(x, y),
+                    )
+                }
             }
         }
     }
