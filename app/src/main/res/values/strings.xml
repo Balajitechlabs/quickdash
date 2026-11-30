@@ -57,10 +57,10 @@
     <string name="onboarding_theme_mode_header">THEME MODE</string>
     <string name="onboarding_oled_black">OLED Pitch Black</string>
     <string name="onboarding_triggers_header">OPEN QUICKDASH BY</string>
-    <string name="onboarding_trigger_search">Search</string>
-    <string name="onboarding_trigger_float">Float</string>
-    <string name="onboarding_trigger_tilt">Tilt</string>
-    <string name="onboarding_trigger_native">Native Text</string>
+    <string name="onboarding_trigger_search">Quick Search</string>
+    <string name="onboarding_trigger_float">Floating Bubble</string>
+    <string name="onboarding_trigger_tile">Quick Tile</string>
+    <string name="onboarding_trigger_native">Text Menu</string>
     <string name="onboarding_pills_header">QUICK PILLS (%1$d/5)</string>
     <string name="onboarding_pill_quick_collect">Quick Collect</string>
     <string name="onboarding_pill_power_tools">Power Tools</string>

@@ -58,9 +58,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
@@ -973,7 +973,7 @@ private fun SetupLooksAndTriggersStep(
     val triggerOptions = listOf(
         Triple("Search", stringResource(R.string.onboarding_trigger_search), Icons.Rounded.Search),
         Triple("Float", stringResource(R.string.onboarding_trigger_float), Icons.Rounded.Layers),
-        Triple("Tilt", stringResource(R.string.onboarding_trigger_tilt), Icons.Rounded.ScreenRotation),
+        Triple("Tile", stringResource(R.string.onboarding_trigger_tile), Icons.Rounded.GridView),
         Triple("Native", stringResource(R.string.onboarding_trigger_native), Icons.Rounded.ContentCut),
     )
 

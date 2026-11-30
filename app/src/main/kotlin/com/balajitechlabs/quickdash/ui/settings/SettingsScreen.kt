@@ -41,9 +41,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -150,10 +150,10 @@ fun SettingsScreen(
 
     val grantedCount = listOf(hasOverlay, hasNotifications, canInstallUpdates, hasAccessibility).count { it }
     val triggerOptions = listOf(
-        Triple("Search", "Search", Icons.Rounded.Search),
-        Triple("Float", "Float", Icons.Rounded.Layers),
-        Triple("Tilt", "Tilt", Icons.Rounded.ScreenRotation),
-        Triple("Native", "Native Text", Icons.Rounded.ContentCut),
+        Triple("Search", "Quick Search", Icons.Rounded.Search),
+        Triple("Float", "Floating Bubble", Icons.Rounded.Layers),
+        Triple("Tile", "Quick Tile", Icons.Rounded.GridView),
+        Triple("Native", "Text Menu", Icons.Rounded.ContentCut),
     )
 
     val themeSubtitle = buildString {
