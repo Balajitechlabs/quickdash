@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -48,7 +49,9 @@ import com.balajitechlabs.quickdash.ui.components.EdgeNotificationBanner
 import com.balajitechlabs.quickdash.ui.components.EdgeNotificationOverlay
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
-import com.balajitechlabs.quickdash.ui.components.QuickDashTopTabBar
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopGlowWave
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopStatusFade
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopTabBar
 import com.balajitechlabs.quickdash.ui.components.liquidRipple
 import com.balajitechlabs.quickdash.ui.home.HomeScreen
 import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
@@ -142,6 +145,7 @@ class MainActivity : ComponentActivity() {
                             val hazeState = remember { HazeState() }
                             val navHazeState = remember { HazeState() }
                             val pagerState = rememberPagerState(initialPage = 0, pageCount = { 2 })
+                            var tabGlowTrigger by remember { mutableIntStateOf(0) }
                             val onToggleTrigger: (String) -> Unit = { trigger ->
                                 val current = prefs.selectedTriggers.toMutableSet()
                                 if (trigger == "Search" || trigger == "Float") {
@@ -163,15 +167,15 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             LaunchedEffect(pagerState.currentPage, destination) {
-                                // Subtle liquid ripple on tab/page change after initial composition
+                                // Subtle top-edge glow wave on tab/page change after initial composition
                                 if (pagerState.settledPage != pagerState.currentPage || destination == AppDestination.APPEARANCE) {
-                                    AppRipple.fire()
+                                    tabGlowTrigger++
                                 }
                             }
                             BackHandler(enabled = destination == AppDestination.APPEARANCE || pagerState.currentPage == 1) {
                                 if (destination == AppDestination.APPEARANCE) {
                                     destination = AppDestination.SETTINGS
-                                    AppRipple.fire()
+                                    tabGlowTrigger++
                                 } else {
                                     scope.launch { pagerState.animateScrollToPage(0) }
                                 }
@@ -245,7 +249,7 @@ class MainActivity : ComponentActivity() {
                                                 hazeState = hazeState,
                                                 onBack = {
                                                     destination = AppDestination.SETTINGS
-                                                    AppRipple.fire()
+                                                    tabGlowTrigger++
                                                 },
                                                 onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
                                                 onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
@@ -255,20 +259,16 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Smooth top-edge fade so scrolled titles softly fade behind the status bar with zero hard line
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(116.dp)
-                                        .align(Alignment.TopCenter)
-                                        .background(
-                                            Brush.verticalGradient(
-                                                0.0f to scheme.background,
-                                                0.38f to scheme.background.copy(alpha = 0.88f),
-                                                0.72f to scheme.background.copy(alpha = 0.35f),
-                                                1.0f to Color.Transparent,
-                                            ),
-                                        ),
+                                // Shared top status-bar blur + soft vertical fade
+                                QuickDashTopStatusFade(
+                                    hazeState = navHazeState,
+                                    modifier = Modifier.align(Alignment.TopCenter),
+                                )
+
+                                // Top-edge soft glow wave on tab/page change
+                                QuickDashTopGlowWave(
+                                    trigger = tabGlowTrigger,
+                                    modifier = Modifier.align(Alignment.TopCenter),
                                 )
 
                                 QuickDashTopTabBar(

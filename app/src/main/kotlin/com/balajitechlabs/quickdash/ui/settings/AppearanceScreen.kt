@@ -65,6 +65,7 @@ import com.balajitechlabs.quickdash.data.ThemeMode
 import com.balajitechlabs.quickdash.ui.components.AppRipple
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
+import com.balajitechlabs.quickdash.ui.components.kit.staggeredRiseIn
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.ui.theme.colorSchemeFromSeed
@@ -106,18 +107,22 @@ fun AppearanceScreen(
     ) {
                 // Live Theme Preview Card
                 item {
-                    LiveThemePreviewCard(prefs = prefs)
+                    Box(modifier = Modifier.staggeredRiseIn(index = 0)) {
+                        LiveThemePreviewCard(prefs = prefs)
+                    }
                 }
 
                 // Light / Auto / Dark Circular Picker
                 item {
-                    ThemeModePickerCard(
-                        prefs = prefs,
-                        onSelectMode = { mode ->
-                            onSelectThemeMode(mode)
-                            AppRipple.fire()
-                        },
-                    )
+                    Box(modifier = Modifier.staggeredRiseIn(index = 1)) {
+                        ThemeModePickerCard(
+                            prefs = prefs,
+                            onSelectMode = { mode ->
+                                onSelectThemeMode(mode)
+                                AppRipple.fire()
+                            },
+                        )
+                    }
                 }
 
                 // OLED Pitch-Black Toggle
@@ -125,6 +130,7 @@ fun AppearanceScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .staggeredRiseIn(index = 2)
                             .clip(RoundedCornerShape(24.dp))
                             .hazeBlur(input = HazeInput.Backdrop(hazeState), style = HazeMaterials.ultraThin()),
                         shape = RoundedCornerShape(24.dp),
@@ -184,14 +190,16 @@ fun AppearanceScreen(
 
                 // Color Palette Quadrant Swatches (System + Neutral + 12 Presets)
                 item {
-                    ColorPaletteSwatchesCard(
-                        prefs = prefs,
-                        isDark = effectiveDark,
-                        onSelectSeed = { seed ->
-                            onSelectSeed(seed)
-                            AppRipple.fire()
-                        },
-                    )
+                    Box(modifier = Modifier.staggeredRiseIn(index = 3)) {
+                        ColorPaletteSwatchesCard(
+                            prefs = prefs,
+                            isDark = effectiveDark,
+                            onSelectSeed = { seed ->
+                                onSelectSeed(seed)
+                                AppRipple.fire()
+                            },
+                        )
+                    }
                 }
 
                 item { Spacer(Modifier.height(16.dp)) }

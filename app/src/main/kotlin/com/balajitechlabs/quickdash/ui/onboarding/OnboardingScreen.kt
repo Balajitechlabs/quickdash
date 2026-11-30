@@ -122,10 +122,11 @@ import com.balajitechlabs.quickdash.data.ThemeMode
 import com.balajitechlabs.quickdash.ui.components.AppRipple
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
-import com.balajitechlabs.quickdash.ui.components.QuickDashPermissionsList
-import com.balajitechlabs.quickdash.ui.components.QuickDashTriggerChipGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashPermissionsList
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopStatusFade
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTriggerChipGroup
 import com.balajitechlabs.quickdash.ui.settings.ColorPaletteSwatchesCard
 import com.balajitechlabs.quickdash.ui.settings.ThemeModePickerCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
@@ -155,6 +156,7 @@ fun OnboardingFlow(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val hazeState = remember { HazeState() }
+    val topHazeState = remember { HazeState() }
 
     var step by remember { mutableIntStateOf(0) }
     var hasPlayedIntro by remember { mutableStateOf(false) }
@@ -215,7 +217,11 @@ fun OnboardingFlow(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
         // Drifting & breathing ambient gradient blobs behind frosted glass panels
         QuickDashAnimatedBackground(
             stepIndex = step,
@@ -226,6 +232,9 @@ fun OnboardingFlow(
 
         AnimatedContent(
             targetState = step,
+            modifier = Modifier
+                .fillMaxSize()
+                .hazeSource(state = topHazeState),
             transitionSpec = {
                 if (targetState > initialState) {
                     (slideInHorizontally(tween(340, easing = EmphasizedDecelerate)) { it / 4 } + fadeIn(tween(260)))
@@ -302,6 +311,11 @@ fun OnboardingFlow(
                 )
             }
         }
+
+        QuickDashTopStatusFade(
+            hazeState = topHazeState,
+            modifier = Modifier.align(Alignment.TopCenter),
+        )
     }
 }
 

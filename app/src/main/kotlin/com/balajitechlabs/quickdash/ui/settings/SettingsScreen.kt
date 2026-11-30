@@ -87,12 +87,13 @@ import com.balajitechlabs.quickdash.BuildConfig
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
-import com.balajitechlabs.quickdash.ui.components.QuickDashCollapsibleCard
-import com.balajitechlabs.quickdash.ui.components.QuickDashPermissionsList
-import com.balajitechlabs.quickdash.ui.components.QuickDashPrimaryModeSelector
 import com.balajitechlabs.quickdash.ui.components.QuickDashSwitchItemCard
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashCollapsibleCard
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashPermissionsList
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashPrimaryModeSelector
+import com.balajitechlabs.quickdash.ui.components.kit.staggeredRiseIn
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.util.PermissionUtils
 import dev.chrisbanes.haze.HazeState
@@ -191,7 +192,9 @@ fun SettingsScreen(
         // Brand & live status header card
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .staggeredRiseIn(index = 0),
                 shape = RoundedCornerShape(28.dp),
                 color = scheme.surfaceContainerHigh,
             ) {
@@ -253,110 +256,118 @@ fun SettingsScreen(
 
         // Open QuickDash By (Single-Choice Primary Mode)
         item {
-            SectionLabel("OPEN QUICKDASH BY")
-            Spacer(Modifier.height(8.dp))
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                color = scheme.surfaceContainerHigh,
-            ) {
-                QuickDashPrimaryModeSelector(
-                    selectedTriggers = prefs.selectedTriggers,
-                    onSelectMode = onToggleTrigger,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                )
+            Column(modifier = Modifier.staggeredRiseIn(index = 1)) {
+                SectionLabel("OPEN QUICKDASH BY")
+                Spacer(Modifier.height(8.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = scheme.surfaceContainerHigh,
+                ) {
+                    QuickDashPrimaryModeSelector(
+                        selectedTriggers = prefs.selectedTriggers,
+                        onSelectMode = onToggleTrigger,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    )
+                }
             }
         }
 
         // Customization (Appearance + Quick Tile & Text Menu preferences)
         item {
-            SectionLabel("CUSTOMIZATION")
-            Spacer(Modifier.height(8.dp))
-            SegmentedCardGroup(hazeState = hazeState) {
-                SegmentedItemCard(
-                    title = "Appearance & Theme",
-                    subtitle = themeSubtitle,
-                    badgeLabel = "TH",
-                    badgeColors = extras.badgeLavender,
-                    badgeIcon = Icons.Rounded.Palette,
-                    onClick = onOpenAppearance,
-                )
-                QuickDashSwitchItemCard(
-                    title = "Quick Tile",
-                    subtitle = "Open QuickDash from Control Centre",
-                    badgeIcon = Icons.Rounded.GridView,
-                    badgeColors = extras.badgeSky,
-                    checked = "Tile" in prefs.selectedTriggers,
-                    onCheckedChange = { onToggleTrigger("Tile") },
-                )
-                QuickDashSwitchItemCard(
-                    title = "Text Menu",
-                    subtitle = "Show QuickDash in Copy | Cut menu",
-                    badgeIcon = Icons.Rounded.TextFields,
-                    badgeColors = extras.badgeMint,
-                    checked = "Native" in prefs.selectedTriggers,
-                    onCheckedChange = { onToggleTrigger("Native") },
-                )
+            Column(modifier = Modifier.staggeredRiseIn(index = 2)) {
+                SectionLabel("CUSTOMIZATION")
+                Spacer(Modifier.height(8.dp))
+                SegmentedCardGroup(hazeState = hazeState) {
+                    SegmentedItemCard(
+                        title = "Appearance & Theme",
+                        subtitle = themeSubtitle,
+                        badgeLabel = "TH",
+                        badgeColors = extras.badgeLavender,
+                        badgeIcon = Icons.Rounded.Palette,
+                        onClick = onOpenAppearance,
+                    )
+                    QuickDashSwitchItemCard(
+                        title = "Quick Tile",
+                        subtitle = "Open QuickDash from Control Centre",
+                        badgeIcon = Icons.Rounded.GridView,
+                        badgeColors = extras.badgeSky,
+                        checked = "Tile" in prefs.selectedTriggers,
+                        onCheckedChange = { onToggleTrigger("Tile") },
+                    )
+                    QuickDashSwitchItemCard(
+                        title = "Text Menu",
+                        subtitle = "Show QuickDash in Copy | Cut menu",
+                        badgeIcon = Icons.Rounded.TextFields,
+                        badgeColors = extras.badgeMint,
+                        checked = "Native" in prefs.selectedTriggers,
+                        onCheckedChange = { onToggleTrigger("Native") },
+                    )
+                }
             }
         }
 
         // Source Code & About
         item {
-            SectionLabel("SOURCE CODE & ABOUT")
-            Spacer(Modifier.height(8.dp))
-            SegmentedCardGroup(hazeState = hazeState) {
-                SegmentedItemCard(
-                    title = "Source Code on GitHub",
-                    subtitle = "Balajitechlabs/quickdash · Open source",
-                    badgeLabel = "GH",
-                    badgeColors = extras.badgeSky,
-                    badgeIcon = Icons.Rounded.Code,
-                    trailingText = "Open",
-                    onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)))
-                    },
-                )
-                SegmentedItemCard(
-                    title = "Releases & Changelog",
-                    subtitle = "Check latest builds and release notes",
-                    badgeLabel = "RL",
-                    badgeColors = extras.badgeAmber,
-                    badgeIcon = Icons.Rounded.NewReleases,
-                    trailingText = "View",
-                    onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_URL)))
-                    },
-                )
-                SegmentedItemCard(
-                    title = "QuickDash v${BuildConfig.VERSION_NAME}",
-                    subtitle = "Flavor: ${BuildConfig.FLAVOR} · Zero trackers · On-device",
-                    badgeLabel = "QD",
-                    badgeColors = extras.badgeMint,
-                    badgeDrawableRes = R.drawable.ic_launcher_monochrome,
-                )
+            Column(modifier = Modifier.staggeredRiseIn(index = 3)) {
+                SectionLabel("SOURCE CODE & ABOUT")
+                Spacer(Modifier.height(8.dp))
+                SegmentedCardGroup(hazeState = hazeState) {
+                    SegmentedItemCard(
+                        title = "Source Code on GitHub",
+                        subtitle = "Balajitechlabs/quickdash · Open source",
+                        badgeLabel = "GH",
+                        badgeColors = extras.badgeSky,
+                        badgeIcon = Icons.Rounded.Code,
+                        trailingText = "Open",
+                        onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)))
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = "Releases & Changelog",
+                        subtitle = "Check latest builds and release notes",
+                        badgeLabel = "RL",
+                        badgeColors = extras.badgeAmber,
+                        badgeIcon = Icons.Rounded.NewReleases,
+                        trailingText = "View",
+                        onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_URL)))
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = "QuickDash v${BuildConfig.VERSION_NAME}",
+                        subtitle = "Flavor: ${BuildConfig.FLAVOR} · Zero trackers · On-device",
+                        badgeLabel = "QD",
+                        badgeColors = extras.badgeMint,
+                        badgeDrawableRes = R.drawable.ic_launcher_monochrome,
+                    )
+                }
             }
         }
 
         // Real Permissions (Unified Collapsible QuickDashKit Card at Bottom)
         item {
-            SectionLabel("PERMISSIONS")
-            Spacer(Modifier.height(8.dp))
-            QuickDashCollapsibleCard(
-                title = "App Permissions",
-                subtitle = "$grantedCount of 4 allowed",
-            ) {
-                QuickDashPermissionsList(
-                    context = context,
-                    hasOverlay = hasOverlay,
-                    hasNotifications = hasNotifications,
-                    canInstallUpdates = canInstallUpdates,
-                    hasAccessibility = hasAccessibility,
-                    onRequestNotificationPermission = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                    },
-                )
+            Column(modifier = Modifier.staggeredRiseIn(index = 4)) {
+                SectionLabel("PERMISSIONS")
+                Spacer(Modifier.height(8.dp))
+                QuickDashCollapsibleCard(
+                    title = "App Permissions",
+                    subtitle = "$grantedCount of 4 allowed",
+                ) {
+                    QuickDashPermissionsList(
+                        context = context,
+                        hasOverlay = hasOverlay,
+                        hasNotifications = hasNotifications,
+                        canInstallUpdates = canInstallUpdates,
+                        hasAccessibility = hasAccessibility,
+                        onRequestNotificationPermission = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        },
+                    )
+                }
             }
         }
 
@@ -367,6 +378,7 @@ fun SettingsScreen(
                 contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .staggeredRiseIn(index = 5)
                     .height(ButtonDefaults.MediumContainerHeight),
             ) {
                 Icon(

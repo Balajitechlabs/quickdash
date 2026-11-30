@@ -37,6 +37,7 @@ import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
+import com.balajitechlabs.quickdash.ui.components.kit.staggeredRiseIn
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import dev.chrisbanes.haze.HazeState
 
@@ -63,7 +64,9 @@ fun HomeScreen(
     ) {
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .staggeredRiseIn(index = 0),
                 shape = RoundedCornerShape(28.dp),
                 color = scheme.surfaceContainerHigh,
             ) {
@@ -107,15 +110,16 @@ fun HomeScreen(
         }
 
         item {
-            Text(
-                text = "QUICK TOOLS",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp,
-                color = scheme.primary,
-            )
-            Spacer(Modifier.height(8.dp))
-            SegmentedCardGroup(hazeState = hazeState) {
+            Column(modifier = Modifier.staggeredRiseIn(index = 1)) {
+                Text(
+                    text = "QUICK TOOLS",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp,
+                    color = scheme.primary,
+                )
+                Spacer(Modifier.height(8.dp))
+                SegmentedCardGroup(hazeState = hazeState) {
                 SegmentedItemCard(
                     title = "Power Tools",
                     subtitle = "App controls and background cleanup",
@@ -140,6 +144,7 @@ fun HomeScreen(
                     badgeIcon = Icons.Rounded.QrCode2,
                     trailingText = "Soon",
                 )
+            }
             }
         }
     }
