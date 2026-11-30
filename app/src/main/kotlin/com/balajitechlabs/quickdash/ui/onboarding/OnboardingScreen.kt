@@ -274,7 +274,6 @@ fun OnboardingFlow(
                     selectedTriggers = selectedTriggers,
                     onSelectThemeMode = { mode ->
                         onSelectThemeMode(mode)
-                        AppRipple.fire()
                     },
                     onToggleAmoled = { enabled ->
                         onToggleAmoled(enabled)
@@ -287,14 +286,12 @@ fun OnboardingFlow(
                     },
                     onSelectSeed = { seed, _ ->
                         onSelectSeed(seed)
-                        AppRipple.fire()
                     },
                     onToggleTrigger = { trigger ->
                         if (trigger == "Search" || trigger == "Float") {
                             selectedTriggers.remove("Search")
                             selectedTriggers.remove("Float")
                             selectedTriggers.add(trigger)
-                            AppRipple.fire()
                         } else {
                             val added = trigger !in selectedTriggers
                             if (added) selectedTriggers.add(trigger) else selectedTriggers.remove(trigger)

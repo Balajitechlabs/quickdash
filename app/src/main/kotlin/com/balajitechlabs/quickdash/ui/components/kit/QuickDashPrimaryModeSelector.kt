@@ -47,6 +47,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.balajitechlabs.quickdash.R
+import com.balajitechlabs.quickdash.ui.components.AppRipple
+import com.balajitechlabs.quickdash.ui.components.rememberRippleOrigin
 
 /**
  * Reusable single-choice primary launch selector (Quick Search OR Floating Pills)
@@ -246,11 +248,14 @@ fun QuickDashPrimaryModeSelector(
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             primaryOptions.forEachIndexed { index, (key, label, icon) ->
                 val active = primaryMode == key
+                val (getOrigin, trackOrigin) = rememberRippleOrigin()
                 SegmentedButton(
+                    modifier = trackOrigin,
                     selected = active,
                     onClick = {
                         if (!active) {
                             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            AppRipple.fire(getOrigin())
                             onSelectMode(key)
                         }
                     },

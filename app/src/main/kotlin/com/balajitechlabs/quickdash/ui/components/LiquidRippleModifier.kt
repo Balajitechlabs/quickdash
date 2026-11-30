@@ -20,6 +20,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import org.intellij.lang.annotations.Language
@@ -156,4 +158,19 @@ object AppRipple {
         origin = at
         trigger++
     }
+}
+
+/**
+ * Tracks a composable's center in root coordinates so [AppRipple.fire]
+ * radiates directly out from the tapped button or swatch.
+ */
+@Composable
+fun rememberRippleOrigin(): Pair<() -> Offset, Modifier> {
+    val origin = remember { mutableStateOf(Offset.Zero) }
+    val tracker = remember {
+        Modifier.onGloballyPositioned { coords ->
+            origin.value = coords.boundsInRoot().center
+        }
+    }
+    return { origin.value } to tracker
 }

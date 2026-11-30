@@ -65,6 +65,7 @@ import com.balajitechlabs.quickdash.data.ThemeMode
 import com.balajitechlabs.quickdash.ui.components.AppRipple
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
+import com.balajitechlabs.quickdash.ui.components.rememberRippleOrigin
 import com.balajitechlabs.quickdash.ui.components.kit.staggeredRiseIn
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
@@ -119,7 +120,6 @@ fun AppearanceScreen(
                             prefs = prefs,
                             onSelectMode = { mode ->
                                 onSelectThemeMode(mode)
-                                AppRipple.fire()
                             },
                         )
                     }
@@ -196,7 +196,6 @@ fun AppearanceScreen(
                             isDark = effectiveDark,
                             onSelectSeed = { seed ->
                                 onSelectSeed(seed)
-                                AppRipple.fire()
                             },
                         )
                     }
@@ -436,6 +435,7 @@ private fun ThemeModeCircle(
     swatchContent: @Composable () -> Unit,
 ) {
     val view = LocalView.current
+    val (getOrigin, trackOrigin) = rememberRippleOrigin()
     val scheme = MaterialTheme.colorScheme
     val ringWidth by animateDpAsState(if (selected) 3.dp else 1.dp, label = "ring")
     val ringColor by animateColorAsState(
@@ -451,12 +451,14 @@ private fun ThemeModeCircle(
             Box(
                 modifier = Modifier
                     .size(58.dp)
+                    .then(trackOrigin)
                     .clip(CircleShape)
                     .border(ringWidth, ringColor, CircleShape)
                     .padding(4.dp)
                     .clip(CircleShape)
                     .clickable {
                     view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    AppRipple.fire(getOrigin())
                     onClick()
                 },
             ) {
@@ -570,6 +572,7 @@ private fun QuadrantColorSwatch(
     onClick: () -> Unit,
 ) {
     val view = LocalView.current
+    val (getOrigin, trackOrigin) = rememberRippleOrigin()
     val activeScheme = MaterialTheme.colorScheme
     val ringWidth by animateDpAsState(if (selected) 3.dp else 1.dp, label = "swatchRing")
 
@@ -580,6 +583,7 @@ private fun QuadrantColorSwatch(
         Box(
             modifier = Modifier
                 .size(56.dp)
+                .then(trackOrigin)
                 .clip(CircleShape)
                 .border(
                     width = ringWidth,
@@ -590,6 +594,7 @@ private fun QuadrantColorSwatch(
                 .clip(CircleShape)
                 .clickable {
                     view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    AppRipple.fire(getOrigin())
                     onClick()
                 },
             contentAlignment = Alignment.Center,

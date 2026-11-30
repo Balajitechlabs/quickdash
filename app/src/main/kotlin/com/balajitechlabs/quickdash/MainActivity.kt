@@ -49,7 +49,7 @@ import com.balajitechlabs.quickdash.ui.components.EdgeNotificationBanner
 import com.balajitechlabs.quickdash.ui.components.EdgeNotificationOverlay
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
-import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopGlowWave
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashNeuralEdgeAurora
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopStatusFade
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopTabBar
 import com.balajitechlabs.quickdash.ui.components.liquidRipple
@@ -153,7 +153,6 @@ class MainActivity : ComponentActivity() {
                                     current.remove("Float")
                                     current.add(trigger)
                                     scope.launch { store.setTriggers(current) }
-                                    AppRipple.fire()
                                 } else {
                                     val added = trigger !in current
                                     if (added) current.add(trigger) else current.remove(trigger)
@@ -265,10 +264,9 @@ class MainActivity : ComponentActivity() {
                                     modifier = Modifier.align(Alignment.TopCenter),
                                 )
 
-                                // Top-edge soft glow wave on tab/page change
-                                QuickDashTopGlowWave(
+                                // Gemini-style Neural Edge Aurora on tab/page change
+                                QuickDashNeuralEdgeAurora(
                                     trigger = tabGlowTrigger,
-                                    modifier = Modifier.align(Alignment.TopCenter),
                                 )
 
                                 QuickDashTopTabBar(
