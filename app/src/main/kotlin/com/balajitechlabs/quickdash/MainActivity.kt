@@ -260,6 +260,9 @@ class MainActivity : ComponentActivity() {
                                                 prefs = prefs,
                                                 hazeState = hazeState,
                                                 onToggleEnabled = { enabled -> scope.launch { store.setQuickPayEnabled(enabled) } },
+                                                onToggleRequireAmount = { req -> scope.launch { store.setQuickPayRequireAmount(req) } },
+                                                onToggleAutoBrightness = { auto -> scope.launch { store.setQuickPayAutoBrightness(auto) } },
+                                                onSavePresets = { csv -> scope.launch { store.setQuickPayPresets(csv) } },
                                                 onSaveProfile = { profile ->
                                                     scope.launch { store.upsertQuickPayProfile(profile, setActive = true) }
                                                 },

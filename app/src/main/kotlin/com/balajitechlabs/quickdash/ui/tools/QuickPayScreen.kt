@@ -24,8 +24,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CurrencyRupee
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.QrCode2
@@ -73,6 +75,9 @@ fun QuickPayScreen(
     prefs: QuickDashPrefs,
     hazeState: HazeState,
     onToggleEnabled: (Boolean) -> Unit,
+    onToggleRequireAmount: (Boolean) -> Unit,
+    onToggleAutoBrightness: (Boolean) -> Unit,
+    onSavePresets: (String) -> Unit,
     onSaveProfile: (QuickPayProfile) -> Unit,
     onSelectProfile: (String) -> Unit,
     onDeleteProfile: (String) -> Unit,
@@ -89,6 +94,7 @@ fun QuickPayScreen(
     var payeeName by remember(active?.id, active?.name) { mutableStateOf(active?.name.orEmpty()) }
     var defaultNote by remember(active?.id, active?.note) { mutableStateOf(active?.note.orEmpty()) }
     var defaultAmount by remember(active?.id, active?.defaultAmount) { mutableStateOf(active?.defaultAmount.orEmpty()) }
+    var presetsInput by remember(prefs.quickPayPresetAmounts) { mutableStateOf(prefs.quickPayPresetAmounts) }
     var showSavedState by remember { mutableStateOf(false) }
 
     LaunchedEffect(showSavedState) {
@@ -361,10 +367,72 @@ fun QuickPayScreen(
         }
 
         item {
+            Column(modifier = Modifier.staggeredRiseIn(index = 3)) {
+                Text(
+                    text = "CUSTOMIZATION",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp,
+                    color = scheme.primary,
+                )
+                Spacer(Modifier.height(8.dp))
+                SegmentedCardGroup(hazeState = hazeState) {
+                    QuickDashSwitchItemCard(
+                        title = "Require Amount First",
+                        subtitle = "Keep QR hidden behind aurora until an amount is entered",
+                        badgeIcon = Icons.Rounded.CurrencyRupee,
+                        badgeColors = extras.badgeAmber,
+                        checked = prefs.quickPayRequireAmount,
+                        onCheckedChange = onToggleRequireAmount,
+                    )
+                    QuickDashSwitchItemCard(
+                        title = "Auto 100% Brightness",
+                        subtitle = "Boost screen brightness when QR is revealed",
+                        badgeIcon = Icons.Rounded.BrightnessHigh,
+                        badgeColors = extras.badgeSky,
+                        checked = prefs.quickPayAutoBrightness,
+                        onCheckedChange = onToggleAutoBrightness,
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = scheme.surfaceContainerHigh,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        OutlinedTextField(
+                            value = presetsInput,
+                            onValueChange = { presetsInput = it },
+                            label = { Text("Quick Amount Chips (comma separated)") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                onSavePresets(presetsInput)
+                                edgeFeedback("Presets Saved", presetsInput.trim(), "₹", true)
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Save Quick Chips")
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .staggeredRiseIn(index = 3),
+                    .staggeredRiseIn(index = 4),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 OutlinedButton(

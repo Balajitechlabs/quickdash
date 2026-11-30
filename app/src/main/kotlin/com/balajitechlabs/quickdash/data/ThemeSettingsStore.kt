@@ -46,8 +46,17 @@ data class QuickDashPrefs(
     val quickPayName: String = "",
     val quickPayNote: String = "",
     val quickPayDefaultAmount: String = "",
+    val quickPayPresetAmounts: String = "50,100,200,500",
+    val quickPayRequireAmount: Boolean = true,
+    val quickPayAutoBrightness: Boolean = true,
     val floatTileAdded: Boolean = false,
 ) {
+    val presetAmountList: List<String>
+        get() = quickPayPresetAmounts
+            .split(",")
+            .map { it.trim() }
+            .filter { (it.toDoubleOrNull() ?: 0.0) > 0.0 }
+            .ifEmpty { listOf("50", "100", "200", "500") }
     val activeQuickPayProfile: QuickPayProfile?
         get() = quickPayProfiles.firstOrNull { it.id == activeQuickPayId }
             ?: quickPayProfiles.firstOrNull()
@@ -71,6 +80,9 @@ class ThemeSettingsStore(private val context: Context) {
         val QUICK_PAY_UPI_ID = stringPreferencesKey("quick_pay_upi_id")
         val QUICK_PAY_NAME = stringPreferencesKey("quick_pay_name")
         val QUICK_PAY_NOTE = stringPreferencesKey("quick_pay_note")
+        val QUICK_PAY_PRESETS = stringPreferencesKey("quick_pay_presets")
+        val QUICK_PAY_REQUIRE_AMOUNT = booleanPreferencesKey("quick_pay_require_amount")
+        val QUICK_PAY_AUTO_BRIGHTNESS = booleanPreferencesKey("quick_pay_auto_brightness")
         val FLOAT_TILE_ADDED = booleanPreferencesKey("float_tile_added")
     }
 
@@ -110,6 +122,9 @@ class ThemeSettingsStore(private val context: Context) {
             quickPayName = activeProfile?.name ?: legacyName,
             quickPayNote = activeProfile?.note ?: legacyNote,
             quickPayDefaultAmount = activeProfile?.defaultAmount.orEmpty(),
+            quickPayPresetAmounts = prefs[Keys.QUICK_PAY_PRESETS] ?: "50,100,200,500",
+            quickPayRequireAmount = prefs[Keys.QUICK_PAY_REQUIRE_AMOUNT] ?: true,
+            quickPayAutoBrightness = prefs[Keys.QUICK_PAY_AUTO_BRIGHTNESS] ?: true,
             floatTileAdded = prefs[Keys.FLOAT_TILE_ADDED] ?: false,
         )
     }
@@ -172,6 +187,18 @@ class ThemeSettingsStore(private val context: Context) {
                 prefs[Keys.QUICK_PAY_ACTIVE_ID] = current.firstOrNull()?.id.orEmpty()
             }
         }
+    }
+
+    suspend fun setQuickPayPresets(presetsCsv: String) {
+        context.dataStore.edit { it[Keys.QUICK_PAY_PRESETS] = presetsCsv.trim() }
+    }
+
+    suspend fun setQuickPayRequireAmount(require: Boolean) {
+        context.dataStore.edit { it[Keys.QUICK_PAY_REQUIRE_AMOUNT] = require }
+    }
+
+    suspend fun setQuickPayAutoBrightness(auto: Boolean) {
+        context.dataStore.edit { it[Keys.QUICK_PAY_AUTO_BRIGHTNESS] = auto }
     }
 
     suspend fun setFloatTileAdded(added: Boolean) {
