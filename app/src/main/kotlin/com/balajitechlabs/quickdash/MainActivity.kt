@@ -32,8 +32,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
@@ -51,7 +55,10 @@ import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
+import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -238,17 +245,33 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Soft top gradient scrim behind status bar & floating nav bar
+                                // Frosted Haze blur strip behind status bar & top nav bar, fading smoothly downward
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(92.dp)
+                                        .height(104.dp)
                                         .align(Alignment.TopCenter)
+                                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                                        .drawWithContent {
+                                            drawContent()
+                                            drawRect(
+                                                brush = Brush.verticalGradient(
+                                                    0.0f to Color.Black,
+                                                    0.55f to Color.Black.copy(alpha = 0.85f),
+                                                    1.0f to Color.Transparent,
+                                                ),
+                                                blendMode = BlendMode.DstIn,
+                                            )
+                                        }
+                                        .hazeBlur(
+                                            input = HazeInput.Backdrop(navHazeState),
+                                            style = HazeMaterials.ultraThin(),
+                                        )
                                         .background(
                                             Brush.verticalGradient(
                                                 colors = listOf(
-                                                    scheme.background.copy(alpha = 0.78f),
-                                                    scheme.background.copy(alpha = 0.32f),
+                                                    scheme.background.copy(alpha = 0.55f),
+                                                    scheme.background.copy(alpha = 0.18f),
                                                     Color.Transparent,
                                                 ),
                                             ),
