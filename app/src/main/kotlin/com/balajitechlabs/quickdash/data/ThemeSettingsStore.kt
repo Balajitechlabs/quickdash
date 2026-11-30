@@ -24,9 +24,9 @@ enum class ThemeMode(val key: String, val label: String) {
 data class QuickDashPrefs(
     val themeMode: ThemeMode = ThemeMode.AUTO,
     val amoledMode: Boolean = true,
-    val themeColorSeed: String = THEME_SEED_SYSTEM,
+    val themeColorSeed: String = THEME_SEED_NEUTRAL,
     val onboardingCompleted: Boolean = false,
-    val selectedTriggers: Set<String> = setOf("Bubble", "Shake"),
+    val selectedTriggers: Set<String> = setOf("Search", "Float"),
     val selectedPills: Set<String> = setOf("Quick Collect", "Power Tools", "Freeze Apps", "Scan QR", "Text Tools"),
 )
 
@@ -47,9 +47,9 @@ class ThemeSettingsStore(private val context: Context) {
         QuickDashPrefs(
             themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
             amoledMode = prefs[Keys.AMOLED_MODE] ?: true,
-            themeColorSeed = prefs[Keys.THEME_COLOR_SEED] ?: THEME_SEED_SYSTEM,
+            themeColorSeed = prefs[Keys.THEME_COLOR_SEED] ?: THEME_SEED_NEUTRAL,
             onboardingCompleted = prefs[Keys.ONBOARDING_DONE] ?: false,
-            selectedTriggers = prefs[Keys.TRIGGERS] ?: setOf("Bubble", "Shake"),
+            selectedTriggers = prefs[Keys.TRIGGERS] ?: setOf("Search", "Float"),
             selectedPills = prefs[Keys.PILLS]
                 ?: setOf("Quick Collect", "Power Tools", "Freeze Apps", "Scan QR", "Text Tools"),
         )

@@ -26,25 +26,29 @@
     <string name="onboarding_tool_qr_cmd">upi://pay?pa=quickdash@upi</string>
     <string name="onboarding_tool_qr_action">Show QR</string>
 
+    <!-- Accessibility Service -->
+    <string name="accessibility_service_description">Allows QuickDash to respond to gesture triggers and float reliably over other apps. Screen content is never read or collected.</string>
+
     <!-- Onboarding: Step 2 (Permissions) -->
-    <string name="onboarding_step2_badge">STEP 2 OF 3 · ACCESS</string>
-    <string name="onboarding_step2_title">Allow Access\nOnce</string>
-    <string name="onboarding_step2_message">QuickDash only asks for what it needs to float over apps. Everything stays strictly on your phone.</string>
-    <string name="onboarding_perm_overlay_title">Show Over Other Apps</string>
-    <string name="onboarding_perm_overlay_sub">Lets the floating pills and search bar appear anywhere</string>
+    <string name="onboarding_step2_badge">STEP 2 OF 3 · PERMISSIONS</string>
+    <string name="onboarding_step2_title">Allow\nPermissions</string>
+    <string name="onboarding_step2_message">QuickDash only asks for what it needs to float, notify, and update. Everything stays strictly on your phone.</string>
+    <string name="onboarding_perm_overlay_title">Display Over Other Apps</string>
+    <string name="onboarding_perm_overlay_sub">Show QuickDash floating tools over any app</string>
     <string name="onboarding_perm_overlay_badge">OV</string>
     <string name="onboarding_perm_allowed">Allowed</string>
     <string name="onboarding_perm_allow">Allow</string>
-    <string name="onboarding_perm_shizuku_title">Shizuku (Optional Power Mode)</string>
-    <string name="onboarding_perm_shizuku_sub">Lets you freeze apps, block tracking, and tweak settings</string>
-    <string name="onboarding_perm_shizuku_badge">SH</string>
-    <string name="onboarding_perm_connected">Connected</string>
-    <string name="onboarding_perm_connect">Connect</string>
-    <string name="onboarding_perm_text_title">Text Selection Button</string>
-    <string name="onboarding_perm_text_sub">Adds QuickDash right inside your Copy | Cut menu</string>
-    <string name="onboarding_perm_text_badge">TX</string>
-    <string name="onboarding_perm_ready">Ready</string>
-    <string name="onboarding_perm_shizuku_hint">Don\'t have Shizuku? You can skip it now and turn it on anytime in Settings.</string>
+    <string name="onboarding_perm_notif_title">Notifications</string>
+    <string name="onboarding_perm_notif_sub">Show quick-tile status and update alerts</string>
+    <string name="onboarding_perm_notif_badge">NT</string>
+    <string name="onboarding_perm_install_title">Install Updates</string>
+    <string name="onboarding_perm_install_sub">Allow in-app update installation</string>
+    <string name="onboarding_perm_install_badge">UP</string>
+    <string name="onboarding_perm_access_title">Accessibility</string>
+    <string name="onboarding_perm_access_sub">Optional — enables tilt and gesture triggers</string>
+    <string name="onboarding_perm_access_badge">AC</string>
+    <string name="onboarding_perm_enabled">Enabled</string>
+    <string name="onboarding_perm_enable">Enable</string>
 
     <!-- Onboarding: Step 3 (Looks & Triggers) -->
     <string name="onboarding_step3_badge">STEP 3 OF 3 · LOOKS &amp; TRIGGERS</string>
@@ -53,10 +57,10 @@
     <string name="onboarding_theme_mode_header">THEME MODE</string>
     <string name="onboarding_oled_black">OLED Pitch Black</string>
     <string name="onboarding_triggers_header">OPEN QUICKDASH BY</string>
-    <string name="onboarding_trigger_bubble">Bubble</string>
-    <string name="onboarding_trigger_shake">Shake</string>
+    <string name="onboarding_trigger_search">Search</string>
+    <string name="onboarding_trigger_float">Float</string>
     <string name="onboarding_trigger_tilt">Tilt</string>
-    <string name="onboarding_trigger_native">Native</string>
+    <string name="onboarding_trigger_native">Native Text</string>
     <string name="onboarding_pills_header">QUICK PILLS (%1$d/5)</string>
     <string name="onboarding_pill_quick_collect">Quick Collect</string>
     <string name="onboarding_pill_power_tools">Power Tools</string>

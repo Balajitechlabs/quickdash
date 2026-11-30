@@ -514,6 +514,17 @@ private fun ColorPaletteSwatchesCard(
                 contentPadding = PaddingValues(horizontal = 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // Neutral Monochrome (Default)
+                item {
+                    val neutral = neutralColorScheme(isDark = isDark, isAmoledMode = prefs.amoledMode)
+                    QuadrantColorSwatch(
+                        label = "Neutral",
+                        schemeForSwatch = neutral,
+                        selected = prefs.themeColorSeed == THEME_SEED_NEUTRAL,
+                        onClick = { onSelectSeed(THEME_SEED_NEUTRAL) },
+                    )
+                }
+
                 // System Wallpaper Dynamic
                 item {
                     val sysScheme = rememberQuickDashColorScheme(
@@ -526,17 +537,6 @@ private fun ColorPaletteSwatchesCard(
                         selected = prefs.themeColorSeed == THEME_SEED_SYSTEM,
                         isSystemIcon = true,
                         onClick = { onSelectSeed(THEME_SEED_SYSTEM) },
-                    )
-                }
-
-                // Neutral Monochrome
-                item {
-                    val neutral = neutralColorScheme(isDark = isDark, isAmoledMode = prefs.amoledMode)
-                    QuadrantColorSwatch(
-                        label = "Neutral",
-                        schemeForSwatch = neutral,
-                        selected = prefs.themeColorSeed == THEME_SEED_NEUTRAL,
-                        onClick = { onSelectSeed(THEME_SEED_NEUTRAL) },
                     )
                 }
 

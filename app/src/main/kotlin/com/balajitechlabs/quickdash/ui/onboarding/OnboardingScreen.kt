@@ -1,14 +1,11 @@
 package com.balajitechlabs.quickdash.ui.onboarding
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.provider.Settings
+import android.Manifest
+import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -57,12 +54,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -90,14 +94,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -106,11 +114,10 @@ import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeMode
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
-import com.balajitechlabs.quickdash.ui.components.ambientFlowGlow
-import com.balajitechlabs.quickdash.ui.components.liquidTapGlow
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
+import com.balajitechlabs.quickdash.util.PermissionUtils
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.hazeBlur
@@ -124,15 +131,6 @@ import kotlin.math.round
 
 private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
 
-private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
-
-private fun isShizukuInstalled(context: Context): Boolean = try {
-    context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0)
-    true
-} catch (_: PackageManager.NameNotFoundException) {
-    false
-}
-
 @Composable
 fun OnboardingFlow(
     prefs: QuickDashPrefs,
@@ -145,12 +143,27 @@ fun OnboardingFlow(
     val hazeState = remember { HazeState() }
 
     var step by remember { mutableIntStateOf(0) }
+    var hasPlayedIntro by remember { mutableStateOf(false) }
     BackHandler(enabled = step > 0) {
         step -= 1
     }
-    var hasOverlayPermission by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
-    var shizukuInstalled by remember { mutableStateOf(isShizukuInstalled(context)) }
+    var hasOverlayPermission by remember { mutableStateOf(PermissionUtils.hasOverlayPermission(context)) }
+    var hasNotificationPermission by remember { mutableStateOf(PermissionUtils.hasNotificationPermission(context)) }
+    var canInstallUpdates by remember { mutableStateOf(PermissionUtils.canInstallUpdates(context)) }
+    var hasAccessibility by remember { mutableStateOf(PermissionUtils.isAccessibilityEnabled(context)) }
     val edgeFeedback = LocalEdgeFeedback.current
+
+    val notificationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        hasNotificationPermission = granted
+        edgeFeedback(
+            if (granted) "Notifications Allowed" else "Notifications Off",
+            if (granted) "Status and update alerts enabled" else "You can enable this anytime in Settings",
+            "NT",
+            granted,
+        )
+    }
 
     val selectedTriggers = remember {
         mutableStateListOf<String>().apply { addAll(prefs.selectedTriggers) }
@@ -162,17 +175,26 @@ fun OnboardingFlow(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                val nowOverlay = Settings.canDrawOverlays(context)
-                if (!hasOverlayPermission && nowOverlay) {
-                    edgeFeedback(
-                        "Overlay Permission Granted",
-                        "QuickDash can now float over any app",
-                        "OK",
-                        true,
-                    )
+                val nowOverlay = PermissionUtils.hasOverlayPermission(context)
+                val nowNotif = PermissionUtils.hasNotificationPermission(context)
+                val nowInstall = PermissionUtils.canInstallUpdates(context)
+                val nowAccess = PermissionUtils.isAccessibilityEnabled(context)
+
+                when {
+                    !hasOverlayPermission && nowOverlay ->
+                        edgeFeedback("Overlay Granted", "QuickDash can float over apps", "OV", true)
+                    !hasNotificationPermission && nowNotif ->
+                        edgeFeedback("Notifications Allowed", "Status and update alerts enabled", "NT", true)
+                    !canInstallUpdates && nowInstall ->
+                        edgeFeedback("Updates Enabled", "In-app update installs allowed", "UP", true)
+                    !hasAccessibility && nowAccess ->
+                        edgeFeedback("Accessibility Enabled", "Gesture triggers ready", "AC", true)
                 }
+
                 hasOverlayPermission = nowOverlay
-                shizukuInstalled = isShizukuInstalled(context)
+                hasNotificationPermission = nowNotif
+                canInstallUpdates = nowInstall
+                hasAccessibility = nowAccess
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -204,40 +226,27 @@ fun OnboardingFlow(
             when (currentStep) {
                 0 -> SetupWelcomeStep(
                     hazeState = hazeState,
+                    playCenterIntro = !hasPlayedIntro,
+                    onIntroFinished = { hasPlayedIntro = true },
                     onSkip = { onFinished(selectedTriggers.toSet(), selectedPills.toSet()) },
                     onNext = { step = 1 },
                 )
                 1 -> SetupPermissionsStep(
                     hazeState = hazeState,
                     hasOverlay = hasOverlayPermission,
-                    shizukuConnected = shizukuInstalled,
-                    onGrantOverlay = {
-                        context.startActivity(
-                            Intent(
-                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                Uri.parse("package:${context.packageName}"),
-                            ),
-                        )
-                    },
-                    onToggleShizuku = {
-                        val launchIntent = context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
-                        if (launchIntent != null) {
-                            context.startActivity(launchIntent)
-                            edgeFeedback(
-                                "Opening Shizuku",
-                                "Start Shizuku service to enable Power Tools",
-                                "SZ",
-                                true,
-                            )
+                    hasNotifications = hasNotificationPermission,
+                    canInstallUpdates = canInstallUpdates,
+                    hasAccessibility = hasAccessibility,
+                    onGrantOverlay = { PermissionUtils.openOverlaySettings(context) },
+                    onGrantNotifications = {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission) {
+                            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         } else {
-                            edgeFeedback(
-                                "Shizuku Not Installed",
-                                "Optional — install Shizuku for advanced app freezing",
-                                "SZ",
-                                false,
-                            )
+                            PermissionUtils.openNotificationSettings(context)
                         }
                     },
+                    onGrantInstallUpdates = { PermissionUtils.openInstallUpdatesSettings(context) },
+                    onGrantAccessibility = { PermissionUtils.openAccessibilitySettings(context) },
                     onBack = { step = 0 },
                     onNext = { step = 2 },
                 )
@@ -245,7 +254,6 @@ fun OnboardingFlow(
                     hazeState = hazeState,
                     prefs = prefs,
                     selectedTriggers = selectedTriggers,
-                    selectedPills = selectedPills,
                     onSelectThemeMode = { mode ->
                         onSelectThemeMode(mode)
                         edgeFeedback("Theme · ${mode.label}", "Updated app appearance", "TH", true)
@@ -268,17 +276,6 @@ fun OnboardingFlow(
                             trigger.take(2).uppercase(),
                             added,
                         )
-                    },
-                    onTogglePill = { pill ->
-                        if (pill in selectedPills) {
-                            if (selectedPills.size > 1) {
-                                selectedPills.remove(pill)
-                                edgeFeedback("$pill Hidden", "Removed from floating bar", "PL", false)
-                            }
-                        } else if (selectedPills.size < 5) {
-                            selectedPills.add(pill)
-                            edgeFeedback("$pill Added", "Added to floating bar", "PL", true)
-                        }
                     },
                     onBack = { step = 1 },
                     onFinish = { onFinished(selectedTriggers.toSet(), selectedPills.toSet()) },
@@ -303,7 +300,7 @@ private fun SetupStepScaffold(
     onSecondaryClick: () -> Unit,
     onPrimaryClick: () -> Unit,
     hazeState: HazeState,
-    content: @Composable () -> Unit,
+    content: (@Composable () -> Unit)? = null,
 ) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -568,39 +565,32 @@ private fun SetupStepScaffold(
                 )
             }
 
-            // Frosted Glass Content Container with subtle luminous rim border
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer {
-                        alpha = cardReveal.value
-                        translationY = (1f - cardReveal.value) * 36f
-                    }
-                    .clip(RoundedCornerShape(28.dp))
-                    .hazeBlur(input = HazeInput.Backdrop(hazeState), style = HazeMaterials.ultraThin())
-                    .background(scheme.surfaceContainerLow.copy(alpha = 0.72f))
-                    .ambientFlowGlow(enabled = true)
-                    .animateContentSize(
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessLow,
-                        ),
-                    )
-                    .border(
-                        width = 1.dp,
-                        brush = Brush.linearGradient(
-                            listOf(
-                                scheme.onSurface.copy(alpha = 0.16f),
-                                scheme.primary.copy(alpha = 0.14f),
-                                scheme.onSurface.copy(alpha = 0.04f),
+            if (content != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            alpha = cardReveal.value
+                            translationY = (1f - cardReveal.value) * 36f
+                        }
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(scheme.surfaceContainerLow.copy(alpha = 0.92f))
+                        .animateContentSize(
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessLow,
                             ),
-                        ),
-                        shape = RoundedCornerShape(28.dp),
-                    )
-                    .padding(14.dp),
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    content()
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = scheme.outlineVariant.copy(alpha = 0.6f),
+                            shape = RoundedCornerShape(28.dp),
+                        )
+                        .padding(14.dp),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        content()
+                    }
                 }
             }
         }
@@ -678,228 +668,194 @@ private fun SetupStepScaffold(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SetupWelcomeStep(
     hazeState: HazeState,
+    playCenterIntro: Boolean,
+    onIntroFinished: () -> Unit,
     onSkip: () -> Unit,
     onNext: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val extras = QuickDashThemeExtras.current
-    var selectedTool by remember { mutableIntStateOf(0) }
-    var stepCompleted by remember { mutableStateOf(false) }
+    var rootSize by remember { mutableStateOf(IntSize.Zero) }
+    var slotCenter by remember { mutableStateOf(Offset.Zero) }
+    val introProgress = remember { Animatable(if (playCenterIntro) 0f else 1f) }
+    val contentAlpha = ((introProgress.value - 0.55f) / 0.45f).coerceIn(0f, 1f)
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            stepCompleted = false
-            delay(750)
-            stepCompleted = true
-            delay(1850)
-            selectedTool = (selectedTool + 1) % 3
+    LaunchedEffect(playCenterIntro, slotCenter, rootSize) {
+        if (playCenterIntro && slotCenter != Offset.Zero && rootSize != IntSize.Zero) {
+            introProgress.snapTo(0f)
+            delay(380)
+            introProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 680, easing = EmphasizedDecelerate),
+            )
+            onIntroFinished()
         }
     }
 
-    val tools = listOf(
-        Triple(stringResource(R.string.onboarding_tool_pw_code), stringResource(R.string.onboarding_tool_pw_label), extras.badgeSky),
-        Triple(stringResource(R.string.onboarding_tool_tx_code), stringResource(R.string.onboarding_tool_tx_label), extras.badgeLavender),
-        Triple(stringResource(R.string.onboarding_tool_qr_code), stringResource(R.string.onboarding_tool_qr_label), extras.badgeMint),
-    )
-
-    SetupStepScaffold(
-        stepIndex = 0,
-        heroIcon = Icons.Rounded.Bolt,
-        heroDrawableRes = R.drawable.ic_launcher_monochrome,
-        heroShapeKind = 0,
-        badgeText = stringResource(R.string.onboarding_step1_badge),
-        title = stringResource(R.string.onboarding_step1_title),
-        message = stringResource(R.string.onboarding_step1_message),
-        secondaryButtonText = stringResource(R.string.onboarding_skip),
-        primaryButtonText = stringResource(R.string.onboarding_get_started),
-        onSecondaryClick = onSkip,
-        onPrimaryClick = onNext,
-        hazeState = hazeState,
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .onSizeChanged { rootSize = it },
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .systemBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = "HOW QUICKDASH FLOATS",
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp,
-                color = scheme.primary,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                repeat(3) { dotIdx ->
-                    val active = dotIdx == selectedTool
-                    val dotWidth by animateDpAsState(
-                        targetValue = if (active) 16.dp else 5.dp,
-                        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
-                        label = "previewDot$dotIdx",
-                    )
-                    Box(
-                        modifier = Modifier
-                            .height(5.dp)
-                            .width(dotWidth)
-                            .clip(CircleShape)
-                            .background(if (active) scheme.primary else scheme.outlineVariant),
-                    )
-                }
-            }
-        }
-
-        tools.forEachIndexed { index, (code, label, badge) ->
-            val selected = selectedTool == index
-            val rowBg by animateColorAsState(
-                targetValue = if (selected) scheme.primaryContainer.copy(alpha = 0.7f) else scheme.surfaceContainerHigh,
-                animationSpec = tween(260),
-                label = "toolRowBg$index",
-            )
-            val rowScale by animateFloatAsState(
-                targetValue = if (selected) 1.02f else 1f,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
-                label = "toolRowScale$index",
-            )
-            Surface(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer {
-                        scaleX = rowScale
-                        scaleY = rowScale
-                    },
-                shape = CircleShape,
-                color = rowBg,
-                border = if (selected) BorderStroke(1.dp, scheme.primary.copy(alpha = 0.45f)) else null,
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Row(
-                    modifier = Modifier.padding(start = 6.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(26.dp)
-                            .clip(CircleShape)
-                            .background(badge.container),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(code, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = badge.content)
-                    }
-                    Spacer(Modifier.width(9.dp))
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        color = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
-                    )
-                }
-            }
-        }
-
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .animateContentSize(spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)),
-            shape = RoundedCornerShape(18.dp),
-            color = scheme.surfaceContainerHighest,
-        ) {
-            AnimatedContent(
-                targetState = selectedTool,
-                transitionSpec = {
-                    (fadeIn(tween(240)) + slideInHorizontally { it / 4 })
-                        .togetherWith(fadeOut(tween(180)) + slideOutHorizontally { -it / 4 })
-                },
-                label = "commandPreview",
-            ) { idx ->
-                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                        .graphicsLayer { alpha = contentAlpha },
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    Surface(shape = CircleShape, color = scheme.primaryContainer.copy(alpha = 0.85f)) {
                         Text(
-                            text = when (idx) {
-                                0 -> if (stepCompleted) "Done · 3 idle apps paused" else "Quiet 3 idle background apps"
-                                1 -> if (stepCompleted) "Clean link copied · tags stripped" else "Strip ?utm_source=share from link"
-                                else -> if (stepCompleted) "Ready to scan · quickdash@upi" else "Pull up your UPI QR anywhere"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f),
+                            text = stringResource(R.string.onboarding_step1_badge),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.8.sp,
+                            color = scheme.onPrimaryContainer,
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = if (stepCompleted) scheme.secondaryContainer else scheme.primaryContainer,
-                        ) {
-                            Text(
-                                text = when (idx) {
-                                    0 -> if (stepCompleted) "Paused" else "Running"
-                                    1 -> if (stepCompleted) "Copied" else "Cleaning"
-                                    else -> if (stepCompleted) "QR Open" else "Loading"
-                                },
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (stepCompleted) scheme.onSecondaryContainer else scheme.onPrimaryContainer,
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        repeat(3) { dotIndex ->
+                            val isActive = dotIndex == 0
+                            Box(
+                                modifier = Modifier
+                                    .height(6.dp)
+                                    .width(if (isActive) 22.dp else 6.dp)
+                                    .clip(CircleShape)
+                                    .background(if (isActive) scheme.primary else scheme.outlineVariant),
                             )
                         }
                     }
-
-                    if (idx == 2 && stepCompleted) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(scheme.surface)
-                                .padding(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Canvas(modifier = Modifier.size(44.dp)) {
-                                val cell = size.width / 7f
-                                val pattern = listOf(
-                                    1, 1, 1, 0, 1, 1, 1,
-                                    1, 0, 1, 1, 1, 0, 1,
-                                    1, 1, 1, 0, 1, 1, 1,
-                                    0, 1, 0, 1, 0, 1, 0,
-                                    1, 1, 1, 1, 0, 1, 1,
-                                    1, 0, 1, 0, 1, 0, 1,
-                                    1, 1, 1, 0, 1, 1, 0,
-                                )
-                                pattern.forEachIndexed { i, bit ->
-                                    if (bit == 1) {
-                                        val col = i % 7
-                                        val row = i / 7
-                                        drawRect(
-                                            color = scheme.onSurface,
-                                            topLeft = Offset(col * cell, row * cell),
-                                            size = androidx.compose.ui.geometry.Size(cell * 0.86f, cell * 0.86f),
-                                        )
-                                    }
-                                }
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Instant UPI QR",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = scheme.onSurface,
-                                )
-                                Text(
-                                    text = "quickdash@upi",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = scheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
                 }
+
+                // Target slot for the flying hero icon
+                Box(
+                    modifier = Modifier
+                        .size(76.dp)
+                        .onGloballyPositioned { coords ->
+                            val pos = coords.positionInRoot()
+                            slotCenter = Offset(pos.x + coords.size.width / 2f, pos.y + coords.size.height / 2f)
+                        }
+                        .graphicsLayer {
+                            alpha = if (introProgress.value >= 0.99f) 1f else 0f
+                        }
+                        .clip(MaterialShapes.Cookie9Sided.toShape())
+                        .background(scheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_launcher_monochrome),
+                        contentDescription = null,
+                        tint = scheme.onPrimaryContainer,
+                        modifier = Modifier.size(52.dp),
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.graphicsLayer {
+                        alpha = contentAlpha
+                        translationY = (1f - contentAlpha) * 24f
+                    },
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.onboarding_step1_title),
+                        fontSize = 28.sp,
+                        lineHeight = 33.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = scheme.onBackground,
+                    )
+                    Text(
+                        text = stringResource(R.string.onboarding_step1_message),
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        alpha = contentAlpha
+                        translationY = (1f - contentAlpha) * 20f
+                    },
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                FilledTonalButton(
+                    onClick = onSkip,
+                    shapes = ButtonDefaults.shapes(),
+                    contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
+                    modifier = Modifier.height(ButtonDefaults.MediumContainerHeight),
+                ) {
+                    Text(
+                        text = stringResource(R.string.onboarding_skip),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Button(
+                    onClick = onNext,
+                    shapes = ButtonDefaults.shapes(),
+                    contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(ButtonDefaults.MediumContainerHeight),
+                ) {
+                    Text(
+                        text = stringResource(R.string.onboarding_get_started),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+
+        // Flying hero icon overlay: starts centered, lands in the top-left hero slot
+        if (introProgress.value < 0.99f && rootSize != IntSize.Zero && slotCenter != Offset.Zero) {
+            val rootCenter = Offset(rootSize.width / 2f, rootSize.height / 2f)
+            val t = introProgress.value
+            val currentCenter = Offset(
+                x = lerp(rootCenter.x, slotCenter.x, t),
+                y = lerp(rootCenter.y, slotCenter.y, t),
+            )
+            val currentScale = lerp(2.15f, 1f, t)
+            Box(
+                modifier = Modifier
+                    .size(76.dp)
+                    .graphicsLayer {
+                        translationX = currentCenter.x - size.width / 2f
+                        translationY = currentCenter.y - size.height / 2f
+                        scaleX = currentScale
+                        scaleY = currentScale
+                    }
+                    .clip(MaterialShapes.Cookie9Sided.toShape())
+                    .background(scheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_launcher_monochrome),
+                    contentDescription = null,
+                    tint = scheme.onPrimaryContainer,
+                    modifier = Modifier.size(52.dp),
+                )
             }
         }
     }
@@ -909,14 +865,17 @@ private fun SetupWelcomeStep(
 private fun SetupPermissionsStep(
     hazeState: HazeState,
     hasOverlay: Boolean,
-    shizukuConnected: Boolean,
+    hasNotifications: Boolean,
+    canInstallUpdates: Boolean,
+    hasAccessibility: Boolean,
     onGrantOverlay: () -> Unit,
-    onToggleShizuku: () -> Unit,
+    onGrantNotifications: () -> Unit,
+    onGrantInstallUpdates: () -> Unit,
+    onGrantAccessibility: () -> Unit,
     onBack: () -> Unit,
     onNext: () -> Unit,
 ) {
     val view = LocalView.current
-    val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
 
     SetupStepScaffold(
@@ -932,7 +891,7 @@ private fun SetupPermissionsStep(
         onPrimaryClick = onNext,
         hazeState = hazeState,
     ) {
-        SegmentedCardGroup(hazeState = hazeState) {
+        SegmentedCardGroup {
             SegmentedItemCard(
                 title = stringResource(R.string.onboarding_perm_overlay_title),
                 subtitle = stringResource(R.string.onboarding_perm_overlay_sub),
@@ -946,32 +905,42 @@ private fun SetupPermissionsStep(
                 },
             )
             SegmentedItemCard(
-                title = stringResource(R.string.onboarding_perm_shizuku_title),
-                subtitle = stringResource(R.string.onboarding_perm_shizuku_sub),
-                badgeLabel = stringResource(R.string.onboarding_perm_shizuku_badge),
+                title = stringResource(R.string.onboarding_perm_notif_title),
+                subtitle = stringResource(R.string.onboarding_perm_notif_sub),
+                badgeLabel = stringResource(R.string.onboarding_perm_notif_badge),
                 badgeColors = extras.badgeSky,
-                trailingText = stringResource(if (shizukuConnected) R.string.onboarding_perm_connected else R.string.onboarding_perm_connect),
-                isGranted = shizukuConnected,
+                trailingText = stringResource(if (hasNotifications) R.string.onboarding_perm_allowed else R.string.onboarding_perm_allow),
+                isGranted = hasNotifications,
                 onClick = {
                     view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                    onToggleShizuku()
+                    onGrantNotifications()
                 },
             )
             SegmentedItemCard(
-                title = stringResource(R.string.onboarding_perm_text_title),
-                subtitle = stringResource(R.string.onboarding_perm_text_sub),
-                badgeLabel = stringResource(R.string.onboarding_perm_text_badge),
+                title = stringResource(R.string.onboarding_perm_install_title),
+                subtitle = stringResource(R.string.onboarding_perm_install_sub),
+                badgeLabel = stringResource(R.string.onboarding_perm_install_badge),
+                badgeColors = extras.badgeAmber,
+                trailingText = stringResource(if (canInstallUpdates) R.string.onboarding_perm_allowed else R.string.onboarding_perm_allow),
+                isGranted = canInstallUpdates,
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    onGrantInstallUpdates()
+                },
+            )
+            SegmentedItemCard(
+                title = stringResource(R.string.onboarding_perm_access_title),
+                subtitle = stringResource(R.string.onboarding_perm_access_sub),
+                badgeLabel = stringResource(R.string.onboarding_perm_access_badge),
                 badgeColors = extras.badgeLavender,
-                trailingText = stringResource(R.string.onboarding_perm_ready),
-                isGranted = true,
+                trailingText = stringResource(if (hasAccessibility) R.string.onboarding_perm_enabled else R.string.onboarding_perm_enable),
+                isGranted = hasAccessibility,
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    onGrantAccessibility()
+                },
             )
         }
-
-        Text(
-            text = stringResource(R.string.onboarding_perm_shizuku_hint),
-            fontSize = 12.sp,
-            color = scheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -981,31 +950,20 @@ private fun SetupLooksAndTriggersStep(
     hazeState: HazeState,
     prefs: QuickDashPrefs,
     selectedTriggers: List<String>,
-    selectedPills: List<String>,
     onSelectThemeMode: (ThemeMode) -> Unit,
     onToggleAmoled: (Boolean) -> Unit,
     onToggleTrigger: (String) -> Unit,
-    onTogglePill: (String) -> Unit,
     onBack: () -> Unit,
     onFinish: () -> Unit,
 ) {
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
-    val extras = QuickDashThemeExtras.current
 
     val triggerOptions = listOf(
-        "Bubble" to stringResource(R.string.onboarding_trigger_bubble),
-        "Shake" to stringResource(R.string.onboarding_trigger_shake),
-        "Tilt" to stringResource(R.string.onboarding_trigger_tilt),
-        "Native" to stringResource(R.string.onboarding_trigger_native),
-    )
-    val pillOptions = listOf(
-        Triple("Quick Collect", stringResource(R.string.onboarding_pill_quick_collect), extras.badgeMint),
-        Triple("Power Tools", stringResource(R.string.onboarding_pill_power_tools), extras.badgeSky),
-        Triple("Freeze Apps", stringResource(R.string.onboarding_pill_freeze_apps), extras.badgeRose),
-        Triple("Scan QR", stringResource(R.string.onboarding_pill_scan_qr), extras.badgeAmber),
-        Triple("Text Tools", stringResource(R.string.onboarding_pill_text_tools), extras.badgeLavender),
-        Triple("Network Check", stringResource(R.string.onboarding_pill_network_check), extras.badgeSky),
+        Triple("Search", stringResource(R.string.onboarding_trigger_search), Icons.Rounded.Search),
+        Triple("Float", stringResource(R.string.onboarding_trigger_float), Icons.Rounded.Layers),
+        Triple("Tilt", stringResource(R.string.onboarding_trigger_tilt), Icons.Rounded.ScreenRotation),
+        Triple("Native", stringResource(R.string.onboarding_trigger_native), Icons.Rounded.ContentCut),
     )
 
     SetupStepScaffold(
@@ -1021,7 +979,6 @@ private fun SetupLooksAndTriggersStep(
         onPrimaryClick = onFinish,
         hazeState = hazeState,
     ) {
-        // Theme mode selector right inside onboarding
         Text(
             text = stringResource(R.string.onboarding_theme_mode_header),
             fontSize = 11.sp,
@@ -1094,99 +1051,39 @@ private fun SetupLooksAndTriggersStep(
             letterSpacing = 0.8.sp,
             color = scheme.primary,
         )
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            triggerOptions.forEach { (key, label) ->
+            triggerOptions.forEach { (key, label, icon) ->
                 val active = key in selectedTriggers
-                val triggerColor by animateColorAsState(
-                    targetValue = if (active) scheme.primaryContainer else scheme.surfaceContainerHigh,
-                    animationSpec = tween(200),
-                    label = "triggerBg_$key",
-                )
-                val triggerScale by animateFloatAsState(
-                    targetValue = if (active) 1.03f else 1f,
-                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-                    label = "triggerScale_$key",
-                )
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .graphicsLayer {
-                            scaleX = triggerScale
-                            scaleY = triggerScale
-                        }
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable {
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            onToggleTrigger(key)
-                        },
-                    shape = RoundedCornerShape(14.dp),
-                    color = triggerColor,
-                    border = BorderStroke(1.dp, if (active) scheme.primary else scheme.outlineVariant),
-                ) {
-                    Box(modifier = Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                FilterChip(
+                    selected = active,
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onToggleTrigger(key)
+                    },
+                    shape = CircleShape,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = scheme.primary,
+                        selectedLabelColor = scheme.onPrimary,
+                        selectedLeadingIconColor = scheme.onPrimary,
+                    ),
+                    label = {
                         Text(
                             text = label,
-                            fontSize = 12.sp,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                            color = if (active) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelLarge,
                         )
-                    }
-                }
-            }
-        }
-
-        Text(
-            text = stringResource(R.string.onboarding_pills_header, selectedPills.size),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.8.sp,
-            color = scheme.primary,
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            pillOptions.forEach { (key, label, badge) ->
-                val selected = key in selectedPills
-                val pillColor by animateColorAsState(
-                    targetValue = if (selected) scheme.surfaceContainerHigh else scheme.surfaceContainerLow,
-                    animationSpec = tween(200),
-                    label = "pillBg_$key",
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = if (active) Icons.Rounded.Check else icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
                 )
-                val pillScale by animateFloatAsState(
-                    targetValue = if (selected) 1.04f else 1f,
-                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-                    label = "pillScale_$key",
-                )
-                Surface(
-                    modifier = Modifier
-                        .graphicsLayer {
-                            scaleX = pillScale
-                            scaleY = pillScale
-                        }
-                        .clip(CircleShape)
-                        .clickable {
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            onTogglePill(key)
-                        },
-                    shape = CircleShape,
-                    color = pillColor,
-                    border = BorderStroke(1.dp, if (selected) badge.container else scheme.outlineVariant),
-                ) {
-                    Text(
-                        text = stringResource(
-                            if (selected) R.string.onboarding_pill_selected else R.string.onboarding_pill_unselected,
-                            label,
-                        ),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        fontSize = 12.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (selected) scheme.onSurface else scheme.onSurfaceVariant,
-                    )
-                }
             }
         }
     }

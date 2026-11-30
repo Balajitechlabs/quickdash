@@ -178,17 +178,44 @@ fun neutralColorScheme(
     isDark: Boolean,
     isAmoledMode: Boolean = false,
 ): ColorScheme {
-    val hct = Hct.fromInt(0xFF247EE0.toInt())
+    val hct = Hct.fromInt(0xFF1A1A1A.toInt())
     val scheme = SchemeTonalSpot(hct, isDark, 0.0)
-    val neutralPalette = TonalPalette.fromHueAndChroma(0.0, 0.0)
-    return buildColorScheme(
-        p = scheme.primaryPalette,
-        s = scheme.secondaryPalette,
-        t = scheme.tertiaryPalette,
-        n = neutralPalette,
-        nv = neutralPalette,
+    val monoPalette = TonalPalette.fromHueAndChroma(0.0, 0.0)
+    val base = buildColorScheme(
+        p = monoPalette,
+        s = monoPalette,
+        t = monoPalette,
+        n = monoPalette,
+        nv = monoPalette,
         e = scheme.errorPalette,
         isDark = isDark,
         isAmoledMode = isAmoledMode,
     )
+    return if (isDark) {
+        base.copy(
+            primary = Color(0xFFFFFFFF),
+            onPrimary = Color(0xFF000000),
+            primaryContainer = Color(0xFF262626),
+            onPrimaryContainer = Color(0xFFFFFFFF),
+            secondary = Color(0xFFD4D4D4),
+            onSecondary = Color(0xFF121212),
+            secondaryContainer = Color(0xFF2C2C2C),
+            onSecondaryContainer = Color(0xFFF2F2F2),
+            tertiary = Color(0xFFBDBDBD),
+            onTertiary = Color(0xFF121212),
+        )
+    } else {
+        base.copy(
+            primary = Color(0xFF000000),
+            onPrimary = Color(0xFFFFFFFF),
+            primaryContainer = Color(0xFFE8E8E8),
+            onPrimaryContainer = Color(0xFF000000),
+            secondary = Color(0xFF3D3D3D),
+            onSecondary = Color(0xFFFFFFFF),
+            secondaryContainer = Color(0xFFE0E0E0),
+            onSecondaryContainer = Color(0xFF141414),
+            tertiary = Color(0xFF525252),
+            onTertiary = Color(0xFFFFFFFF),
+        )
+    }
 }

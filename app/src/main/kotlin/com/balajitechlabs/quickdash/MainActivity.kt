@@ -160,6 +160,18 @@ class MainActivity : ComponentActivity() {
                                             prefs = prefs,
                                             hazeState = hazeState,
                                             onOpenAppearance = { destination = AppDestination.APPEARANCE },
+                                            onToggleTrigger = { trigger ->
+                                                val current = prefs.selectedTriggers.toMutableSet()
+                                                val added = trigger !in current
+                                                if (added) current.add(trigger) else current.remove(trigger)
+                                                scope.launch { store.setTriggers(current) }
+                                                triggerEdgeFeedback(
+                                                    if (added) "$trigger Trigger On" else "$trigger Trigger Off",
+                                                    if (added) "QuickDash will summon with $trigger" else "$trigger gesture disabled",
+                                                    trigger.take(2).uppercase(),
+                                                    added,
+                                                )
+                                            },
                                             onReplayOnboarding = {
                                                 scope.launch { store.setOnboardingCompleted(false) }
                                             },

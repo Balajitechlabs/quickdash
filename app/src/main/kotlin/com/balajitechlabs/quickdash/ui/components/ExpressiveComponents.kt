@@ -333,16 +333,11 @@ fun SegmentedItemCard(
             if (trailingText != null) {
                 Spacer(Modifier.width(8.dp))
                 Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = if (isGranted) scheme.secondaryContainer else scheme.primaryContainer,
-                    border = if (isGranted) {
-                        BorderStroke(1.dp, scheme.outlineVariant)
-                    } else {
-                        null
-                    },
+                    shape = CircleShape,
+                    color = if (isGranted) extras.successContainer else scheme.primary,
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
@@ -350,7 +345,7 @@ fun SegmentedItemCard(
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircle,
                                 contentDescription = null,
-                                tint = scheme.onSecondaryContainer,
+                                tint = extras.onSuccessContainer,
                                 modifier = Modifier.size(14.dp),
                             )
                         }
@@ -358,7 +353,7 @@ fun SegmentedItemCard(
                             text = trailingText,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (isGranted) scheme.onSecondaryContainer else scheme.onPrimaryContainer,
+                            color = if (isGranted) extras.onSuccessContainer else scheme.onPrimary,
                         )
                     }
                 }
