@@ -280,14 +280,26 @@ fun OnboardingFlow(
                         edgeFeedback("Color · $label", "Updated theme style", "CL", true)
                     },
                     onToggleTrigger = { trigger ->
-                        val added = trigger !in selectedTriggers
-                        if (added) selectedTriggers.add(trigger) else selectedTriggers.remove(trigger)
-                        edgeFeedback(
-                            if (added) "$trigger Trigger On" else "$trigger Trigger Off",
-                            if (added) "QuickDash will summon with $trigger" else "$trigger gesture disabled",
-                            trigger.take(2).uppercase(),
-                            added,
-                        )
+                        if (trigger == "Search" || trigger == "Float") {
+                            selectedTriggers.remove("Search")
+                            selectedTriggers.remove("Float")
+                            selectedTriggers.add(trigger)
+                            edgeFeedback(
+                                "$trigger Mode Active",
+                                "Primary QuickDash launch set to $trigger",
+                                trigger.take(2).uppercase(),
+                                true,
+                            )
+                        } else {
+                            val added = trigger !in selectedTriggers
+                            if (added) selectedTriggers.add(trigger) else selectedTriggers.remove(trigger)
+                            edgeFeedback(
+                                if (added) "$trigger Shortcut On" else "$trigger Shortcut Off",
+                                if (added) "QuickDash shortcut enabled" else "QuickDash shortcut disabled",
+                                trigger.take(2).uppercase(),
+                                added,
+                            )
+                        }
                     },
                     onBack = { step = 1 },
                     onFinish = { onFinished(selectedTriggers.toSet(), selectedPills.toSet()) },

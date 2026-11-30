@@ -26,7 +26,7 @@ data class QuickDashPrefs(
     val amoledMode: Boolean = true,
     val themeColorSeed: String = THEME_SEED_NEUTRAL,
     val onboardingCompleted: Boolean = false,
-    val selectedTriggers: Set<String> = setOf("Search", "Float"),
+    val selectedTriggers: Set<String> = setOf("Search"),
     val selectedPills: Set<String> = setOf("Quick Collect", "Power Tools", "Freeze Apps", "Scan QR", "Text Tools"),
 )
 
@@ -49,7 +49,7 @@ class ThemeSettingsStore(private val context: Context) {
             amoledMode = prefs[Keys.AMOLED_MODE] ?: true,
             themeColorSeed = prefs[Keys.THEME_COLOR_SEED] ?: THEME_SEED_NEUTRAL,
             onboardingCompleted = prefs[Keys.ONBOARDING_DONE] ?: false,
-            selectedTriggers = prefs[Keys.TRIGGERS] ?: setOf("Search", "Float"),
+            selectedTriggers = prefs[Keys.TRIGGERS] ?: setOf("Search"),
             selectedPills = prefs[Keys.PILLS]
                 ?: setOf("Quick Collect", "Power Tools", "Freeze Apps", "Scan QR", "Text Tools"),
         )

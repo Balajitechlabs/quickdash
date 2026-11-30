@@ -53,6 +53,9 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -239,7 +242,9 @@ fun QuickDashPermissionsList(
 }
 
 /**
- * Reusable "Open QuickDash By" trigger chip selector, shared between Onboarding and Settings.
+ * Reusable "Open QuickDash By" selector, shared between Onboarding and Settings:
+ * - Single-choice primary mode: Quick Search OR Floating Bubble
+ * - Separate independent shortcut pills: Quick Tile & Text Menu
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -250,46 +255,91 @@ fun QuickDashTriggerChipGroup(
 ) {
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
-    val triggerOptions: List<Triple<String, String, ImageVector>> = listOf(
+    val primaryMode = if ("Float" in selectedTriggers && "Search" !in selectedTriggers) "Float" else "Search"
+    val primaryOptions = listOf(
         Triple("Search", stringResource(R.string.onboarding_trigger_search), Icons.Rounded.Search),
         Triple("Float", stringResource(R.string.onboarding_trigger_float), Icons.Rounded.Layers),
+    )
+    val extraOptions = listOf(
         Triple("Tile", stringResource(R.string.onboarding_trigger_tile), Icons.Rounded.GridView),
         Triple("Native", stringResource(R.string.onboarding_trigger_native), Icons.Rounded.TextFields),
     )
 
-    FlowRow(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        triggerOptions.forEach { (key, label, icon) ->
-            val active = key in selectedTriggers
-            FilterChip(
-                selected = active,
-                onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    onToggleTrigger(key)
-                },
-                shape = CircleShape,
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = scheme.primary,
-                    selectedLabelColor = scheme.onPrimary,
-                    selectedLeadingIconColor = scheme.onPrimary,
-                ),
-                label = {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = if (active) Icons.Rounded.Check else icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                },
-            )
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            primaryOptions.forEachIndexed { index, (key, label, icon) ->
+                val active = primaryMode == key
+                SegmentedButton(
+                    selected = active,
+                    onClick = {
+                        if (!active) {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            onToggleTrigger(key)
+                        }
+                    },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = primaryOptions.size),
+                    colors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = scheme.primary,
+                        activeContentColor = scheme.onPrimary,
+                        inactiveContainerColor = scheme.surfaceContainer,
+                        inactiveContentColor = scheme.onSurface,
+                    ),
+                    icon = {
+                        SegmentedButtonDefaults.Icon(active = active) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    },
+                    label = {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    },
+                )
+            }
+        }
+
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            extraOptions.forEach { (key, label, icon) ->
+                val active = key in selectedTriggers
+                FilterChip(
+                    selected = active,
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onToggleTrigger(key)
+                    },
+                    shape = CircleShape,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = scheme.primary,
+                        selectedLabelColor = scheme.onPrimary,
+                        selectedLeadingIconColor = scheme.onPrimary,
+                    ),
+                    label = {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = if (active) Icons.Rounded.Check else icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                )
+            }
         }
     }
 }

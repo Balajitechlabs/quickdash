@@ -128,15 +128,28 @@ class MainActivity : ComponentActivity() {
                             val pagerState = rememberPagerState(initialPage = 0, pageCount = { 2 })
                             val onToggleTrigger: (String) -> Unit = { trigger ->
                                 val current = prefs.selectedTriggers.toMutableSet()
-                                val added = trigger !in current
-                                if (added) current.add(trigger) else current.remove(trigger)
-                                scope.launch { store.setTriggers(current) }
-                                triggerEdgeFeedback(
-                                    if (added) "$trigger Trigger On" else "$trigger Trigger Off",
-                                    if (added) "QuickDash will summon with $trigger" else "$trigger gesture disabled",
-                                    trigger.take(2).uppercase(),
-                                    added,
-                                )
+                                if (trigger == "Search" || trigger == "Float") {
+                                    current.remove("Search")
+                                    current.remove("Float")
+                                    current.add(trigger)
+                                    scope.launch { store.setTriggers(current) }
+                                    triggerEdgeFeedback(
+                                        "$trigger Mode Active",
+                                        "Primary QuickDash launch set to $trigger",
+                                        trigger.take(2).uppercase(),
+                                        true,
+                                    )
+                                } else {
+                                    val added = trigger !in current
+                                    if (added) current.add(trigger) else current.remove(trigger)
+                                    scope.launch { store.setTriggers(current) }
+                                    triggerEdgeFeedback(
+                                        if (added) "$trigger Shortcut On" else "$trigger Shortcut Off",
+                                        if (added) "QuickDash shortcut enabled" else "QuickDash shortcut disabled",
+                                        trigger.take(2).uppercase(),
+                                        added,
+                                    )
+                                }
                             }
                             BackHandler(enabled = destination == AppDestination.APPEARANCE || pagerState.currentPage == 1) {
                                 if (destination == AppDestination.APPEARANCE) {
