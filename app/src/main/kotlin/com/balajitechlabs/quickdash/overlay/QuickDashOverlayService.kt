@@ -42,7 +42,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Share
@@ -91,10 +91,10 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.balajitechlabs.quickdash.MainActivity
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashNeuralSparkles
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.tools.buildUpiUri
 import com.balajitechlabs.quickdash.ui.tools.generateQrBitmap
-import com.balajitechlabs.quickdash.ui.tools.openWithUpiApp
 import com.balajitechlabs.quickdash.ui.tools.shareQuickPayQr
 import com.balajitechlabs.quickdash.util.PermissionUtils
 import kotlinx.coroutines.launch
@@ -174,6 +174,7 @@ private class OverlayLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, Saved
 class QuickDashOverlayService : Service() {
     private var windowManager: WindowManager? = null
     private var rootView: FrameLayout? = null
+    private var layoutParams: WindowManager.LayoutParams? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -221,6 +222,7 @@ class QuickDashOverlayService : Service() {
                         onSelectProfile = { id ->
                             scope.launch { store.setActiveQuickPayProfile(id) }
                         },
+                        onSetMaxBrightness = { max -> setMaxBrightness(max) },
                         onOpenSetup = {
                             dismissOverlay()
                             startActivity(
@@ -249,8 +251,20 @@ class QuickDashOverlayService : Service() {
         }
 
         wm.addView(container, params)
+        layoutParams = params
         rootView = container
         QuickDashOverlayController.isShowing = true
+    }
+
+    private fun setMaxBrightness(enabled: Boolean) {
+        val view = rootView ?: return
+        val params = layoutParams ?: return
+        params.screenBrightness = if (enabled) {
+            1.0f
+        } else {
+            WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        }
+        runCatching { windowManager?.updateViewLayout(view, params) }
     }
 
     private fun dismissOverlay() {
@@ -259,6 +273,7 @@ class QuickDashOverlayService : Service() {
             runCatching { windowManager?.removeView(view) }
             rootView = null
         }
+        layoutParams = null
         lifecycleOwner?.onDestroy()
         lifecycleOwner = null
         QuickDashOverlayController.isShowing = false
@@ -281,6 +296,7 @@ private enum class FloatTab {
 private fun FloatingPillsOverlayContent(
     prefs: QuickDashPrefs,
     onSelectProfile: (String) -> Unit,
+    onSetMaxBrightness: (Boolean) -> Unit,
     onOpenSetup: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -429,7 +445,11 @@ private fun FloatingPillsOverlayContent(
                     FloatTab.QUICK_PAY -> QuickPayFloatCard(
                         prefs = prefs,
                         onSelectProfile = onSelectProfile,
-                        onBack = { currentTab = FloatTab.PILLS },
+                        onSetMaxBrightness = onSetMaxBrightness,
+                        onBack = {
+                            onSetMaxBrightness(false)
+                            currentTab = FloatTab.PILLS
+                        },
                         onOpenSetup = onOpenSetup,
                         onDismiss = onDismiss,
                     )
@@ -444,6 +464,7 @@ private fun FloatingPillsOverlayContent(
 private fun QuickPayFloatCard(
     prefs: QuickDashPrefs,
     onSelectProfile: (String) -> Unit,
+    onSetMaxBrightness: (Boolean) -> Unit,
     onBack: () -> Unit,
     onOpenSetup: () -> Unit,
     onDismiss: () -> Unit,
@@ -455,6 +476,7 @@ private fun QuickPayFloatCard(
     var amountText by remember(activeProfile?.id) {
         mutableStateOf(activeProfile?.defaultAmount.orEmpty())
     }
+    var qrRevealed by remember { mutableStateOf(false) }
     val presetAmounts = listOf("50", "100", "200", "500")
 
     Surface(
@@ -570,20 +592,106 @@ private fun QuickPayFloatCard(
                     generateQrBitmap(upiUri, sizePx = 560)
                 }
 
-                if (qrBitmap != null) {
-                    Surface(
-                        shape = RoundedCornerShape(22.dp),
-                        color = Color.White,
-                        shadowElevation = 2.dp,
-                    ) {
-                        Image(
-                            bitmap = qrBitmap.asImageBitmap(),
-                            contentDescription = "UPI QR Code",
-                            filterQuality = FilterQuality.None,
-                            modifier = Modifier
-                                .padding(12.dp)
-                                .size(184.dp),
-                        )
+                Surface(
+                    modifier = Modifier
+                        .size(204.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .clickable {
+                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                            val next = !qrRevealed
+                            qrRevealed = next
+                            onSetMaxBrightness(next)
+                        },
+                    shape = RoundedCornerShape(24.dp),
+                    color = if (qrRevealed) Color.White else scheme.surfaceContainer,
+                    border = if (qrRevealed) null else BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
+                    shadowElevation = if (qrRevealed) 4.dp else 0.dp,
+                ) {
+                    AnimatedContent(
+                        targetState = qrRevealed,
+                        label = "qrReveal",
+                    ) { revealed ->
+                        if (revealed && qrBitmap != null) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Image(
+                                    bitmap = qrBitmap.asImageBitmap(),
+                                    contentDescription = "UPI QR Code",
+                                    filterQuality = FilterQuality.None,
+                                    modifier = Modifier
+                                        .padding(12.dp)
+                                        .fillMaxSize(),
+                                )
+                                Surface(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .padding(bottom = 4.dp),
+                                    shape = CircleShape,
+                                    color = Color.Black.copy(alpha = 0.68f),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.BrightnessHigh,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(11.dp),
+                                        )
+                                        Text(
+                                            text = "100% · Tap to hide",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White,
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                QuickDashNeuralSparkles(
+                                    trigger = 1,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.padding(16.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(48.dp)
+                                            .clip(CircleShape)
+                                            .background(scheme.primaryContainer),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.QrCode2,
+                                            contentDescription = null,
+                                            tint = scheme.onPrimaryContainer,
+                                            modifier = Modifier.size(26.dp),
+                                        )
+                                    }
+                                    Text(
+                                        text = "Tap to reveal QR",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = scheme.onSurface,
+                                    )
+                                    Text(
+                                        text = "Boosts brightness to 100%",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = scheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -643,51 +751,28 @@ private fun QuickPayFloatCard(
                     }
                 }
 
-                Row(
+                Button(
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                        onDismiss()
+                        shareQuickPayQr(
+                            context = context,
+                            upiId = prefs.quickPayUpiId,
+                            name = prefs.quickPayName,
+                            amount = amountText,
+                            note = prefs.quickPayNote,
+                        )
+                    },
+                    shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    OutlinedButton(
-                        onClick = {
-                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                            onDismiss()
-                            shareQuickPayQr(
-                                context = context,
-                                upiId = prefs.quickPayUpiId,
-                                name = prefs.quickPayName,
-                                amount = amountText,
-                                note = prefs.quickPayNote,
-                            )
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Share,
-                            contentDescription = null,
-                            modifier = Modifier.size(ButtonDefaults.IconSize),
-                        )
-                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text("Share")
-                    }
-
-                    Button(
-                        onClick = {
-                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                            onDismiss()
-                            openWithUpiApp(context, upiUri)
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                            contentDescription = null,
-                            modifier = Modifier.size(ButtonDefaults.IconSize),
-                        )
-                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text("Pay With")
-                    }
+                    Icon(
+                        imageVector = Icons.Rounded.Share,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text("Share QR & Pay Link")
                 }
             }
         }
