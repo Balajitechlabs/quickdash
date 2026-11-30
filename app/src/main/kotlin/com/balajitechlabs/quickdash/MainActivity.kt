@@ -109,6 +109,7 @@ class MainActivity : ComponentActivity() {
                                 prefs = prefs,
                                 onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
                                 onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
+                                onSelectSeed = { seed -> scope.launch { store.setThemeColorSeed(seed) } },
                                 onFinished = { triggers, pills ->
                                     scope.launch {
                                         store.setTriggers(triggers)

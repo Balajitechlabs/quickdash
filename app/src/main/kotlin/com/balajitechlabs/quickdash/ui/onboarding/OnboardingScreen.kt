@@ -48,6 +48,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -111,12 +113,15 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
+import com.balajitechlabs.quickdash.data.THEME_SEED_NEUTRAL
+import com.balajitechlabs.quickdash.data.THEME_SEED_SYSTEM
 import com.balajitechlabs.quickdash.data.ThemeMode
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
+import com.balajitechlabs.quickdash.ui.theme.presetPalettes
 import com.balajitechlabs.quickdash.util.PermissionUtils
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
@@ -136,6 +141,7 @@ fun OnboardingFlow(
     prefs: QuickDashPrefs,
     onSelectThemeMode: (ThemeMode) -> Unit,
     onToggleAmoled: (Boolean) -> Unit,
+    onSelectSeed: (String) -> Unit,
     onFinished: (triggers: Set<String>, pills: Set<String>) -> Unit,
 ) {
     val context = LocalContext.current
@@ -266,6 +272,10 @@ fun OnboardingFlow(
                             "AM",
                             enabled,
                         )
+                    },
+                    onSelectSeed = { seed, label ->
+                        onSelectSeed(seed)
+                        edgeFeedback("Color · $label", "Updated theme style", "CL", true)
                     },
                     onToggleTrigger = { trigger ->
                         val added = trigger !in selectedTriggers
@@ -952,6 +962,7 @@ private fun SetupLooksAndTriggersStep(
     selectedTriggers: List<String>,
     onSelectThemeMode: (ThemeMode) -> Unit,
     onToggleAmoled: (Boolean) -> Unit,
+    onSelectSeed: (String, String) -> Unit,
     onToggleTrigger: (String) -> Unit,
     onBack: () -> Unit,
     onFinish: () -> Unit,
@@ -1042,6 +1053,84 @@ private fun SetupLooksAndTriggersStep(
                     onToggleAmoled(it)
                 },
             )
+        }
+
+        Text(
+            text = "THEME STYLE",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.8.sp,
+            color = scheme.primary,
+        )
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item {
+                val active = prefs.themeColorSeed == THEME_SEED_NEUTRAL
+                FilterChip(
+                    selected = active,
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onSelectSeed(THEME_SEED_NEUTRAL, "Neutral")
+                    },
+                    shape = CircleShape,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = scheme.primary,
+                        selectedLabelColor = scheme.onPrimary,
+                        selectedLeadingIconColor = scheme.onPrimary,
+                    ),
+                    label = { Text("Neutral", style = MaterialTheme.typography.labelLarge) },
+                    leadingIcon = if (active) {
+                        { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                    } else null,
+                )
+            }
+            item {
+                val active = prefs.themeColorSeed == THEME_SEED_SYSTEM
+                FilterChip(
+                    selected = active,
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onSelectSeed(THEME_SEED_SYSTEM, "Dynamic")
+                    },
+                    shape = CircleShape,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = scheme.primary,
+                        selectedLabelColor = scheme.onPrimary,
+                        selectedLeadingIconColor = scheme.onPrimary,
+                    ),
+                    label = { Text("Dynamic", style = MaterialTheme.typography.labelLarge) },
+                    leadingIcon = if (active) {
+                        { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                    } else null,
+                )
+            }
+            items(presetPalettes) { option ->
+                val active = prefs.themeColorSeed.equals(option.seedHex, ignoreCase = true)
+                FilterChip(
+                    selected = active,
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onSelectSeed(option.seedHex, option.name)
+                    },
+                    shape = CircleShape,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = scheme.primary,
+                        selectedLabelColor = scheme.onPrimary,
+                        selectedLeadingIconColor = scheme.onPrimary,
+                    ),
+                    label = { Text(option.name, style = MaterialTheme.typography.labelLarge) },
+                    leadingIcon = {
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .clip(CircleShape)
+                                .background(Color(option.seedArgb)),
+                        )
+                    },
+                )
+            }
         }
 
         Text(
