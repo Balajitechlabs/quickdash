@@ -94,7 +94,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.balajitechlabs.quickdash.MainActivity
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
-import com.balajitechlabs.quickdash.ui.components.kit.QuickDashNeuralSparkles
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashAuroraVeil
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.tools.buildUpiUri
 import com.balajitechlabs.quickdash.ui.tools.generateQrBitmap
@@ -636,18 +636,15 @@ private fun QuickPayFloatCard(
                             exit = fadeOut(tween(220)),
                         ) {
                             Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(scheme.surface.copy(alpha = 0.42f)),
+                                modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                QuickDashNeuralSparkles(
-                                    trigger = 1,
+                                QuickDashAuroraVeil(
                                     modifier = Modifier.fillMaxSize(),
                                 )
                                 Surface(
                                     shape = CircleShape,
-                                    color = scheme.surfaceContainerHigh.copy(alpha = 0.92f),
+                                    color = scheme.surfaceContainerHigh.copy(alpha = 0.86f),
                                     shadowElevation = 4.dp,
                                 ) {
                                     Row(

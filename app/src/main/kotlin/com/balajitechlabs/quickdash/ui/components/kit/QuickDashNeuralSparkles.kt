@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
@@ -34,7 +35,118 @@ private data class NeuralParticleDotSeed(
 private val NeuralParticleEaseOut = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
 
 /**
- * Reusable Neural Expressive sparkling micro-dot overlay for blurred previews, cards, or overlays.
+ * ChatGPT-style dreamy aurora veil + soft diagonal shimmer sweep + subtle Neural sparkles
+ * designed to sit over a blurred preview (like the hidden Quick Pay QR card).
+ */
+@Composable
+fun QuickDashAuroraVeil(
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val transition = rememberInfiniteTransition(label = "auroraVeil")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI.toFloat()),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 6000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "auroraPhase",
+    )
+    val shimmerProgress by transition.animateFloat(
+        initialValue = -0.5f,
+        targetValue = 1.5f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "auroraShimmer",
+    )
+
+    val seeds = remember {
+        List(36) { idx ->
+            NeuralParticleDotSeed(
+                xFrac = ((idx * 0.618034f) % 1f),
+                yFrac = ((idx * 0.381966f + 0.13f) % 1f),
+                phase = idx * 0.91f,
+                speedMul = 0.6f + 0.45f * ((idx * 29 % 100) / 100f),
+                sizeNorm = 0.4f + 0.6f * ((idx * 47 % 100) / 100f),
+                colorKind = idx % 3,
+            )
+        }
+    }
+
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+
+        // Dreamy drifting aurora gradient clouds (ChatGPT image-gen style)
+        val c1 = Offset(w * (0.35f + 0.22f * cos(phase)), h * (0.32f + 0.18f * sin(phase)))
+        val c2 = Offset(w * (0.68f + 0.20f * sin(phase * 1.3f)), h * (0.65f + 0.20f * cos(phase * 0.9f)))
+        val c3 = Offset(w * (0.45f + 0.24f * cos(phase * 0.7f + 1.5f)), h * (0.72f + 0.16f * sin(phase * 1.1f)))
+
+        drawRect(color = scheme.surface.copy(alpha = 0.28f))
+
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFF64B5F6).copy(alpha = 0.45f), Color.Transparent),
+                center = c1,
+                radius = w * 0.68f,
+            ),
+            radius = w * 0.68f,
+            center = c1,
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFFB388FF).copy(alpha = 0.42f), Color.Transparent),
+                center = c2,
+                radius = w * 0.65f,
+            ),
+            radius = w * 0.65f,
+            center = c2,
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(scheme.primary.copy(alpha = 0.36f), Color.Transparent),
+                center = c3,
+                radius = w * 0.62f,
+            ),
+            radius = w * 0.62f,
+            center = c3,
+        )
+
+        // Soft diagonal luminous shimmer wave sweeping across the blurred card
+        val sweepStart = Offset(w * (shimmerProgress - 0.35f), h * (shimmerProgress - 0.35f))
+        val sweepEnd = Offset(w * (shimmerProgress + 0.35f), h * (shimmerProgress + 0.35f))
+        drawRect(
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color.Transparent,
+                    Color.White.copy(alpha = 0.28f),
+                    Color.Transparent,
+                ),
+                start = sweepStart,
+                end = sweepEnd,
+            ),
+        )
+
+        // Gentle floating star-dots inside the aurora
+        seeds.forEach { s ->
+            val x = (s.xFrac * w + cos(phase * s.speedMul + s.phase) * 5.dp.toPx()).coerceIn(6f, w - 6f)
+            val y = (s.yFrac * h + sin(phase * 1.2f * s.speedMul + s.phase) * 5.dp.toPx()).coerceIn(6f, h - 6f)
+            val twinkle = 0.25f + 0.75f * ((sin(phase * 2.2f + s.phase) + 1f) * 0.5f)
+            val r = (0.7f + 0.95f * s.sizeNorm * twinkle).dp.toPx()
+            drawCircle(
+                color = Color.White.copy(alpha = twinkle * 0.7f),
+                radius = r,
+                center = Offset(x, y),
+            )
+        }
+    }
+}
+
+/**
+ * Reusable Neural Expressive sparkling micro-dot overlay for cards or overlays.
  */
 @Composable
 fun QuickDashNeuralSparkles(
