@@ -121,6 +121,8 @@ import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeMode
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
+import com.balajitechlabs.quickdash.ui.components.QuickDashPermissionsList
+import com.balajitechlabs.quickdash.ui.components.QuickDashTriggerChipGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.settings.ColorPaletteSwatchesCard
@@ -248,16 +250,11 @@ fun OnboardingFlow(
                     hasNotifications = hasNotificationPermission,
                     canInstallUpdates = canInstallUpdates,
                     hasAccessibility = hasAccessibility,
-                    onGrantOverlay = { PermissionUtils.openOverlaySettings(context) },
-                    onGrantNotifications = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission) {
+                    onRequestNotificationPermission = {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            PermissionUtils.openNotificationSettings(context)
                         }
                     },
-                    onGrantInstallUpdates = { PermissionUtils.openInstallUpdatesSettings(context) },
-                    onGrantAccessibility = { PermissionUtils.openAccessibilitySettings(context) },
                     onBack = { step = 0 },
                     onNext = { step = 2 },
                 )
@@ -918,15 +915,11 @@ private fun SetupPermissionsStep(
     hasNotifications: Boolean,
     canInstallUpdates: Boolean,
     hasAccessibility: Boolean,
-    onGrantOverlay: () -> Unit,
-    onGrantNotifications: () -> Unit,
-    onGrantInstallUpdates: () -> Unit,
-    onGrantAccessibility: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
     onBack: () -> Unit,
     onNext: () -> Unit,
 ) {
-    val view = LocalView.current
-    val extras = QuickDashThemeExtras.current
+    val context = LocalContext.current
 
     SetupStepScaffold(
         stepIndex = 1,
@@ -942,63 +935,18 @@ private fun SetupPermissionsStep(
         hazeState = hazeState,
     ) {
         SegmentedCardGroup {
-            SegmentedItemCard(
-                title = stringResource(R.string.onboarding_perm_overlay_title),
-                subtitle = stringResource(R.string.onboarding_perm_overlay_sub),
-                badgeLabel = stringResource(R.string.onboarding_perm_overlay_badge),
-                badgeColors = extras.badgeMint,
-                badgeIcon = Icons.Rounded.PictureInPictureAlt,
-                trailingText = stringResource(if (hasOverlay) R.string.onboarding_perm_allowed else R.string.onboarding_perm_allow),
-                isGranted = hasOverlay,
-                onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                    onGrantOverlay()
-                },
-            )
-            SegmentedItemCard(
-                title = stringResource(R.string.onboarding_perm_notif_title),
-                subtitle = stringResource(R.string.onboarding_perm_notif_sub),
-                badgeLabel = stringResource(R.string.onboarding_perm_notif_badge),
-                badgeColors = extras.badgeSky,
-                badgeIcon = Icons.Rounded.NotificationsActive,
-                trailingText = stringResource(if (hasNotifications) R.string.onboarding_perm_allowed else R.string.onboarding_perm_allow),
-                isGranted = hasNotifications,
-                onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                    onGrantNotifications()
-                },
-            )
-            SegmentedItemCard(
-                title = stringResource(R.string.onboarding_perm_install_title),
-                subtitle = stringResource(R.string.onboarding_perm_install_sub),
-                badgeLabel = stringResource(R.string.onboarding_perm_install_badge),
-                badgeColors = extras.badgeAmber,
-                badgeIcon = Icons.Rounded.SystemUpdate,
-                trailingText = stringResource(if (canInstallUpdates) R.string.onboarding_perm_allowed else R.string.onboarding_perm_allow),
-                isGranted = canInstallUpdates,
-                onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                    onGrantInstallUpdates()
-                },
-            )
-            SegmentedItemCard(
-                title = stringResource(R.string.onboarding_perm_access_title),
-                subtitle = stringResource(R.string.onboarding_perm_access_sub),
-                badgeLabel = stringResource(R.string.onboarding_perm_access_badge),
-                badgeColors = extras.badgeLavender,
-                badgeIcon = Icons.Rounded.AccessibilityNew,
-                trailingText = stringResource(if (hasAccessibility) R.string.onboarding_perm_enabled else R.string.onboarding_perm_enable),
-                isGranted = hasAccessibility,
-                onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                    onGrantAccessibility()
-                },
+            QuickDashPermissionsList(
+                context = context,
+                hasOverlay = hasOverlay,
+                hasNotifications = hasNotifications,
+                canInstallUpdates = canInstallUpdates,
+                hasAccessibility = hasAccessibility,
+                onRequestNotificationPermission = onRequestNotificationPermission,
             )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SetupLooksAndTriggersStep(
     hazeState: HazeState,
@@ -1013,13 +961,6 @@ private fun SetupLooksAndTriggersStep(
 ) {
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
-
-    val triggerOptions = listOf(
-        Triple("Search", stringResource(R.string.onboarding_trigger_search), Icons.Rounded.Search),
-        Triple("Float", stringResource(R.string.onboarding_trigger_float), Icons.Rounded.Layers),
-        Triple("Tile", stringResource(R.string.onboarding_trigger_tile), Icons.Rounded.GridView),
-        Triple("Native", stringResource(R.string.onboarding_trigger_native), Icons.Rounded.TextFields),
-    )
 
     SetupStepScaffold(
         stepIndex = 2,
@@ -1069,40 +1010,9 @@ private fun SetupLooksAndTriggersStep(
             letterSpacing = 0.8.sp,
             color = scheme.primary,
         )
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            triggerOptions.forEach { (key, label, icon) ->
-                val active = key in selectedTriggers
-                FilterChip(
-                    selected = active,
-                    onClick = {
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onToggleTrigger(key)
-                    },
-                    shape = CircleShape,
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = scheme.primary,
-                        selectedLabelColor = scheme.onPrimary,
-                        selectedLeadingIconColor = scheme.onPrimary,
-                    ),
-                    label = {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = if (active) Icons.Rounded.Check else icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
-                )
-            }
-        }
+        QuickDashTriggerChipGroup(
+            selectedTriggers = selectedTriggers.toSet(),
+            onToggleTrigger = onToggleTrigger,
+        )
     }
 }
