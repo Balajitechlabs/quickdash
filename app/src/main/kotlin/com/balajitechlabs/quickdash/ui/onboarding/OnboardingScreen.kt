@@ -119,6 +119,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeMode
+import com.balajitechlabs.quickdash.ui.components.AppRipple
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.components.QuickDashPermissionsList
@@ -264,7 +265,7 @@ fun OnboardingFlow(
                     selectedTriggers = selectedTriggers,
                     onSelectThemeMode = { mode ->
                         onSelectThemeMode(mode)
-                        edgeFeedback("Theme · ${mode.label}", "Updated app appearance", "TH", true)
+                        AppRipple.fire()
                     },
                     onToggleAmoled = { enabled ->
                         onToggleAmoled(enabled)
@@ -275,21 +276,16 @@ fun OnboardingFlow(
                             enabled,
                         )
                     },
-                    onSelectSeed = { seed, label ->
+                    onSelectSeed = { seed, _ ->
                         onSelectSeed(seed)
-                        edgeFeedback("Color · $label", "Updated theme style", "CL", true)
+                        AppRipple.fire()
                     },
                     onToggleTrigger = { trigger ->
                         if (trigger == "Search" || trigger == "Float") {
                             selectedTriggers.remove("Search")
                             selectedTriggers.remove("Float")
                             selectedTriggers.add(trigger)
-                            edgeFeedback(
-                                "$trigger Mode Active",
-                                "Primary QuickDash launch set to $trigger",
-                                trigger.take(2).uppercase(),
-                                true,
-                            )
+                            AppRipple.fire()
                         } else {
                             val added = trigger !in selectedTriggers
                             if (added) selectedTriggers.add(trigger) else selectedTriggers.remove(trigger)

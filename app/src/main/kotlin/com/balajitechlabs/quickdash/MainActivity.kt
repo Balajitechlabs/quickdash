@@ -38,12 +38,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
+import com.balajitechlabs.quickdash.ui.components.AppRipple
 import com.balajitechlabs.quickdash.ui.components.EdgeEffectStyle
 import com.balajitechlabs.quickdash.ui.components.EdgeNotificationBanner
 import com.balajitechlabs.quickdash.ui.components.EdgeNotificationOverlay
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.components.QuickDashTopTabBar
+import com.balajitechlabs.quickdash.ui.components.liquidRipple
 import com.balajitechlabs.quickdash.ui.home.HomeScreen
 import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
@@ -112,7 +114,11 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 CompositionLocalProvider(LocalEdgeFeedback provides triggerEdgeFeedback) {
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .liquidRipple(trigger = AppRipple.trigger, origin = AppRipple.origin),
+                    ) {
                         if (!prefs.onboardingCompleted) {
                             OnboardingFlow(
                                 prefs = prefs,
@@ -138,12 +144,7 @@ class MainActivity : ComponentActivity() {
                                     current.remove("Float")
                                     current.add(trigger)
                                     scope.launch { store.setTriggers(current) }
-                                    triggerEdgeFeedback(
-                                        "$trigger Mode Active",
-                                        "Primary QuickDash launch set to $trigger",
-                                        trigger.take(2).uppercase(),
-                                        true,
-                                    )
+                                    AppRipple.fire()
                                 } else {
                                     val added = trigger !in current
                                     if (added) current.add(trigger) else current.remove(trigger)

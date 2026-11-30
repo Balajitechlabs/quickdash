@@ -57,6 +57,7 @@ import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.THEME_SEED_NEUTRAL
 import com.balajitechlabs.quickdash.data.THEME_SEED_SYSTEM
 import com.balajitechlabs.quickdash.data.ThemeMode
+import com.balajitechlabs.quickdash.ui.components.AppRipple
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
@@ -103,7 +104,7 @@ fun AppearanceScreen(
                         prefs = prefs,
                         onSelectMode = { mode ->
                             onSelectThemeMode(mode)
-                            edgeFeedback("Theme · ${mode.label}", "Updated app appearance", "TH", true)
+                            AppRipple.fire()
                         },
                     )
                 }
@@ -177,7 +178,7 @@ fun AppearanceScreen(
                         isDark = effectiveDark,
                         onSelectSeed = { seed ->
                             onSelectSeed(seed)
-                            edgeFeedback("Palette Updated", "Applied new theme color", "CL", true)
+                            AppRipple.fire()
                         },
                     )
                 }
