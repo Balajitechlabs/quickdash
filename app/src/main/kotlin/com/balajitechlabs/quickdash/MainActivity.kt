@@ -245,36 +245,15 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Frosted Haze blur strip behind status bar & top nav bar, fading smoothly downward
+                                // Real visible Haze frosted blur behind status bar & top nav bar
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(104.dp)
+                                        .height(100.dp)
                                         .align(Alignment.TopCenter)
-                                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                                        .drawWithContent {
-                                            drawContent()
-                                            drawRect(
-                                                brush = Brush.verticalGradient(
-                                                    0.0f to Color.Black,
-                                                    0.55f to Color.Black.copy(alpha = 0.85f),
-                                                    1.0f to Color.Transparent,
-                                                ),
-                                                blendMode = BlendMode.DstIn,
-                                            )
-                                        }
                                         .hazeBlur(
                                             input = HazeInput.Backdrop(navHazeState),
-                                            style = HazeMaterials.ultraThin(),
-                                        )
-                                        .background(
-                                            Brush.verticalGradient(
-                                                colors = listOf(
-                                                    scheme.background.copy(alpha = 0.55f),
-                                                    scheme.background.copy(alpha = 0.18f),
-                                                    Color.Transparent,
-                                                ),
-                                            ),
+                                            style = HazeMaterials.regular(),
                                         ),
                                 )
 
