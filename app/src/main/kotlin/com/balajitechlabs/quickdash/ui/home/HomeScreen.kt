@@ -1,6 +1,9 @@
 package com.balajitechlabs.quickdash.ui.home
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,36 +20,58 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
-import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
-import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
+import com.balajitechlabs.quickdash.overlay.QuickDashOverlayController
 import com.balajitechlabs.quickdash.ui.components.kit.staggeredRiseIn
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
+import com.balajitechlabs.quickdash.util.PermissionUtils
+import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.blur.materials.HazeMaterials
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     prefs: QuickDashPrefs,
     hazeState: HazeState,
     onOpenQuickPay: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
+    var showOverlaySheet by remember { mutableStateOf(false) }
 
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -65,44 +90,76 @@ fun HomeScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .staggeredRiseIn(index = 0),
+                    .staggeredRiseIn(index = 0)
+                    .clip(RoundedCornerShape(28.dp))
+                    .hazeBlur(input = HazeInput.Backdrop(hazeState), style = HazeMaterials.ultraThin()),
                 shape = RoundedCornerShape(28.dp),
-                color = scheme.surfaceContainerHigh,
+                color = scheme.surfaceContainerHigh.copy(alpha = 0.84f),
             ) {
-                Row(
+                Column(
                     modifier = Modifier.padding(18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(52.dp)
-                            .clip(RoundedCornerShape(16.dp)),
-                        contentAlignment = Alignment.Center,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_launcher_background),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        Image(
-                            painter = painterResource(R.drawable.ic_launcher_foreground),
-                            contentDescription = "QuickDash",
-                            modifier = Modifier.size(62.dp),
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(RoundedCornerShape(16.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.ic_launcher_background),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            Image(
+                                painter = painterResource(R.drawable.ic_launcher_foreground),
+                                contentDescription = "QuickDash",
+                                modifier = Modifier.size(62.dp),
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "QuickDash",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = scheme.onSurface,
+                            )
+                            val modeLabel = if ("Float" in prefs.selectedTriggers && "Search" !in prefs.selectedTriggers) {
+                                "Floating Pills"
+                            } else {
+                                "Quick Search"
+                            }
+                            Text(
+                                text = "$modeLabel · Swipe for Settings",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                            )
+                        }
                     }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "QuickDash",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = scheme.onSurface,
+
+                    Button(
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                            if (!PermissionUtils.hasOverlayPermission(context)) {
+                                showOverlaySheet = true
+                            } else {
+                                QuickDashOverlayController.showFloatingPills(context)
+                            }
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Layers,
+                            contentDescription = null,
+                            modifier = Modifier.size(ButtonDefaults.IconSize),
                         )
-                        Text(
-                            text = "${prefs.selectedTriggers.size} triggers configured · Swipe for Settings",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
-                        )
+                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                        Text("Open Float Overlay")
                     }
                 }
             }
@@ -118,22 +175,140 @@ fun HomeScreen(
                     color = scheme.primary,
                 )
                 Spacer(Modifier.height(8.dp))
-                SegmentedCardGroup(hazeState = hazeState) {
-                    val quickPaySubtitle = when {
-                        !prefs.quickPayEnabled -> "Disabled in Float & Search"
-                        prefs.quickPayUpiId.isNotBlank() -> prefs.quickPayUpiId
-                        else -> "Tap to set up UPI & Float controls"
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .clickable {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            onOpenQuickPay()
+                        },
+                    shape = RoundedCornerShape(24.dp),
+                    color = scheme.surfaceContainerHigh,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(extras.badgeMint.container),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.QrCode2,
+                                    contentDescription = null,
+                                    tint = extras.badgeMint.content,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Quick Pay",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = scheme.onSurface,
+                                )
+                                Text(
+                                    text = "Instant UPI QR code for people around you",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = scheme.onSurfaceVariant,
+                                )
+                            }
+                            Surface(
+                                shape = CircleShape,
+                                color = if (prefs.quickPayEnabled) scheme.primaryContainer else scheme.surfaceContainerHighest,
+                            ) {
+                                Text(
+                                    text = if (prefs.quickPayEnabled) "Active" else "Off",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (prefs.quickPayEnabled) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                                contentDescription = null,
+                                tint = scheme.onSurfaceVariant,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = scheme.surfaceContainer,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = if (prefs.quickPayUpiId.isNotBlank()) {
+                                        prefs.quickPayUpiId
+                                    } else {
+                                        "Tap to add your UPI ID"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (prefs.quickPayUpiId.isNotBlank()) scheme.onSurface else scheme.onSurfaceVariant,
+                                )
+                                if (prefs.quickPayName.isNotBlank()) {
+                                    Text(
+                                        text = prefs.quickPayName,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = scheme.primary,
+                                    )
+                                }
+                            }
+                        }
                     }
-                    SegmentedItemCard(
-                        title = "Quick Pay",
-                        subtitle = quickPaySubtitle,
-                        badgeLabel = "QP",
-                        badgeColors = extras.badgeMint,
-                        badgeIcon = Icons.Rounded.QrCode2,
-                        trailingText = if (prefs.quickPayEnabled) "On" else "Off",
-                        isGranted = prefs.quickPayEnabled && prefs.quickPayUpiId.isNotBlank(),
-                        onClick = onOpenQuickPay,
-                    )
+                }
+            }
+        }
+    }
+
+    if (showOverlaySheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showOverlaySheet = false },
+            containerColor = scheme.surfaceContainerHigh,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "Allow Display Over Other Apps",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = scheme.onSurface,
+                )
+                Text(
+                    text = "QuickDash needs permission to draw over other apps before opening the Float overlay.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = {
+                        showOverlaySheet = false
+                        PermissionUtils.openOverlaySettings(context)
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Grant Overlay Permission")
                 }
             }
         }

@@ -290,10 +290,12 @@ fun SettingsScreen(
                     )
                     SegmentedItemCard(
                         title = "Quick Tile",
-                        subtitle = "Add Float tile to Control Centre",
+                        subtitle = if (prefs.floatTileAdded) "Float tile added in Control Centre" else "Add Float tile to Control Centre",
                         badgeLabel = "TL",
                         badgeColors = extras.badgeSky,
                         badgeIcon = Icons.Rounded.GridView,
+                        trailingText = if (prefs.floatTileAdded) "Added" else "Add",
+                        isGranted = prefs.floatTileAdded,
                         onClick = onOpenQuickTile,
                     )
                     QuickDashSwitchItemCard(

@@ -265,7 +265,11 @@ class MainActivity : ComponentActivity() {
                                                 },
                                             )
                                             AppDestination.QUICK_TILE -> QuickTileScreen(
+                                                prefs = prefs,
                                                 hazeState = hazeState,
+                                                onTileAddedChanged = { added ->
+                                                    scope.launch { store.setFloatTileAdded(added) }
+                                                },
                                             )
                                         }
                                     }

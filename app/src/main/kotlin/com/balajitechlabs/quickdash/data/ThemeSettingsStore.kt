@@ -32,6 +32,7 @@ data class QuickDashPrefs(
     val quickPayUpiId: String = "",
     val quickPayName: String = "",
     val quickPayNote: String = "",
+    val floatTileAdded: Boolean = false,
 )
 
 const val THEME_SEED_SYSTEM = "system"
@@ -49,6 +50,7 @@ class ThemeSettingsStore(private val context: Context) {
         val QUICK_PAY_UPI_ID = stringPreferencesKey("quick_pay_upi_id")
         val QUICK_PAY_NAME = stringPreferencesKey("quick_pay_name")
         val QUICK_PAY_NOTE = stringPreferencesKey("quick_pay_note")
+        val FLOAT_TILE_ADDED = booleanPreferencesKey("float_tile_added")
     }
 
     val prefsFlow: Flow<QuickDashPrefs> = context.dataStore.data.map { prefs ->
@@ -63,6 +65,7 @@ class ThemeSettingsStore(private val context: Context) {
             quickPayUpiId = prefs[Keys.QUICK_PAY_UPI_ID] ?: "",
             quickPayName = prefs[Keys.QUICK_PAY_NAME] ?: "",
             quickPayNote = prefs[Keys.QUICK_PAY_NOTE] ?: "",
+            floatTileAdded = prefs[Keys.FLOAT_TILE_ADDED] ?: false,
         )
     }
 
@@ -100,6 +103,10 @@ class ThemeSettingsStore(private val context: Context) {
             it[Keys.QUICK_PAY_NAME] = name.trim()
             it[Keys.QUICK_PAY_NOTE] = note.trim()
         }
+    }
+
+    suspend fun setFloatTileAdded(added: Boolean) {
+        context.dataStore.edit { it[Keys.FLOAT_TILE_ADDED] = added }
     }
 
     suspend fun resetToDefaults() {

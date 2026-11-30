@@ -5,14 +5,38 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import com.balajitechlabs.quickdash.data.ThemeSettingsStore
 import com.balajitechlabs.quickdash.overlay.FloatTriggerActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Quick Settings Tile in the phone's Control Centre ("Float") to open Floating Pills over any app.
  */
 class QuickDashTileService : TileService() {
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onTileAdded() {
+        super.onTileAdded()
+        serviceScope.launch {
+            ThemeSettingsStore(applicationContext).setFloatTileAdded(true)
+        }
+    }
+
+    override fun onTileRemoved() {
+        super.onTileRemoved()
+        serviceScope.launch {
+            ThemeSettingsStore(applicationContext).setFloatTileAdded(false)
+        }
+    }
+
     override fun onStartListening() {
         super.onStartListening()
+        serviceScope.launch {
+            ThemeSettingsStore(applicationContext).setFloatTileAdded(true)
+        }
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
             label = "Float"
