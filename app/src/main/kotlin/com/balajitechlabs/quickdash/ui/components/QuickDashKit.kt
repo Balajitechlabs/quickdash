@@ -349,26 +349,61 @@ fun QuickDashPrimaryModeSelector(
                                 }
                             }
                         } else {
-                            // Animated stacked floating pills on top of any app
+                            // Animated centered equal-size floating tool pills (like Home cards)
                             Column(
                                 modifier = Modifier
                                     .align(Alignment.Center)
                                     .fillMaxWidth()
                                     .graphicsLayer {
-                                        translationY = (1f - pulse) * 3f
+                                        val s = 0.96f + 0.04f * pulse
+                                        scaleX = s
+                                        scaleY = s
                                     },
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                listOf(0.85f, 0.65f, 0.75f).forEachIndexed { i, fraction ->
-                                    Box(
+                                repeat(3) { idx ->
+                                    Surface(
                                         modifier = Modifier
-                                            .fillMaxWidth(fraction)
-                                            .height(9.dp)
-                                            .clip(CircleShape)
-                                            .background(
-                                                if (i == 0) scheme.primary else scheme.primary.copy(alpha = 0.55f + 0.2f * pulse),
-                                            ),
-                                    )
+                                            .fillMaxWidth()
+                                            .height(11.dp),
+                                        shape = CircleShape,
+                                        color = scheme.primary.copy(alpha = if (idx == 0) 0.95f else 0.72f),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .padding(horizontal = 4.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(5.dp)
+                                                        .clip(CircleShape)
+                                                        .background(scheme.onPrimary),
+                                                )
+                                                Box(
+                                                    modifier = Modifier
+                                                        .width(20.dp)
+                                                        .height(2.5.dp)
+                                                        .clip(CircleShape)
+                                                        .background(scheme.onPrimary.copy(alpha = 0.85f)),
+                                                )
+                                            }
+                                            Box(
+                                                modifier = Modifier
+                                                    .width(9.dp)
+                                                    .height(4.dp)
+                                                    .clip(CircleShape)
+                                                    .background(scheme.onPrimary.copy(alpha = 0.65f)),
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
