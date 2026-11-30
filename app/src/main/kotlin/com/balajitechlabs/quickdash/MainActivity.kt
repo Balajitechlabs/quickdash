@@ -262,7 +262,7 @@ class MainActivity : ComponentActivity() {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(92.dp)
+                                        .height(120.dp)
                                         .align(Alignment.TopCenter)
                                         .hazeBlur(
                                             input = HazeInput.Backdrop(navHazeState),
