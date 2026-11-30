@@ -260,8 +260,14 @@ class MainActivity : ComponentActivity() {
                                                 prefs = prefs,
                                                 hazeState = hazeState,
                                                 onToggleEnabled = { enabled -> scope.launch { store.setQuickPayEnabled(enabled) } },
-                                                onSaveDetails = { upiId, name, note ->
-                                                    scope.launch { store.setQuickPayDetails(upiId, name, note) }
+                                                onSaveProfile = { profile ->
+                                                    scope.launch { store.upsertQuickPayProfile(profile, setActive = true) }
+                                                },
+                                                onSelectProfile = { id ->
+                                                    scope.launch { store.setActiveQuickPayProfile(id) }
+                                                },
+                                                onDeleteProfile = { id ->
+                                                    scope.launch { store.deleteQuickPayProfile(id) }
                                                 },
                                             )
                                             AppDestination.QUICK_TILE -> QuickTileScreen(

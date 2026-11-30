@@ -3,10 +3,7 @@ package com.balajitechlabs.quickdash.overlay
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Color as AndroidColor
 import android.graphics.PixelFormat
-import android.net.Uri
 import android.os.IBinder
 import android.provider.Settings
 import android.view.Gravity
@@ -35,7 +32,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,8 +42,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -56,6 +54,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,6 +62,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +71,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -91,10 +92,12 @@ import com.balajitechlabs.quickdash.MainActivity
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
+import com.balajitechlabs.quickdash.ui.tools.buildUpiUri
+import com.balajitechlabs.quickdash.ui.tools.generateQrBitmap
+import com.balajitechlabs.quickdash.ui.tools.openWithUpiApp
+import com.balajitechlabs.quickdash.ui.tools.shareQuickPayQr
 import com.balajitechlabs.quickdash.util.PermissionUtils
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.qrcode.QRCodeWriter
+import kotlinx.coroutines.launch
 
 object QuickDashOverlayController {
     private const val ACTION_SHOW = "com.balajitechlabs.quickdash.overlay.SHOW"
@@ -211,9 +214,13 @@ class QuickDashOverlayService : Service() {
         val composeView = ComposeView(this).apply {
             setContent {
                 val prefs by store.prefsFlow.collectAsStateWithLifecycle(initialValue = QuickDashPrefs())
+                val scope = rememberCoroutineScope()
                 QuickDashTheme(prefs = prefs) {
                     FloatingPillsOverlayContent(
                         prefs = prefs,
+                        onSelectProfile = { id ->
+                            scope.launch { store.setActiveQuickPayProfile(id) }
+                        },
                         onOpenSetup = {
                             dismissOverlay()
                             startActivity(
@@ -273,6 +280,7 @@ private enum class FloatTab {
 @Composable
 private fun FloatingPillsOverlayContent(
     prefs: QuickDashPrefs,
+    onSelectProfile: (String) -> Unit,
     onOpenSetup: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -294,7 +302,7 @@ private fun FloatingPillsOverlayContent(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(min = 276.dp, max = 348.dp)
+                .widthIn(min = 276.dp, max = 356.dp)
                 .padding(horizontal = 20.dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -420,6 +428,7 @@ private fun FloatingPillsOverlayContent(
 
                     FloatTab.QUICK_PAY -> QuickPayFloatCard(
                         prefs = prefs,
+                        onSelectProfile = onSelectProfile,
                         onBack = { currentTab = FloatTab.PILLS },
                         onOpenSetup = onOpenSetup,
                         onDismiss = onDismiss,
@@ -434,13 +443,18 @@ private fun FloatingPillsOverlayContent(
 @Composable
 private fun QuickPayFloatCard(
     prefs: QuickDashPrefs,
+    onSelectProfile: (String) -> Unit,
     onBack: () -> Unit,
     onOpenSetup: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
-    var amountText by remember { mutableStateOf("") }
+    val activeProfile = prefs.activeQuickPayProfile
+    var amountText by remember(activeProfile?.id) {
+        mutableStateOf(activeProfile?.defaultAmount.orEmpty())
+    }
     val presetAmounts = listOf("50", "100", "200", "500")
 
     Surface(
@@ -455,7 +469,7 @@ private fun QuickPayFloatCard(
                 .fillMaxWidth()
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -501,6 +515,32 @@ private fun QuickPayFloatCard(
                 }
             }
 
+            if (prefs.quickPayProfiles.size > 1) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    prefs.quickPayProfiles.forEach { profile ->
+                        val selected = profile.id == prefs.activeQuickPayId
+                        FilterChip(
+                            selected = selected,
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                onSelectProfile(profile.id)
+                            },
+                            shape = CircleShape,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = scheme.primary,
+                                selectedLabelColor = scheme.onPrimary,
+                            ),
+                            label = { Text(profile.name.ifBlank { profile.upiId }) },
+                        )
+                    }
+                }
+            }
+
             if (prefs.quickPayUpiId.isBlank()) {
                 Text(
                     text = "Add your UPI ID in QuickDash first to generate instant payment QR codes.",
@@ -542,7 +582,7 @@ private fun QuickPayFloatCard(
                             filterQuality = FilterQuality.None,
                             modifier = Modifier
                                 .padding(12.dp)
-                                .size(196.dp),
+                                .size(184.dp),
                         )
                     }
                 }
@@ -571,7 +611,7 @@ private fun QuickPayFloatCard(
                             amountText = filtered
                         }
                     },
-                    label = { Text("Amount (optional)") },
+                    label = { Text("Custom Amount") },
                     prefix = { Text("₹ ") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -602,46 +642,54 @@ private fun QuickPayFloatCard(
                         )
                     }
                 }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                            onDismiss()
+                            shareQuickPayQr(
+                                context = context,
+                                upiId = prefs.quickPayUpiId,
+                                name = prefs.quickPayName,
+                                amount = amountText,
+                                note = prefs.quickPayNote,
+                            )
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(ButtonDefaults.IconSize),
+                        )
+                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                        Text("Share")
+                    }
+
+                    Button(
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                            onDismiss()
+                            openWithUpiApp(context, upiUri)
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                            contentDescription = null,
+                            modifier = Modifier.size(ButtonDefaults.IconSize),
+                        )
+                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                        Text("Pay With")
+                    }
+                }
             }
         }
     }
 }
-
-private fun buildUpiUri(
-    upiId: String,
-    name: String,
-    note: String,
-    amount: String,
-): String {
-    val builder = Uri.Builder()
-        .scheme("upi")
-        .authority("pay")
-        .appendQueryParameter("pa", upiId.trim())
-        .appendQueryParameter("cu", "INR")
-    if (name.isNotBlank()) {
-        builder.appendQueryParameter("pn", name.trim())
-    }
-    val cleanAmount = amount.trim().toDoubleOrNull()
-    if (cleanAmount != null && cleanAmount > 0.0) {
-        builder.appendQueryParameter("am", amount.trim())
-    }
-    if (note.isNotBlank()) {
-        builder.appendQueryParameter("tn", note.trim())
-    }
-    return builder.build().toString()
-}
-
-private fun generateQrBitmap(content: String, sizePx: Int): Bitmap? = runCatching {
-    val hints = mapOf(
-        EncodeHintType.MARGIN to 1,
-    )
-    val matrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
-    val pixels = IntArray(sizePx * sizePx)
-    for (y in 0 until sizePx) {
-        val offset = y * sizePx
-        for (x in 0 until sizePx) {
-            pixels[offset + x] = if (matrix[x, y]) AndroidColor.BLACK else AndroidColor.WHITE
-        }
-    }
-    Bitmap.createBitmap(pixels, sizePx, sizePx, Bitmap.Config.ARGB_8888)
-}.getOrNull()

@@ -8,6 +8,9 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.UUID
 
 private val Context.dataStore by preferencesDataStore(name = "quickdash_prefs")
 
@@ -21,6 +24,14 @@ enum class ThemeMode(val key: String, val label: String) {
     }
 }
 
+data class QuickPayProfile(
+    val id: String = UUID.randomUUID().toString(),
+    val upiId: String,
+    val name: String = "",
+    val note: String = "",
+    val defaultAmount: String = "",
+)
+
 data class QuickDashPrefs(
     val themeMode: ThemeMode = ThemeMode.AUTO,
     val amoledMode: Boolean = true,
@@ -29,13 +40,21 @@ data class QuickDashPrefs(
     val selectedTriggers: Set<String> = setOf("Search"),
     val selectedPills: Set<String> = setOf("Quick Pay"),
     val quickPayEnabled: Boolean = true,
+    val quickPayProfiles: List<QuickPayProfile> = emptyList(),
+    val activeQuickPayId: String = "",
     val quickPayUpiId: String = "",
     val quickPayName: String = "",
     val quickPayNote: String = "",
+    val quickPayDefaultAmount: String = "",
     val floatTileAdded: Boolean = false,
-)
+) {
+    val activeQuickPayProfile: QuickPayProfile?
+        get() = quickPayProfiles.firstOrNull { it.id == activeQuickPayId }
+            ?: quickPayProfiles.firstOrNull()
+}
 
 const val THEME_SEED_SYSTEM = "system"
+const val THEME_SEED_SYSTEM_KEY = THEME_SEED_SYSTEM
 const val THEME_SEED_NEUTRAL = "neutral"
 
 class ThemeSettingsStore(private val context: Context) {
@@ -47,6 +66,8 @@ class ThemeSettingsStore(private val context: Context) {
         val TRIGGERS = stringSetPreferencesKey("selected_triggers")
         val PILLS = stringSetPreferencesKey("selected_pills")
         val QUICK_PAY_ENABLED = booleanPreferencesKey("quick_pay_enabled")
+        val QUICK_PAY_PROFILES = stringPreferencesKey("quick_pay_profiles_json")
+        val QUICK_PAY_ACTIVE_ID = stringPreferencesKey("quick_pay_active_id")
         val QUICK_PAY_UPI_ID = stringPreferencesKey("quick_pay_upi_id")
         val QUICK_PAY_NAME = stringPreferencesKey("quick_pay_name")
         val QUICK_PAY_NOTE = stringPreferencesKey("quick_pay_note")
@@ -54,6 +75,27 @@ class ThemeSettingsStore(private val context: Context) {
     }
 
     val prefsFlow: Flow<QuickDashPrefs> = context.dataStore.data.map { prefs ->
+        val legacyUpi = prefs[Keys.QUICK_PAY_UPI_ID] ?: ""
+        val legacyName = prefs[Keys.QUICK_PAY_NAME] ?: ""
+        val legacyNote = prefs[Keys.QUICK_PAY_NOTE] ?: ""
+        val rawProfiles = prefs[Keys.QUICK_PAY_PROFILES]
+        val profiles = if (!rawProfiles.isNullOrBlank()) {
+            decodeProfiles(rawProfiles)
+        } else if (legacyUpi.isNotBlank()) {
+            listOf(
+                QuickPayProfile(
+                    id = "default",
+                    upiId = legacyUpi,
+                    name = legacyName,
+                    note = legacyNote,
+                ),
+            )
+        } else {
+            emptyList()
+        }
+        val activeId = prefs[Keys.QUICK_PAY_ACTIVE_ID] ?: profiles.firstOrNull()?.id.orEmpty()
+        val activeProfile = profiles.firstOrNull { it.id == activeId } ?: profiles.firstOrNull()
+
         QuickDashPrefs(
             themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
             amoledMode = prefs[Keys.AMOLED_MODE] ?: true,
@@ -62,9 +104,12 @@ class ThemeSettingsStore(private val context: Context) {
             selectedTriggers = prefs[Keys.TRIGGERS] ?: setOf("Search"),
             selectedPills = prefs[Keys.PILLS] ?: setOf("Quick Pay"),
             quickPayEnabled = prefs[Keys.QUICK_PAY_ENABLED] ?: true,
-            quickPayUpiId = prefs[Keys.QUICK_PAY_UPI_ID] ?: "",
-            quickPayName = prefs[Keys.QUICK_PAY_NAME] ?: "",
-            quickPayNote = prefs[Keys.QUICK_PAY_NOTE] ?: "",
+            quickPayProfiles = profiles,
+            activeQuickPayId = activeProfile?.id.orEmpty(),
+            quickPayUpiId = activeProfile?.upiId ?: legacyUpi,
+            quickPayName = activeProfile?.name ?: legacyName,
+            quickPayNote = activeProfile?.note ?: legacyNote,
+            quickPayDefaultAmount = activeProfile?.defaultAmount.orEmpty(),
             floatTileAdded = prefs[Keys.FLOAT_TILE_ADDED] ?: false,
         )
     }
@@ -97,11 +142,35 @@ class ThemeSettingsStore(private val context: Context) {
         context.dataStore.edit { it[Keys.QUICK_PAY_ENABLED] = enabled }
     }
 
-    suspend fun setQuickPayDetails(upiId: String, name: String, note: String) {
-        context.dataStore.edit {
-            it[Keys.QUICK_PAY_UPI_ID] = upiId.trim()
-            it[Keys.QUICK_PAY_NAME] = name.trim()
-            it[Keys.QUICK_PAY_NOTE] = note.trim()
+    suspend fun upsertQuickPayProfile(profile: QuickPayProfile, setActive: Boolean = true) {
+        context.dataStore.edit { prefs ->
+            val current = decodeProfiles(prefs[Keys.QUICK_PAY_PROFILES]).toMutableList()
+            val clean = profile.copy(
+                upiId = profile.upiId.trim(),
+                name = profile.name.trim(),
+                note = profile.note.trim(),
+                defaultAmount = profile.defaultAmount.trim(),
+            )
+            val idx = current.indexOfFirst { it.id == clean.id }
+            if (idx >= 0) current[idx] = clean else current.add(clean)
+            prefs[Keys.QUICK_PAY_PROFILES] = encodeProfiles(current)
+            if (setActive || prefs[Keys.QUICK_PAY_ACTIVE_ID].isNullOrBlank()) {
+                prefs[Keys.QUICK_PAY_ACTIVE_ID] = clean.id
+            }
+        }
+    }
+
+    suspend fun setActiveQuickPayProfile(id: String) {
+        context.dataStore.edit { it[Keys.QUICK_PAY_ACTIVE_ID] = id }
+    }
+
+    suspend fun deleteQuickPayProfile(id: String) {
+        context.dataStore.edit { prefs ->
+            val current = decodeProfiles(prefs[Keys.QUICK_PAY_PROFILES]).filterNot { it.id == id }
+            prefs[Keys.QUICK_PAY_PROFILES] = encodeProfiles(current)
+            if (prefs[Keys.QUICK_PAY_ACTIVE_ID] == id) {
+                prefs[Keys.QUICK_PAY_ACTIVE_ID] = current.firstOrNull()?.id.orEmpty()
+            }
         }
     }
 
@@ -111,5 +180,45 @@ class ThemeSettingsStore(private val context: Context) {
 
     suspend fun resetToDefaults() {
         context.dataStore.edit { it.clear() }
+    }
+
+    private fun encodeProfiles(list: List<QuickPayProfile>): String {
+        val arr = JSONArray()
+        list.forEach { p ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", p.id)
+                    put("upiId", p.upiId)
+                    put("name", p.name)
+                    put("note", p.note)
+                    put("defaultAmount", p.defaultAmount)
+                },
+            )
+        }
+        return arr.toString()
+    }
+
+    private fun decodeProfiles(raw: String?): List<QuickPayProfile> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.getJSONObject(i)
+                    val upi = obj.optString("upiId")
+                    if (upi.isNotBlank()) {
+                        add(
+                            QuickPayProfile(
+                                id = obj.optString("id").ifBlank { UUID.randomUUID().toString() },
+                                upiId = upi,
+                                name = obj.optString("name"),
+                                note = obj.optString("note"),
+                                defaultAmount = obj.optString("defaultAmount"),
+                            ),
+                        )
+                    }
+                }
+            }
+        }.getOrDefault(emptyList())
     }
 }
