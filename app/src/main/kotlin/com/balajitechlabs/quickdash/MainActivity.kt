@@ -174,7 +174,10 @@ class MainActivity : ComponentActivity() {
                                                 )
                                             },
                                             onReplayOnboarding = {
-                                                scope.launch { store.setOnboardingCompleted(false) }
+                                                scope.launch {
+                                                    destination = AppDestination.SETTINGS
+                                                    store.resetToDefaults()
+                                                }
                                             },
                                         )
                                         AppDestination.APPEARANCE -> AppearanceScreen(

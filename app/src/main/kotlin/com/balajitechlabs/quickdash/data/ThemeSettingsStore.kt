@@ -78,4 +78,8 @@ class ThemeSettingsStore(private val context: Context) {
     suspend fun setPills(pills: Set<String>) {
         context.dataStore.edit { it[Keys.PILLS] = pills }
     }
+
+    suspend fun resetToDefaults() {
+        context.dataStore.edit { it.clear() }
+    }
 }
