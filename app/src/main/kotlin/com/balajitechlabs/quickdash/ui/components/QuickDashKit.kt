@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeInput
@@ -82,6 +83,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -592,22 +594,20 @@ fun QuickDashTopTabBar(
     val scheme = MaterialTheme.colorScheme
     val clamped = pageOffset.coerceIn(0f, 1f)
     val currentPage = if (clamped < 0.5f) 0 else 1
-    val dockWidth by animateDpAsState(
-        targetValue = when {
-            isDeepPage -> 196.dp
-            currentPage == 0 -> 164.dp
-            else -> 178.dp
-        },
-        animationSpec = spring(dampingRatio = 0.74f, stiffness = Spring.StiffnessMediumLow),
-        label = "dockWidth",
-    )
+    var tabPulse by remember { mutableStateOf(0L) }
+
+    LaunchedEffect(currentPage, isDeepPage) {
+        tabPulse = System.nanoTime()
+    }
 
     Surface(
         modifier = modifier
             .statusBarsPadding()
             .padding(top = 8.dp)
-            .width(dockWidth)
+            .wrapContentWidth()
             .height(46.dp)
+            .animateContentSize(spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow))
+            .liquidTapGlow(pulseTrigger = tabPulse, shape = CircleShape)
             .clip(CircleShape)
             .then(
                 if (hazeState != null) {

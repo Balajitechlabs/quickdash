@@ -12,8 +12,8 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -55,6 +55,7 @@ import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
+import kotlin.math.abs
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
@@ -161,9 +162,16 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                             }
+                            LaunchedEffect(pagerState.currentPage, destination) {
+                                // Subtle liquid ripple on tab/page change after initial composition
+                                if (pagerState.settledPage != pagerState.currentPage || destination == AppDestination.APPEARANCE) {
+                                    AppRipple.fire()
+                                }
+                            }
                             BackHandler(enabled = destination == AppDestination.APPEARANCE || pagerState.currentPage == 1) {
                                 if (destination == AppDestination.APPEARANCE) {
                                     destination = AppDestination.SETTINGS
+                                    AppRipple.fire()
                                 } else {
                                     scope.launch { pagerState.animateScrollToPage(0) }
                                 }
@@ -189,18 +197,18 @@ class MainActivity : ComponentActivity() {
                                         targetState = destination,
                                         transitionSpec = {
                                             if (targetState == AppDestination.APPEARANCE) {
-                                                (slideInHorizontally(tween(340, easing = SmoothEase)) { it / 5 } +
-                                                    fadeIn(tween(280, easing = SmoothEase)))
+                                                (scaleIn(initialScale = 0.94f, animationSpec = tween(320, easing = SmoothEase)) +
+                                                    fadeIn(tween(260, easing = SmoothEase)))
                                                     .togetherWith(
-                                                        slideOutHorizontally(tween(260, easing = SmoothEase)) { -it / 5 } +
-                                                            fadeOut(tween(200)),
+                                                        scaleOut(targetScale = 1.04f, animationSpec = tween(240, easing = SmoothEase)) +
+                                                            fadeOut(tween(180)),
                                                     )
                                             } else {
-                                                (slideInHorizontally(tween(340, easing = SmoothEase)) { -it / 5 } +
-                                                    fadeIn(tween(280, easing = SmoothEase)))
+                                                (scaleIn(initialScale = 1.04f, animationSpec = tween(320, easing = SmoothEase)) +
+                                                    fadeIn(tween(260, easing = SmoothEase)))
                                                     .togetherWith(
-                                                        slideOutHorizontally(tween(260, easing = SmoothEase)) { it / 5 } +
-                                                            fadeOut(tween(200)),
+                                                        scaleOut(targetScale = 0.94f, animationSpec = tween(240, easing = SmoothEase)) +
+                                                            fadeOut(tween(180)),
                                                     )
                                             }
                                         },
@@ -211,29 +219,47 @@ class MainActivity : ComponentActivity() {
                                                 state = pagerState,
                                                 modifier = Modifier.fillMaxSize(),
                                             ) { page ->
-                                                when (page) {
-                                                    0 -> HomeScreen(
-                                                        prefs = prefs,
-                                                        hazeState = hazeState,
-                                                    )
-                                                    else -> SettingsScreen(
-                                                        prefs = prefs,
-                                                        hazeState = hazeState,
-                                                        onOpenAppearance = { destination = AppDestination.APPEARANCE },
-                                                        onToggleTrigger = onToggleTrigger,
-                                                        onReplayOnboarding = {
-                                                            scope.launch {
-                                                                destination = AppDestination.SETTINGS
-                                                                store.resetToDefaults()
-                                                            }
+                                                val pageDist = abs((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f)
+                                                val pageScale = 1f - 0.05f * pageDist
+                                                val pageAlpha = 1f - 0.35f * pageDist
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxSize()
+                                                        .graphicsLayer {
+                                                            scaleX = pageScale
+                                                            scaleY = pageScale
+                                                            alpha = pageAlpha
                                                         },
-                                                    )
+                                                ) {
+                                                    when (page) {
+                                                        0 -> HomeScreen(
+                                                            prefs = prefs,
+                                                            hazeState = hazeState,
+                                                        )
+                                                        else -> SettingsScreen(
+                                                            prefs = prefs,
+                                                            hazeState = hazeState,
+                                                            onOpenAppearance = {
+                                                                destination = AppDestination.APPEARANCE
+                                                            },
+                                                            onToggleTrigger = onToggleTrigger,
+                                                            onReplayOnboarding = {
+                                                                scope.launch {
+                                                                    destination = AppDestination.SETTINGS
+                                                                    store.resetToDefaults()
+                                                                }
+                                                            },
+                                                        )
+                                                    }
                                                 }
                                             }
                                             AppDestination.APPEARANCE -> AppearanceScreen(
                                                 prefs = prefs,
                                                 hazeState = hazeState,
-                                                onBack = { destination = AppDestination.SETTINGS },
+                                                onBack = {
+                                                    destination = AppDestination.SETTINGS
+                                                    AppRipple.fire()
+                                                },
                                                 onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
                                                 onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
                                                 onSelectSeed = { seed -> scope.launch { store.setThemeColorSeed(seed) } },
