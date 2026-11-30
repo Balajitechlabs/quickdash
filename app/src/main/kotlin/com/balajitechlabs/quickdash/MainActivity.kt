@@ -55,7 +55,11 @@ import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -242,19 +246,27 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Subtle top status-bar gradient fade (no hard-edged box)
+                                // Progressive pure blur behind status bar & top nav bar (no solid box)
+                                val topBlurStyle = remember {
+                                    HazeBlurStyle {
+                                        blurRadius(20.dp)
+                                        backgroundColor(Color.Transparent)
+                                        progressive(
+                                            HazeProgressive.verticalGradient(
+                                                startIntensity = 1f,
+                                                endIntensity = 0f,
+                                            ),
+                                        )
+                                    }
+                                }
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(64.dp)
+                                        .height(92.dp)
                                         .align(Alignment.TopCenter)
-                                        .background(
-                                            Brush.verticalGradient(
-                                                colors = listOf(
-                                                    scheme.background.copy(alpha = 0.72f),
-                                                    Color.Transparent,
-                                                ),
-                                            ),
+                                        .hazeBlur(
+                                            input = HazeInput.Backdrop(navHazeState),
+                                            style = topBlurStyle,
                                         ),
                                 )
 
