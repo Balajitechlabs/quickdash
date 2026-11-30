@@ -282,12 +282,16 @@ fun SegmentedItemCard(
     isGranted: Boolean = false,
     onClick: () -> Unit = {},
 ) {
+    val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
     val frosted = LocalCardGroupFrosted.current
 
     Surface(
-        onClick = onClick,
+        onClick = {
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            onClick()
+        },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(6.dp),
         color = if (frosted) scheme.surfaceContainerHigh.copy(alpha = 0.72f) else scheme.surfaceContainerHigh,

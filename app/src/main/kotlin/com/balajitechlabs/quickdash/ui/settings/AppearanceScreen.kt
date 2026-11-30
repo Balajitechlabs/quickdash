@@ -1,7 +1,9 @@
 package com.balajitechlabs.quickdash.ui.settings
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -425,6 +427,7 @@ private fun ThemeModeCircle(
     onClick: () -> Unit,
     swatchContent: @Composable () -> Unit,
 ) {
+    val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val ringWidth by animateDpAsState(if (selected) 3.dp else 1.dp, label = "ring")
     val ringColor by animateColorAsState(
@@ -444,7 +447,10 @@ private fun ThemeModeCircle(
                     .border(ringWidth, ringColor, CircleShape)
                     .padding(4.dp)
                     .clip(CircleShape)
-                    .clickable(onClick = onClick),
+                    .clickable {
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    onClick()
+                },
             ) {
                 swatchContent()
             }
@@ -555,6 +561,7 @@ private fun QuadrantColorSwatch(
     isSystemIcon: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val view = LocalView.current
     val activeScheme = MaterialTheme.colorScheme
     val ringWidth by animateDpAsState(if (selected) 3.dp else 1.dp, label = "swatchRing")
 
@@ -573,7 +580,10 @@ private fun QuadrantColorSwatch(
                 )
                 .padding(4.dp)
                 .clip(CircleShape)
-                .clickable(onClick = onClick),
+                .clickable {
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    onClick()
+                },
             contentAlignment = Alignment.Center,
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {

@@ -593,21 +593,13 @@ fun QuickDashTopTabBar(
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val clamped = pageOffset.coerceIn(0f, 1f)
-    val currentPage = if (clamped < 0.5f) 0 else 1
-    var tabPulse by remember { mutableStateOf(0L) }
-
-    LaunchedEffect(currentPage, isDeepPage) {
-        tabPulse = System.nanoTime()
-    }
 
     Surface(
         modifier = modifier
             .statusBarsPadding()
             .padding(top = 8.dp)
-            .wrapContentWidth()
+            .width(196.dp)
             .height(46.dp)
-            .animateContentSize(spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow))
-            .liquidTapGlow(pulseTrigger = tabPulse, shape = CircleShape)
             .clip(CircleShape)
             .then(
                 if (hazeState != null) {
@@ -620,14 +612,14 @@ fun QuickDashTopTabBar(
                 },
             ),
         shape = CircleShape,
-        color = scheme.surfaceContainerHigh.copy(alpha = if (hazeState != null) 0.68f else 0.95f),
+        color = scheme.surfaceContainerHigh.copy(alpha = if (hazeState != null) 0.72f else 0.95f),
         shadowElevation = 6.dp,
         border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
     ) {
         AnimatedContent(
             targetState = isDeepPage,
             transitionSpec = {
-                (fadeIn(tween(220)) + slideInVertically { if (targetState) it / 3 else -it / 3 })
+                (fadeIn(tween(200)) + slideInVertically { if (targetState) it / 3 else -it / 3 })
                     .togetherWith(fadeOut(tween(150)) + slideOutVertically { if (targetState) -it / 3 else it / 3 })
             },
             label = "topBarMode",
@@ -668,65 +660,74 @@ fun QuickDashTopTabBar(
                     )
                 }
             } else {
-                Row(
+                val travelPx = with(androidx.compose.ui.platform.LocalDensity.current) { 92.dp.toPx() }
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    contentAlignment = Alignment.CenterStart,
                 ) {
-                    val items = listOf("Home", "Settings")
-                    items.forEachIndexed { page, label ->
-                        val selected = currentPage == page
-                        Surface(
-                            onClick = {
-                                if (!selected) {
-                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                    onSelectPage(page)
-                                }
-                            },
-                            shape = CircleShape,
-                            color = if (selected) scheme.primary else Color.Transparent,
-                            modifier = Modifier
-                                .height(34.dp)
-                                .animateContentSize(spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)),
-                        ) {
+                    // Smooth sliding active pill inside fixed-size dock
+                    Surface(
+                        modifier = Modifier
+                            .offset { IntOffset((clamped * travelPx).roundToInt(), 0) }
+                            .width(92.dp)
+                            .height(34.dp),
+                        shape = CircleShape,
+                        color = scheme.primary,
+                    ) {}
+
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val items = listOf("Home", "Settings")
+                        items.forEachIndexed { page, label ->
+                            val focus = (1f - abs(clamped - page)).coerceIn(0f, 1f)
+                            val tint = androidx.compose.ui.graphics.lerp(
+                                scheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                scheme.onPrimary,
+                                focus,
+                            )
                             Row(
-                                modifier = Modifier.padding(
-                                    horizontal = if (selected) 14.dp else 10.dp,
-                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(34.dp)
+                                    .clip(CircleShape)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        role = Role.Tab,
+                                    ) {
+                                        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                        onSelectPage(page)
+                                    },
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalArrangement = Arrangement.Center,
                             ) {
-                                val tint = if (selected) scheme.onPrimary else scheme.onSurfaceVariant.copy(alpha = 0.75f)
                                 if (page == 0) {
                                     Icon(
                                         painter = painterResource(R.drawable.ic_launcher_monochrome),
                                         contentDescription = "Home",
                                         tint = tint,
-                                        modifier = Modifier.size(20.dp),
+                                        modifier = Modifier.size(18.dp),
                                     )
                                 } else {
                                     Icon(
                                         imageVector = Icons.Rounded.Settings,
                                         contentDescription = "Settings",
                                         tint = tint,
-                                        modifier = Modifier.size(18.dp),
+                                        modifier = Modifier.size(16.dp),
                                     )
                                 }
-                                AnimatedVisibility(
-                                    visible = selected,
-                                    enter = fadeIn(tween(180)) + expandHorizontally(),
-                                    exit = fadeOut(tween(120)) + shrinkHorizontally(),
-                                ) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = scheme.onPrimary,
-                                        maxLines = 1,
-                                    )
-                                }
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = tint,
+                                    maxLines = 1,
+                                )
                             }
                         }
                     }

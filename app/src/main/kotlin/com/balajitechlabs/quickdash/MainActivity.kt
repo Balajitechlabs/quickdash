@@ -12,8 +12,8 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -197,17 +197,17 @@ class MainActivity : ComponentActivity() {
                                         targetState = destination,
                                         transitionSpec = {
                                             if (targetState == AppDestination.APPEARANCE) {
-                                                (scaleIn(initialScale = 0.94f, animationSpec = tween(320, easing = SmoothEase)) +
+                                                (slideInHorizontally(tween(320, easing = SmoothEase)) { it / 4 } +
                                                     fadeIn(tween(260, easing = SmoothEase)))
                                                     .togetherWith(
-                                                        scaleOut(targetScale = 1.04f, animationSpec = tween(240, easing = SmoothEase)) +
+                                                        slideOutHorizontally(tween(240, easing = SmoothEase)) { -it / 4 } +
                                                             fadeOut(tween(180)),
                                                     )
                                             } else {
-                                                (scaleIn(initialScale = 1.04f, animationSpec = tween(320, easing = SmoothEase)) +
+                                                (slideInHorizontally(tween(320, easing = SmoothEase)) { -it / 4 } +
                                                     fadeIn(tween(260, easing = SmoothEase)))
                                                     .togetherWith(
-                                                        scaleOut(targetScale = 0.94f, animationSpec = tween(240, easing = SmoothEase)) +
+                                                        slideOutHorizontally(tween(240, easing = SmoothEase)) { it / 4 } +
                                                             fadeOut(tween(180)),
                                                     )
                                             }
@@ -219,38 +219,25 @@ class MainActivity : ComponentActivity() {
                                                 state = pagerState,
                                                 modifier = Modifier.fillMaxSize(),
                                             ) { page ->
-                                                val pageDist = abs((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f)
-                                                val pageScale = 1f - 0.05f * pageDist
-                                                val pageAlpha = 1f - 0.35f * pageDist
-                                                Box(
-                                                    modifier = Modifier
-                                                        .fillMaxSize()
-                                                        .graphicsLayer {
-                                                            scaleX = pageScale
-                                                            scaleY = pageScale
-                                                            alpha = pageAlpha
+                                                when (page) {
+                                                    0 -> HomeScreen(
+                                                        prefs = prefs,
+                                                        hazeState = hazeState,
+                                                    )
+                                                    else -> SettingsScreen(
+                                                        prefs = prefs,
+                                                        hazeState = hazeState,
+                                                        onOpenAppearance = {
+                                                            destination = AppDestination.APPEARANCE
                                                         },
-                                                ) {
-                                                    when (page) {
-                                                        0 -> HomeScreen(
-                                                            prefs = prefs,
-                                                            hazeState = hazeState,
-                                                        )
-                                                        else -> SettingsScreen(
-                                                            prefs = prefs,
-                                                            hazeState = hazeState,
-                                                            onOpenAppearance = {
-                                                                destination = AppDestination.APPEARANCE
-                                                            },
-                                                            onToggleTrigger = onToggleTrigger,
-                                                            onReplayOnboarding = {
-                                                                scope.launch {
-                                                                    destination = AppDestination.SETTINGS
-                                                                    store.resetToDefaults()
-                                                                }
-                                                            },
-                                                        )
-                                                    }
+                                                        onToggleTrigger = onToggleTrigger,
+                                                        onReplayOnboarding = {
+                                                            scope.launch {
+                                                                destination = AppDestination.SETTINGS
+                                                                store.resetToDefaults()
+                                                            }
+                                                        },
+                                                    )
                                                 }
                                             }
                                             AppDestination.APPEARANCE -> AppearanceScreen(
