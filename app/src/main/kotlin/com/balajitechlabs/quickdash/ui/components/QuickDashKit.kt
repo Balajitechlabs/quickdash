@@ -25,10 +25,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -293,28 +298,34 @@ fun QuickDashTriggerChipGroup(
  * Unique QuickDash top-center trapezoid tab bar with two interactive circles (0 = Home, 1 = Settings).
  * Syncs with HorizontalPager swipe and supports direct tap on either circle.
  */
+/**
+ * Unique QuickDash top-center floating dock with a live sliding active capsule synced to
+ * [pageOffset] (0f = Home, 1f = Settings), using the QuickDash monochrome logo & Settings icon.
+ */
 @Composable
 fun QuickDashTopTabBar(
-    currentPage: Int,
+    pageOffset: Float,
     onSelectPage: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
+    val clamped = pageOffset.coerceIn(0f, 1f)
 
     Box(
         modifier = modifier
             .statusBarsPadding()
             .padding(top = 6.dp)
-            .width(136.dp)
+            .width(140.dp)
             .height(48.dp),
         contentAlignment = Alignment.Center,
     ) {
+        // Unique QuickDash stacked-card floating dock shape
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            val topInset = w * 0.10f
-            val r = 16.dp.toPx()
+            val topInset = w * 0.08f
+            val r = 18.dp.toPx()
 
             val path = Path().apply {
                 moveTo(topInset + r * 0.5f, 0f)
@@ -335,7 +346,7 @@ fun QuickDashTopTabBar(
             )
             drawPath(
                 path = path,
-                color = scheme.outlineVariant.copy(alpha = 0.8f),
+                color = scheme.outlineVariant.copy(alpha = 0.85f),
                 style = Stroke(
                     width = 1.6.dp.toPx(),
                     cap = StrokeCap.Round,
@@ -344,23 +355,45 @@ fun QuickDashTopTabBar(
             )
         }
 
+        // Sliding active pill indicator synced continuously with swipe progress
+        val pillWidthPx = with(androidx.compose.ui.platform.LocalDensity.current) { 38.dp.toPx() }
+        val travelPx = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
+        val stretch = 1f + (0.28f * (1f - abs(clamped - 0.5f) * 2f))
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 23.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Surface(
+                modifier = Modifier
+                    .offset { IntOffset((clamped * travelPx).roundToInt(), 0) }
+                    .size(width = 38.dp, height = 34.dp)
+                    .graphicsLayer { scaleX = stretch },
+                shape = CircleShape,
+                color = scheme.primary,
+            ) {}
+        }
+
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 24.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             repeat(2) { page ->
-                val selected = currentPage == page
-                val iconScale by animateFloatAsState(
-                    targetValue = if (selected) 1.08f else 0.92f,
-                    animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMedium),
-                    label = "tabIconScale$page",
+                val focus = (1f - abs(clamped - page)).coerceIn(0f, 1f)
+                val iconScale = 0.90f + 0.16f * focus
+                val tint = androidx.compose.ui.graphics.lerp(
+                    scheme.onSurfaceVariant.copy(alpha = 0.65f),
+                    scheme.onPrimary,
+                    focus,
                 )
-                Surface(
+                Box(
                     modifier = Modifier
-                        .size(34.dp)
+                        .size(36.dp)
                         .graphicsLayer {
                             scaleX = iconScale
                             scaleY = iconScale
@@ -371,31 +404,25 @@ fun QuickDashTopTabBar(
                             indication = null,
                             role = Role.Tab,
                         ) {
-                            if (!selected) {
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                onSelectPage(page)
-                            }
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            onSelectPage(page)
                         },
-                    shape = CircleShape,
-                    color = if (selected) scheme.primary else androidx.compose.ui.graphics.Color.Transparent,
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        val tint = if (selected) scheme.onPrimary else scheme.onSurfaceVariant.copy(alpha = 0.65f)
-                        if (page == 0) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_launcher_monochrome),
-                                contentDescription = "Home",
-                                tint = tint,
-                                modifier = Modifier.size(22.dp),
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Rounded.Settings,
-                                contentDescription = "Settings",
-                                tint = tint,
-                                modifier = Modifier.size(19.dp),
-                            )
-                        }
+                    if (page == 0) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_launcher_monochrome),
+                            contentDescription = "Home",
+                            tint = tint,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = "Settings",
+                            tint = tint,
+                            modifier = Modifier.size(19.dp),
+                        )
                     }
                 }
             }

@@ -188,10 +188,6 @@ class MainActivity : ComponentActivity() {
                                                     0 -> HomeScreen(
                                                         prefs = prefs,
                                                         hazeState = hazeState,
-                                                        onToggleTrigger = onToggleTrigger,
-                                                        onOpenSettings = {
-                                                            scope.launch { pagerState.animateScrollToPage(1) }
-                                                        },
                                                     )
                                                     else -> SettingsScreen(
                                                         prefs = prefs,
@@ -209,7 +205,7 @@ class MainActivity : ComponentActivity() {
                                             }
 
                                             QuickDashTopTabBar(
-                                                currentPage = pagerState.currentPage,
+                                                pageOffset = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f),
                                                 onSelectPage = { page ->
                                                     scope.launch { pagerState.animateScrollToPage(page) }
                                                 },

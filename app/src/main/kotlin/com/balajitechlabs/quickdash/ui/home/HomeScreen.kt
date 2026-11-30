@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
-import com.balajitechlabs.quickdash.ui.components.QuickDashTriggerChipGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
@@ -42,8 +41,6 @@ import dev.chrisbanes.haze.HazeState
 fun HomeScreen(
     prefs: QuickDashPrefs,
     hazeState: HazeState,
-    onToggleTrigger: (String) -> Unit,
-    onOpenSettings: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
@@ -85,13 +82,13 @@ fun HomeScreen(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "QuickDash Home",
+                            text = "QuickDash",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = scheme.onSurface,
                         )
                         Text(
-                            text = "Swipe right for Settings · ${prefs.selectedTriggers.size} triggers ready",
+                            text = "${prefs.selectedTriggers.size} triggers configured · Swipe for Settings",
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                         )
@@ -117,7 +114,6 @@ fun HomeScreen(
                     badgeColors = extras.badgeSky,
                     badgeIcon = Icons.Rounded.Bolt,
                     trailingText = "Soon",
-                    onClick = onOpenSettings,
                 )
                 SegmentedItemCard(
                     title = "Text Helper",
@@ -126,7 +122,6 @@ fun HomeScreen(
                     badgeColors = extras.badgeLavender,
                     badgeIcon = Icons.Rounded.TextFields,
                     trailingText = "Soon",
-                    onClick = onOpenSettings,
                 )
                 SegmentedItemCard(
                     title = "Quick Collect",
@@ -135,29 +130,6 @@ fun HomeScreen(
                     badgeColors = extras.badgeMint,
                     badgeIcon = Icons.Rounded.QrCode2,
                     trailingText = "Soon",
-                    onClick = onOpenSettings,
-                )
-            }
-        }
-
-        item {
-            Text(
-                text = "ACTIVE TRIGGERS",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp,
-                color = scheme.primary,
-            )
-            Spacer(Modifier.height(8.dp))
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                color = scheme.surfaceContainerHigh,
-            ) {
-                QuickDashTriggerChipGroup(
-                    selectedTriggers = prefs.selectedTriggers,
-                    onToggleTrigger = onToggleTrigger,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                 )
             }
         }
