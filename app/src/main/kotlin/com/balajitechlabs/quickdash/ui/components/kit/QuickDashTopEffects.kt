@@ -7,9 +7,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,34 +30,46 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val SmoothEaseOut = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
 
 /**
- * Shared top status-bar blur + soft vertical fade overlay so scrolled content
- * smoothly blurs and fades behind the status bar across Onboarding and Main screens.
+ * Shared top status-bar progressive blur + feather-soft fade overlay so scrolled content
+ * smoothly blurs and dissolves behind the status bar with zero sharp bottom edge or dark band.
  */
 @Composable
 fun QuickDashTopStatusFade(
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null,
-    height: Dp = 116.dp,
+    extraHeight: Dp = 54.dp,
 ) {
     val bg = MaterialTheme.colorScheme.background
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val totalHeight = statusTop + extraHeight
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(height)
+            .height(totalHeight)
             .then(
                 if (hazeState != null) {
                     Modifier.hazeBlur(
                         input = HazeInput.Backdrop(hazeState),
-                        style = HazeMaterials.ultraThin(),
+                        style = HazeBlurStyle {
+                            blurRadius(18.dp)
+                            backgroundColor(Color.Transparent)
+                            progressive(
+                                HazeProgressive.verticalGradient(
+                                    startIntensity = 1f,
+                                    endIntensity = 0f,
+                                ),
+                            )
+                        },
                     )
                 } else {
                     Modifier
@@ -62,9 +77,8 @@ fun QuickDashTopStatusFade(
             )
             .background(
                 Brush.verticalGradient(
-                    0.0f to bg,
-                    0.38f to bg.copy(alpha = 0.88f),
-                    0.72f to bg.copy(alpha = 0.35f),
+                    0.0f to bg.copy(alpha = 0.65f),
+                    0.45f to bg.copy(alpha = 0.22f),
                     1.0f to Color.Transparent,
                 ),
             ),
