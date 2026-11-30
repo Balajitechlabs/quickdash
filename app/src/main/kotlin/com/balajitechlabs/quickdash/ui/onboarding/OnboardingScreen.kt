@@ -113,15 +113,15 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
-import com.balajitechlabs.quickdash.data.THEME_SEED_NEUTRAL
-import com.balajitechlabs.quickdash.data.THEME_SEED_SYSTEM
 import com.balajitechlabs.quickdash.data.ThemeMode
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
+import com.balajitechlabs.quickdash.ui.settings.ColorPaletteSwatchesCard
+import com.balajitechlabs.quickdash.ui.settings.ThemeModePickerCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
-import com.balajitechlabs.quickdash.ui.theme.presetPalettes
+import com.balajitechlabs.quickdash.ui.theme.isQuickDashDarkTheme
 import com.balajitechlabs.quickdash.util.PermissionUtils
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
@@ -990,55 +990,10 @@ private fun SetupLooksAndTriggersStep(
         onPrimaryClick = onFinish,
         hazeState = hazeState,
     ) {
-        Text(
-            text = stringResource(R.string.onboarding_theme_mode_header),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.8.sp,
-            color = scheme.primary,
+        ThemeModePickerCard(
+            prefs = prefs,
+            onSelectMode = onSelectThemeMode,
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ThemeMode.entries.forEach { mode ->
-                val active = prefs.themeMode == mode
-                val chipColor by animateColorAsState(
-                    targetValue = if (active) scheme.primary else scheme.surfaceContainerHigh,
-                    animationSpec = tween(220),
-                    label = "themeModeBg_${mode.name}",
-                )
-                val chipScale by animateFloatAsState(
-                    targetValue = if (active) 1.03f else 1f,
-                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-                    label = "themeModeScale_${mode.name}",
-                )
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .graphicsLayer {
-                            scaleX = chipScale
-                            scaleY = chipScale
-                        }
-                        .clip(CircleShape)
-                        .clickable {
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            onSelectThemeMode(mode)
-                        },
-                    shape = CircleShape,
-                    color = chipColor,
-                ) {
-                    Box(modifier = Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = mode.label,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (active) scheme.onPrimary else scheme.onSurface,
-                        )
-                    }
-                }
-            }
-        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1055,83 +1010,13 @@ private fun SetupLooksAndTriggersStep(
             )
         }
 
-        Text(
-            text = "THEME STYLE",
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.8.sp,
-            color = scheme.primary,
+        ColorPaletteSwatchesCard(
+            prefs = prefs,
+            isDark = isQuickDashDarkTheme(),
+            onSelectSeed = { seed ->
+                onSelectSeed(seed, if (seed == "neutral") "Neutral" else if (seed == "system") "Dynamic" else "Palette")
+            },
         )
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            item {
-                val active = prefs.themeColorSeed == THEME_SEED_NEUTRAL
-                FilterChip(
-                    selected = active,
-                    onClick = {
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onSelectSeed(THEME_SEED_NEUTRAL, "Neutral")
-                    },
-                    shape = CircleShape,
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = scheme.primary,
-                        selectedLabelColor = scheme.onPrimary,
-                        selectedLeadingIconColor = scheme.onPrimary,
-                    ),
-                    label = { Text("Neutral", style = MaterialTheme.typography.labelLarge) },
-                    leadingIcon = if (active) {
-                        { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                    } else null,
-                )
-            }
-            item {
-                val active = prefs.themeColorSeed == THEME_SEED_SYSTEM
-                FilterChip(
-                    selected = active,
-                    onClick = {
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onSelectSeed(THEME_SEED_SYSTEM, "Dynamic")
-                    },
-                    shape = CircleShape,
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = scheme.primary,
-                        selectedLabelColor = scheme.onPrimary,
-                        selectedLeadingIconColor = scheme.onPrimary,
-                    ),
-                    label = { Text("Dynamic", style = MaterialTheme.typography.labelLarge) },
-                    leadingIcon = if (active) {
-                        { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                    } else null,
-                )
-            }
-            items(presetPalettes) { option ->
-                val active = prefs.themeColorSeed.equals(option.seedHex, ignoreCase = true)
-                FilterChip(
-                    selected = active,
-                    onClick = {
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onSelectSeed(option.seedHex, option.name)
-                    },
-                    shape = CircleShape,
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = scheme.primary,
-                        selectedLabelColor = scheme.onPrimary,
-                        selectedLeadingIconColor = scheme.onPrimary,
-                    ),
-                    label = { Text(option.name, style = MaterialTheme.typography.labelLarge) },
-                    leadingIcon = {
-                        Box(
-                            modifier = Modifier
-                                .size(12.dp)
-                                .clip(CircleShape)
-                                .background(Color(option.seedArgb)),
-                        )
-                    },
-                )
-            }
-        }
 
         Text(
             text = stringResource(R.string.onboarding_triggers_header),

@@ -331,7 +331,7 @@ private fun LiveThemePreviewCard(prefs: QuickDashPrefs) {
 }
 
 @Composable
-private fun ThemeModePickerCard(
+internal fun ThemeModePickerCard(
     prefs: QuickDashPrefs,
     onSelectMode: (ThemeMode) -> Unit,
 ) {
@@ -487,7 +487,7 @@ private fun ThemeModeCircle(
 }
 
 @Composable
-private fun ColorPaletteSwatchesCard(
+internal fun ColorPaletteSwatchesCard(
     prefs: QuickDashPrefs,
     isDark: Boolean,
     onSelectSeed: (String) -> Unit,
