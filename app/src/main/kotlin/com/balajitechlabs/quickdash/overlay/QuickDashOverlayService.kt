@@ -13,6 +13,8 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -54,7 +56,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -66,6 +67,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -591,6 +594,11 @@ private fun QuickPayFloatCard(
                 val qrBitmap = remember(upiUri) {
                     generateQrBitmap(upiUri, sizePx = 560)
                 }
+                val qrBlur by animateDpAsState(
+                    targetValue = if (qrRevealed) 0.dp else 22.dp,
+                    animationSpec = tween(durationMillis = 320),
+                    label = "qrBlur",
+                )
 
                 Surface(
                     modifier = Modifier
@@ -603,91 +611,94 @@ private fun QuickPayFloatCard(
                             onSetMaxBrightness(next)
                         },
                     shape = RoundedCornerShape(24.dp),
-                    color = if (qrRevealed) Color.White else scheme.surfaceContainer,
-                    border = if (qrRevealed) null else BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
-                    shadowElevation = if (qrRevealed) 4.dp else 0.dp,
+                    color = Color.White,
+                    shadowElevation = if (qrRevealed) 4.dp else 2.dp,
                 ) {
-                    AnimatedContent(
-                        targetState = qrRevealed,
-                        label = "qrReveal",
-                    ) { revealed ->
-                        if (revealed && qrBitmap != null) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (qrBitmap != null) {
+                            Image(
+                                bitmap = qrBitmap.asImageBitmap(),
+                                contentDescription = "UPI QR Code",
+                                filterQuality = FilterQuality.None,
+                                modifier = Modifier
+                                    .padding(12.dp)
+                                    .fillMaxSize()
+                                    .blur(qrBlur, edgeTreatment = BlurredEdgeTreatment.Rectangle),
+                            )
+                        }
+
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = !qrRevealed,
+                            enter = fadeIn(tween(220)),
+                            exit = fadeOut(tween(220)),
+                        ) {
                             Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Image(
-                                    bitmap = qrBitmap.asImageBitmap(),
-                                    contentDescription = "UPI QR Code",
-                                    filterQuality = FilterQuality.None,
-                                    modifier = Modifier
-                                        .padding(12.dp)
-                                        .fillMaxSize(),
-                                )
-                                Surface(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .padding(bottom = 4.dp),
-                                    shape = CircleShape,
-                                    color = Color.Black.copy(alpha = 0.68f),
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.BrightnessHigh,
-                                            contentDescription = null,
-                                            tint = Color.White,
-                                            modifier = Modifier.size(11.dp),
-                                        )
-                                        Text(
-                                            text = "100% · Tap to hide",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Color.White,
-                                        )
-                                    }
-                                }
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(scheme.surface.copy(alpha = 0.42f)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 QuickDashNeuralSparkles(
                                     trigger = 1,
                                     modifier = Modifier.fillMaxSize(),
                                 )
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.padding(16.dp),
+                                Surface(
+                                    shape = CircleShape,
+                                    color = scheme.surfaceContainerHigh.copy(alpha = 0.92f),
+                                    shadowElevation = 4.dp,
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(48.dp)
-                                            .clip(CircleShape)
-                                            .background(scheme.primaryContainer),
-                                        contentAlignment = Alignment.Center,
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.QrCode2,
                                             contentDescription = null,
-                                            tint = scheme.onPrimaryContainer,
-                                            modifier = Modifier.size(26.dp),
+                                            tint = scheme.primary,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                        Text(
+                                            text = "Tap to reveal QR",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = scheme.onSurface,
                                         )
                                     }
-                                    Text(
-                                        text = "Tap to reveal QR",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = scheme.onSurface,
+                                }
+                            }
+                        }
+
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = qrRevealed,
+                            enter = fadeIn(tween(220)),
+                            exit = fadeOut(tween(150)),
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 4.dp),
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.Black.copy(alpha = 0.68f),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.BrightnessHigh,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(11.dp),
                                     )
                                     Text(
-                                        text = "Boosts brightness to 100%",
+                                        text = "100% · Tap to hide",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = scheme.onSurfaceVariant,
+                                        color = Color.White,
                                     )
                                 }
                             }
