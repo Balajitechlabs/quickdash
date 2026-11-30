@@ -1,6 +1,10 @@
 package com.balajitechlabs.quickdash.ui.onboarding
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
@@ -56,6 +60,7 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -70,6 +75,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -98,7 +104,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeMode
+import com.balajitechlabs.quickdash.ui.components.EdgeEffectStyle
+import com.balajitechlabs.quickdash.ui.components.EdgeNotificationBanner
+import com.balajitechlabs.quickdash.ui.components.EdgeNotificationOverlay
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
+import com.balajitechlabs.quickdash.ui.components.ambientFlowGlow
+import com.balajitechlabs.quickdash.ui.components.liquidTapGlow
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
@@ -114,6 +125,15 @@ import kotlin.math.atan2
 import kotlin.math.round
 
 private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
+
+private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+
+private fun isShizukuInstalled(context: Context): Boolean = try {
+    context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0)
+    true
+} catch (_: PackageManager.NameNotFoundException) {
+    false
+}
 
 @Composable
 fun OnboardingFlow(
@@ -131,7 +151,26 @@ fun OnboardingFlow(
         step -= 1
     }
     var hasOverlayPermission by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
-    var shizukuConnected by remember { mutableStateOf(false) }
+    var shizukuInstalled by remember { mutableStateOf(isShizukuInstalled(context)) }
+    var activeBanner by remember { mutableStateOf<EdgeNotificationBanner?>(null) }
+
+    val triggerEffect: (String, String, String, EdgeEffectStyle, Color) -> Unit = { title, subtitle, badge, style, accent ->
+        activeBanner = EdgeNotificationBanner(
+            id = System.nanoTime(),
+            title = title,
+            subtitle = subtitle,
+            badge = badge,
+            style = style,
+            accentColor = accent,
+        )
+    }
+
+    LaunchedEffect(activeBanner?.id) {
+        if (activeBanner != null) {
+            delay(2400)
+            activeBanner = null
+        }
+    }
 
     val selectedTriggers = remember {
         mutableStateListOf<String>().apply { addAll(prefs.selectedTriggers) }
@@ -140,10 +179,22 @@ fun OnboardingFlow(
         mutableStateListOf<String>().apply { addAll(prefs.selectedPills) }
     }
 
+    val scheme = MaterialTheme.colorScheme
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                hasOverlayPermission = Settings.canDrawOverlays(context)
+                val nowOverlay = Settings.canDrawOverlays(context)
+                if (!hasOverlayPermission && nowOverlay) {
+                    triggerEffect(
+                        "Overlay Permission Granted",
+                        "QuickDash can now float over any app",
+                        "OK",
+                        EdgeEffectStyle.GLOW,
+                        scheme.primary,
+                    )
+                }
+                hasOverlayPermission = nowOverlay
+                shizukuInstalled = isShizukuInstalled(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -151,7 +202,7 @@ fun OnboardingFlow(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Drifting animated gradient blobs behind frosted glass panels
+        // Drifting & breathing ambient gradient blobs behind frosted glass panels
         QuickDashAnimatedBackground(
             stepIndex = step,
             modifier = Modifier
@@ -175,13 +226,14 @@ fun OnboardingFlow(
             when (currentStep) {
                 0 -> SetupWelcomeStep(
                     hazeState = hazeState,
+                    onTriggerEffect = triggerEffect,
                     onSkip = { onFinished(selectedTriggers.toSet(), selectedPills.toSet()) },
                     onNext = { step = 1 },
                 )
                 1 -> SetupPermissionsStep(
                     hazeState = hazeState,
                     hasOverlay = hasOverlayPermission,
-                    shizukuConnected = shizukuConnected,
+                    shizukuConnected = shizukuInstalled,
                     onGrantOverlay = {
                         context.startActivity(
                             Intent(
@@ -190,7 +242,27 @@ fun OnboardingFlow(
                             ),
                         )
                     },
-                    onToggleShizuku = { shizukuConnected = !shizukuConnected },
+                    onToggleShizuku = {
+                        val launchIntent = context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
+                        if (launchIntent != null) {
+                            context.startActivity(launchIntent)
+                            triggerEffect(
+                                "Opening Shizuku",
+                                "Start Shizuku service to enable Power Tools",
+                                "SZ",
+                                EdgeEffectStyle.SWEEP,
+                                scheme.primary,
+                            )
+                        } else {
+                            triggerEffect(
+                                "Shizuku Not Installed",
+                                "Optional — install Shizuku for advanced app freezing",
+                                "SZ",
+                                EdgeEffectStyle.GLOW,
+                                scheme.tertiary,
+                            )
+                        }
+                    },
                     onBack = { step = 0 },
                     onNext = { step = 2 },
                 )
@@ -202,7 +274,21 @@ fun OnboardingFlow(
                     onSelectThemeMode = onSelectThemeMode,
                     onToggleAmoled = onToggleAmoled,
                     onToggleTrigger = { trigger ->
-                        if (trigger in selectedTriggers) selectedTriggers.remove(trigger) else selectedTriggers.add(trigger)
+                        val added = trigger !in selectedTriggers
+                        if (added) selectedTriggers.add(trigger) else selectedTriggers.remove(trigger)
+                        if (added) {
+                            val style = when (trigger) {
+                                "Bubble", "Tilt" -> EdgeEffectStyle.SWEEP
+                                else -> EdgeEffectStyle.GLOW
+                            }
+                            triggerEffect(
+                                "$trigger Trigger Active",
+                                "QuickDash will summon with $trigger gesture",
+                                trigger.take(2).uppercase(),
+                                style,
+                                scheme.primary,
+                            )
+                        }
                     },
                     onTogglePill = { pill ->
                         if (pill in selectedPills) {
@@ -216,6 +302,8 @@ fun OnboardingFlow(
                 )
             }
         }
+
+        EdgeNotificationOverlay(banner = activeBanner)
     }
 }
 
@@ -510,6 +598,7 @@ private fun SetupStepScaffold(
                     .clip(RoundedCornerShape(28.dp))
                     .hazeBlur(input = HazeInput.Backdrop(hazeState), style = HazeMaterials.ultraThin())
                     .background(scheme.surfaceContainerLow.copy(alpha = 0.72f))
+                    .ambientFlowGlow(enabled = true)
                     .animateContentSize(
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -567,15 +656,20 @@ private fun SetupStepScaffold(
                     onSecondaryClick()
                 },
                 interactionSource = secondaryInteraction,
+                shapes = ButtonDefaults.shapes(),
+                contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
                 modifier = Modifier
-                    .height(54.dp)
+                    .height(ButtonDefaults.MediumContainerHeight)
                     .graphicsLayer {
                         scaleX = secondaryScale
                         scaleY = secondaryScale
                     },
-                shape = CircleShape,
             ) {
-                Text(secondaryButtonText, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = secondaryButtonText,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
             Button(
                 onClick = {
@@ -583,16 +677,21 @@ private fun SetupStepScaffold(
                     onPrimaryClick()
                 },
                 interactionSource = primaryInteraction,
+                shapes = ButtonDefaults.shapes(),
+                contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
                 modifier = Modifier
                     .weight(1f)
-                    .height(54.dp)
+                    .height(ButtonDefaults.MediumContainerHeight)
                     .graphicsLayer {
                         scaleX = primaryScale
                         scaleY = primaryScale
                     },
-                shape = CircleShape,
             ) {
-                Text(primaryButtonText, fontWeight = FontWeight.Bold)
+                Text(
+                    text = primaryButtonText,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
     }
@@ -601,13 +700,19 @@ private fun SetupStepScaffold(
 @Composable
 private fun SetupWelcomeStep(
     hazeState: HazeState,
+    onTriggerEffect: (String, String, String, EdgeEffectStyle, Color) -> Unit,
     onSkip: () -> Unit,
     onNext: () -> Unit,
 ) {
+    val context = LocalContext.current
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
     var selectedTool by remember { mutableIntStateOf(0) }
+    var toolTapPulse by remember { mutableLongStateOf(0L) }
+    var actionTapPulse by remember { mutableLongStateOf(0L) }
+    var showQrPreview by remember { mutableStateOf(false) }
+    var powerPulseActive by remember { mutableStateOf(false) }
 
     val tools = listOf(
         Triple(stringResource(R.string.onboarding_tool_pw_code), stringResource(R.string.onboarding_tool_pw_label), extras.badgeSky),
@@ -623,6 +728,7 @@ private fun SetupWelcomeStep(
     SetupStepScaffold(
         stepIndex = 0,
         heroIcon = Icons.Rounded.Bolt,
+        heroDrawableRes = R.drawable.ic_launcher_monochrome,
         heroShapeKind = 0,
         badgeText = stringResource(R.string.onboarding_step1_badge),
         title = stringResource(R.string.onboarding_step1_title),
@@ -656,6 +762,9 @@ private fun SetupWelcomeStep(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(
+                        if (selected) Modifier.liquidTapGlow(pulseTrigger = toolTapPulse, shape = CircleShape) else Modifier,
+                    )
                     .graphicsLayer {
                         scaleX = rowScale
                         scaleY = rowScale
@@ -664,6 +773,7 @@ private fun SetupWelcomeStep(
                     .clickable {
                         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                         selectedTool = index
+                        toolTapPulse = System.nanoTime()
                     },
                 shape = CircleShape,
                 color = rowBg,
@@ -694,7 +804,9 @@ private fun SetupWelcomeStep(
         }
 
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize(spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)),
             shape = RoundedCornerShape(18.dp),
             color = scheme.surfaceContainerHighest,
         ) {
@@ -707,28 +819,131 @@ private fun SetupWelcomeStep(
                 label = "commandPreview",
             ) { idx ->
                 val (cmdText, actionText) = previews[idx]
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(
-                        text = cmdText,
-                        fontSize = 12.sp,
-                        color = scheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Surface(shape = CircleShape, color = scheme.primary) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(
-                            actionText,
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 4.dp),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = scheme.onPrimary,
+                            text = if (idx == 0 && powerPulseActive) {
+                                "Done · 3 idle apps paused"
+                            } else {
+                                cmdText
+                            },
+                            fontSize = 12.sp,
+                            color = scheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
                         )
+                        Spacer(Modifier.width(8.dp))
+                        Surface(
+                            modifier = Modifier.liquidTapGlow(pulseTrigger = actionTapPulse, shape = CircleShape),
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                actionTapPulse = System.nanoTime()
+                                when (idx) {
+                                    0 -> {
+                                        powerPulseActive = !powerPulseActive
+                                        onTriggerEffect(
+                                            "Power Tools",
+                                            if (powerPulseActive) "Background clutter quieted" else "Ready whenever you need it",
+                                            "PW",
+                                            EdgeEffectStyle.SWEEP,
+                                            extras.badgeSky.container,
+                                        )
+                                    }
+                                    1 -> {
+                                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                        clipboard.setPrimaryClip(ClipData.newPlainText("Clean Link", "https://quickdash.app"))
+                                        onTriggerEffect(
+                                            "Clean link copied",
+                                            "Stripped tracking tags automatically",
+                                            "TX",
+                                            EdgeEffectStyle.GLOW,
+                                            extras.badgeLavender.container,
+                                        )
+                                    }
+                                    else -> {
+                                        showQrPreview = !showQrPreview
+                                        onTriggerEffect(
+                                            "Quick Collect",
+                                            "Ready to scan · quickdash@upi",
+                                            "QR",
+                                            EdgeEffectStyle.GLOW,
+                                            extras.badgeMint.container,
+                                        )
+                                    }
+                                }
+                            },
+                            shape = CircleShape,
+                            color = scheme.primary,
+                        ) {
+                            Text(
+                                text = when {
+                                    idx == 0 && powerPulseActive -> "Paused"
+                                    idx == 2 && showQrPreview -> "Hide"
+                                    else -> actionText
+                                },
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = scheme.onPrimary,
+                            )
+                        }
+                    }
+
+                    if (idx == 2 && showQrPreview) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(scheme.surface)
+                                .padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Canvas(modifier = Modifier.size(48.dp)) {
+                                val cell = size.width / 7f
+                                val pattern = listOf(
+                                    1, 1, 1, 0, 1, 1, 1,
+                                    1, 0, 1, 1, 1, 0, 1,
+                                    1, 1, 1, 0, 1, 1, 1,
+                                    0, 1, 0, 1, 0, 1, 0,
+                                    1, 1, 1, 1, 0, 1, 1,
+                                    1, 0, 1, 0, 1, 0, 1,
+                                    1, 1, 1, 0, 1, 1, 0,
+                                )
+                                pattern.forEachIndexed { i, bit ->
+                                    if (bit == 1) {
+                                        val col = i % 7
+                                        val row = i / 7
+                                        drawRect(
+                                            color = scheme.onSurface,
+                                            topLeft = Offset(col * cell, row * cell),
+                                            size = androidx.compose.ui.geometry.Size(cell * 0.86f, cell * 0.86f),
+                                        )
+                                    }
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Instant UPI QR",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = scheme.onSurface,
+                                )
+                                Text(
+                                    text = "quickdash@upi · Ready to scan",
+                                    fontSize = 11.sp,
+                                    color = scheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -219,12 +219,23 @@ private fun LiveThemePreviewCard(prefs: QuickDashPrefs) {
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                "QuickDash",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = previewScheme.onBackground,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(com.balajitechlabs.quickdash.R.drawable.ic_launcher_monochrome),
+                                    contentDescription = null,
+                                    tint = previewScheme.primary,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                                Text(
+                                    "QuickDash",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = previewScheme.onBackground,
+                                )
+                            }
                             Surface(shape = CircleShape, color = previewScheme.primaryContainer) {
                                 Text(
                                     prefs.themeMode.label,

@@ -9,10 +9,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,11 +37,13 @@ import com.balajitechlabs.quickdash.data.THEME_SEED_SYSTEM
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
+import com.balajitechlabs.quickdash.ui.components.ambientFlowGlow
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.ui.theme.presetPalettes
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsScreen(
     prefs: QuickDashPrefs,
@@ -127,12 +136,16 @@ fun SettingsScreen(
             item {
                 SectionLabel("ABOUT")
                 Spacer(Modifier.height(8.dp))
-                SegmentedCardGroup(hazeState = hazeState) {
+                SegmentedCardGroup(
+                    hazeState = hazeState,
+                    modifier = Modifier.ambientFlowGlow(enabled = true),
+                ) {
                     SegmentedItemCard(
                         title = "QuickDash v${BuildConfig.VERSION_NAME}",
                         subtitle = "Flavor: ${BuildConfig.FLAVOR} · Zero trackers · On-device",
                         badgeLabel = "QD",
                         badgeColors = extras.badgeMint,
+                        badgeDrawableRes = com.balajitechlabs.quickdash.R.drawable.ic_launcher_monochrome,
                     )
                 }
             }
@@ -140,10 +153,22 @@ fun SettingsScreen(
             item {
                 FilledTonalButton(
                     onClick = onReplayOnboarding,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = CircleShape,
+                    shapes = ButtonDefaults.shapes(),
+                    contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(ButtonDefaults.MediumContainerHeight),
                 ) {
-                    Text("Replay Setup Onboarding")
+                    Icon(
+                        imageVector = Icons.Rounded.Replay,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(
+                        text = "Replay Setup Onboarding",
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                 }
             }
         }

@@ -1,6 +1,8 @@
 package com.balajitechlabs.quickdash.ui.components
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
@@ -32,13 +34,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -56,6 +67,69 @@ private val LocalCardGroupFrosted = staticCompositionLocalOf { false }
 /**
  * Animated radial gradient blobs used behind frosted glass panels in Onboarding, Settings, and Appearance.
  */
+private const val FLOW_PERIOD_MS = 4200
+private const val FLOW_ACTIVE_FRACTION = 0.65f
+private const val FLOW_STAGGER_PX = 2400f
+
+/**
+ * Reusable Essentials-style continuous ambient glow wave that flows across any composable
+ * using the current theme colors (no hardcoded colors, no touch required).
+ */
+fun Modifier.ambientFlowGlow(
+    enabled: Boolean = true,
+    accentColor: Color = Color.Unspecified,
+): Modifier =
+    if (!enabled) {
+        this
+    } else {
+        composed {
+            val scheme = MaterialTheme.colorScheme
+            val color = if (accentColor != Color.Unspecified) accentColor else scheme.primary
+            val isLight = scheme.surface.luminance() > 0.5f
+            val baseAlpha = if (isLight) 0.16f else 0.14f
+            val waveAlpha = if (isLight) 0.24f else 0.22f
+            val time by rememberInfiniteTransition(label = "ambientFlow").animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(FLOW_PERIOD_MS, easing = LinearEasing)),
+                label = "ambientFlowTime",
+            )
+            val offsetY = remember { floatArrayOf(0f) }
+            onGloballyPositioned { offsetY[0] = it.positionInRoot().y }
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        brush = Brush.horizontalGradient(
+                            0f to color.copy(alpha = baseAlpha),
+                            1f to color.copy(alpha = 0f),
+                            startX = 0f,
+                            endX = size.width * 0.35f,
+                        ),
+                        blendMode = BlendMode.SrcAtop,
+                    )
+                    val phase = ((time - offsetY[0] / FLOW_STAGGER_PX) % 1f + 1f) % 1f
+                    val wave = phase / FLOW_ACTIVE_FRACTION
+                    if (wave < 1f) {
+                        val eased = FastOutSlowInEasing.transform(wave)
+                        val half = size.width * 0.22f
+                        val center = -half + eased * (size.width * 0.75f)
+                        val alpha = waveAlpha * (1f - wave)
+                        drawRect(
+                            brush = Brush.horizontalGradient(
+                                0f to color.copy(alpha = 0f),
+                                0.5f to color.copy(alpha = alpha),
+                                1f to color.copy(alpha = 0f),
+                                startX = center - half,
+                                endX = center + half,
+                            ),
+                            blendMode = BlendMode.SrcAtop,
+                        )
+                    }
+                }
+        }
+    }
+
 @Composable
 fun QuickDashAnimatedBackground(
     stepIndex: Int = 0,
@@ -101,6 +175,15 @@ fun QuickDashAnimatedBackground(
         ),
         label = "driftY",
     )
+    val glowPulse by driftTransition.animateFloat(
+        initialValue = 0.20f,
+        targetValue = 0.34f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 4200, easing = BlobEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "glowPulse",
+    )
 
     val cx = xShift + if (ambientDrift) driftX else 0f
     val cy = yShift + if (ambientDrift) driftY else 0f
@@ -110,7 +193,7 @@ fun QuickDashAnimatedBackground(
         val h = size.height
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(scheme.primary.copy(alpha = 0.28f), Color.Transparent),
+                colors = listOf(scheme.primary.copy(alpha = glowPulse), Color.Transparent),
                 center = Offset(w * cx, h * cy),
                 radius = w * 0.78f,
             ),
@@ -119,12 +202,21 @@ fun QuickDashAnimatedBackground(
         )
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(scheme.tertiary.copy(alpha = 0.22f), Color.Transparent),
+                colors = listOf(scheme.tertiary.copy(alpha = glowPulse * 0.78f), Color.Transparent),
                 center = Offset(w * (1f - cx), h * (cy + 0.38f)),
                 radius = w * 0.68f,
             ),
             radius = w * 0.68f,
             center = Offset(w * (1f - cx), h * (cy + 0.38f)),
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(scheme.secondary.copy(alpha = glowPulse * 0.55f), Color.Transparent),
+                center = Offset(w * 0.5f, h * (0.85f - cy * 0.4f)),
+                radius = w * 0.62f,
+            ),
+            radius = w * 0.62f,
+            center = Offset(w * 0.5f, h * (0.85f - cy * 0.4f)),
         )
     }
 }
