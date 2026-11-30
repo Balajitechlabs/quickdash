@@ -56,7 +56,6 @@ import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
@@ -246,15 +245,16 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Progressive blur behind status bar & top nav bar: strong through nav bar, fades smoothly below
+                                // Full top blur behind status bar & nav bar, masked to fade smoothly below
                                 val topBlurStyle = remember(scheme.background) {
                                     HazeBlurStyle {
-                                        blurRadius(30.dp)
-                                        backgroundColor(scheme.background.copy(alpha = 0.22f))
-                                        progressive(
-                                            HazeProgressive.verticalGradient(
-                                                startIntensity = 1f,
-                                                endIntensity = 0f,
+                                        blurRadius(26.dp)
+                                        backgroundColor(scheme.background.copy(alpha = 0.25f))
+                                        mask(
+                                            Brush.verticalGradient(
+                                                0.0f to Color.Black,
+                                                0.68f to Color.Black,
+                                                1.0f to Color.Transparent,
                                             ),
                                         )
                                     }
