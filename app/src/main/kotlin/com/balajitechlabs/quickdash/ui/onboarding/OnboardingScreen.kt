@@ -11,6 +11,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -696,6 +697,25 @@ private fun SetupWelcomeStep(
     var slotCenter by remember { mutableStateOf(Offset.Zero) }
     val introProgress = remember { Animatable(if (playCenterIntro) 0f else 1f) }
     val contentAlpha = ((introProgress.value - 0.55f) / 0.45f).coerceIn(0f, 1f)
+    val emblemTransition = rememberInfiniteTransition(label = "step1Emblem")
+    val shapeRotation by emblemTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 18000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "shapeRotation",
+    )
+    val haloScale by emblemTransition.animateFloat(
+        initialValue = 1.0f,
+        targetValue = 1.18f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2600, easing = EmphasizedDecelerate),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "step1HaloScale",
+    )
 
     LaunchedEffect(playCenterIntro, slotCenter, rootSize) {
         if (playCenterIntro && slotCenter != Offset.Zero && rootSize != IntSize.Zero) {
@@ -758,7 +778,7 @@ private fun SetupWelcomeStep(
                     }
                 }
 
-                // Target slot for the flying hero icon
+                // Target slot for the flying hero icon with slow circular shape rotation
                 Box(
                     modifier = Modifier
                         .size(76.dp)
@@ -768,11 +788,27 @@ private fun SetupWelcomeStep(
                         }
                         .graphicsLayer {
                             alpha = if (introProgress.value >= 0.99f) 1f else 0f
-                        }
-                        .clip(MaterialShapes.Cookie9Sided.toShape())
-                        .background(scheme.primaryContainer),
+                        },
                     contentAlignment = Alignment.Center,
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .size(76.dp)
+                            .graphicsLayer {
+                                scaleX = haloScale
+                                scaleY = haloScale
+                                rotationZ = shapeRotation
+                            }
+                            .clip(MaterialShapes.Cookie9Sided.toShape())
+                            .background(scheme.primary.copy(alpha = 0.14f)),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(76.dp)
+                            .graphicsLayer { rotationZ = shapeRotation }
+                            .clip(MaterialShapes.Cookie9Sided.toShape())
+                            .background(scheme.primaryContainer),
+                    )
                     Icon(
                         painter = painterResource(R.drawable.ic_launcher_monochrome),
                         contentDescription = null,
