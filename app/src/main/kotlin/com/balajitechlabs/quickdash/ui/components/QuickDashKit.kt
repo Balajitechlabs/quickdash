@@ -349,29 +349,34 @@ fun QuickDashPrimaryModeSelector(
                                 }
                             }
                         } else {
-                            // Animated edge floating bubble
-                            Box(
+                            // Animated stacked floating pills on top of any app
+                            Column(
                                 modifier = Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .offset { IntOffset(0, ((-6f + 12f * pulse) * density).roundToInt()) }
-                                    .size(22.dp)
-                                    .clip(CircleShape)
-                                    .background(scheme.primary),
-                                contentAlignment = Alignment.Center,
+                                    .align(Alignment.Center)
+                                    .fillMaxWidth()
+                                    .graphicsLayer {
+                                        translationY = (1f - pulse) * 3f
+                                    },
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_launcher_monochrome),
-                                    contentDescription = null,
-                                    tint = scheme.onPrimary,
-                                    modifier = Modifier.size(14.dp),
-                                )
+                                listOf(0.85f, 0.65f, 0.75f).forEachIndexed { i, fraction ->
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth(fraction)
+                                            .height(9.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                if (i == 0) scheme.primary else scheme.primary.copy(alpha = 0.55f + 0.2f * pulse),
+                                            ),
+                                    )
+                                }
                             }
                         }
                     }
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (mode == "Search") "Quick Search Bar" else "Floating Bubble",
+                            text = if (mode == "Search") "Quick Search Bar" else "Floating Pills",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = scheme.onSurface,
@@ -380,7 +385,7 @@ fun QuickDashPrimaryModeSelector(
                             text = if (mode == "Search") {
                                 "Opens a fast search bar over any app"
                             } else {
-                                "Stays docked as a movable edge bubble"
+                                "Opens tool pills on top of any app"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
