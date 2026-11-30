@@ -50,6 +50,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -103,6 +104,7 @@ import com.balajitechlabs.quickdash.ui.components.kit.QuickDashAuroraVeil
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.tools.buildUpiUri
 import com.balajitechlabs.quickdash.ui.tools.generateQrBitmap
+import com.balajitechlabs.quickdash.ui.tools.shareQuickPayQr
 import com.balajitechlabs.quickdash.util.PermissionUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -651,16 +653,45 @@ private fun QuickPayFloatCard(
                         )
                     }
 
-                    OutlinedButton(
-                        onClick = {
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            qrRevealed = false
-                            onSetMaxBrightness(false)
-                        },
-                        shapes = ButtonDefaults.shapes(),
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text("Edit Amount")
+                        OutlinedButton(
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                qrRevealed = false
+                                onSetMaxBrightness(false)
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("Edit Amount")
+                        }
+                        Button(
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                onSetMaxBrightness(false)
+                                onDismiss()
+                                shareQuickPayQr(
+                                    context = context,
+                                    upiId = prefs.quickPayUpiId,
+                                    name = prefs.quickPayName,
+                                    amount = amountText,
+                                    note = prefs.quickPayNote,
+                                )
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Share,
+                                contentDescription = null,
+                                modifier = Modifier.size(ButtonDefaults.IconSize),
+                            )
+                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                            Text("Share QR")
+                        }
                     }
                 }
             }
@@ -905,6 +936,29 @@ private fun QuickPayFloatCard(
                             }
                         }
 
+                        Button(
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                onDismiss()
+                                shareQuickPayQr(
+                                    context = context,
+                                    upiId = prefs.quickPayUpiId,
+                                    name = prefs.quickPayName,
+                                    amount = amountText,
+                                    note = prefs.quickPayNote,
+                                )
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Share,
+                                contentDescription = null,
+                                modifier = Modifier.size(ButtonDefaults.IconSize),
+                            )
+                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                            Text("Share QR & Pay Link")
+                        }
                     }
                 }
             }
