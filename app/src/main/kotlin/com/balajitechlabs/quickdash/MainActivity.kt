@@ -49,9 +49,9 @@ import com.balajitechlabs.quickdash.ui.components.EdgeNotificationBanner
 import com.balajitechlabs.quickdash.ui.components.EdgeNotificationOverlay
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
-import com.balajitechlabs.quickdash.ui.components.kit.QuickDashNeuralParticles
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopStatusFade
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopTabBar
+import com.balajitechlabs.quickdash.ui.components.kit.topEdgeFadeMask
 import com.balajitechlabs.quickdash.ui.components.liquidRipple
 import com.balajitechlabs.quickdash.ui.home.HomeScreen
 import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
@@ -194,6 +194,7 @@ class MainActivity : ComponentActivity() {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
+                                        .topEdgeFadeMask()
                                         .hazeSource(state = navHazeState),
                                 ) {
                                     AnimatedContent(
@@ -258,15 +259,10 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Shared top status-bar blur + soft vertical fade
+                                // Shared top status-bar progressive blur + feather-soft fade
                                 QuickDashTopStatusFade(
                                     hazeState = navHazeState,
                                     modifier = Modifier.align(Alignment.TopCenter),
-                                )
-
-                                // Neural Expressive particle dots around top nav pill on tab/page change
-                                QuickDashNeuralParticles(
-                                    trigger = tabGlowTrigger,
                                 )
 
                                 QuickDashTopTabBar(
@@ -278,6 +274,7 @@ class MainActivity : ComponentActivity() {
                                     isDeepPage = destination == AppDestination.APPEARANCE,
                                     deepTitle = "Appearance",
                                     onBack = { destination = AppDestination.SETTINGS },
+                                    particleTrigger = tabGlowTrigger,
                                     modifier = Modifier.align(Alignment.TopCenter),
                                 )
                             }

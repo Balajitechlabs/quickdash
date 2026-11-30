@@ -127,6 +127,7 @@ import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashPermissionsList
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopStatusFade
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTriggerChipGroup
+import com.balajitechlabs.quickdash.ui.components.kit.topEdgeFadeMask
 import com.balajitechlabs.quickdash.ui.settings.ColorPaletteSwatchesCard
 import com.balajitechlabs.quickdash.ui.settings.ThemeModePickerCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
@@ -234,6 +235,7 @@ fun OnboardingFlow(
             targetState = step,
             modifier = Modifier
                 .fillMaxSize()
+                .topEdgeFadeMask(extraFadeHeight = 16.dp)
                 .hazeSource(state = topHazeState),
             transitionSpec = {
                 if (targetState > initialState) {

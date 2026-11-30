@@ -2,6 +2,9 @@ package com.balajitechlabs.quickdash.ui.components.kit
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,6 +12,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,10 +36,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -49,8 +55,11 @@ import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.blur.materials.HazeMaterials
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Context-aware QuickDash top-center floating capsule dock:
@@ -66,6 +75,7 @@ fun QuickDashTopTabBar(
     isDeepPage: Boolean = false,
     deepTitle: String = "",
     onBack: () -> Unit = {},
+    particleTrigger: Int = 0,
 ) {
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
@@ -153,6 +163,13 @@ fun QuickDashTopTabBar(
                         color = scheme.primary,
                     ) {}
 
+                    // Neural Expressive micro-sparkles clipped inside the nav bar capsule
+                    NavCapsuleNeuralParticles(
+                        trigger = particleTrigger,
+                        clampedOffset = clamped,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
                     Row(
                         modifier = Modifier.fillMaxSize(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -207,6 +224,81 @@ fun QuickDashTopTabBar(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+private data class NavDotSeed(
+    val xFrac: Float,
+    val yFrac: Float,
+    val phase: Float,
+    val speedMul: Float,
+    val sizeNorm: Float,
+)
+
+private val NavEaseOut = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
+
+@Composable
+private fun NavCapsuleNeuralParticles(
+    trigger: Int,
+    clampedOffset: Float,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val progress = remember { Animatable(0f) }
+    val seeds = remember {
+        List(44) { idx ->
+            NavDotSeed(
+                xFrac = ((idx * 0.618034f) % 1f),
+                yFrac = ((idx * 0.381966f + 0.17f) % 1f),
+                phase = idx * 0.91f,
+                speedMul = 0.75f + 0.5f * ((idx * 29 % 100) / 100f),
+                sizeNorm = 0.5f + 0.5f * ((idx * 47 % 100) / 100f),
+            )
+        }
+    }
+
+    LaunchedEffect(trigger) {
+        if (trigger > 0) {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(durationMillis = 1050, easing = LinearEasing))
+        }
+    }
+
+    val p = progress.value
+    if (p > 0f && p < 1f) {
+        val envelope = if (p < 0.2f) {
+            NavEaseOut.transform(p / 0.2f)
+        } else {
+            1f - NavEaseOut.transform((p - 0.2f) / 0.8f)
+        }
+
+        Canvas(modifier = modifier) {
+            val w = size.width
+            val h = size.height
+            val time = p * 4.5f
+            val pillStart = clampedOffset * 0.5f
+            val pillEnd = pillStart + 0.5f
+
+            seeds.forEach { s ->
+                val driftX = cos(time * s.speedMul + s.phase) * 7.dp.toPx()
+                val driftY = sin(time * 1.3f * s.speedMul + s.phase) * 4.dp.toPx()
+                val x = (s.xFrac * w + driftX).coerceIn(4f, w - 4f)
+                val y = (s.yFrac * h + driftY).coerceIn(4f, h - 4f)
+
+                val xNorm = x / w
+                val inActivePill = xNorm in pillStart..pillEnd
+                val twinkle = 0.5f + 0.5f * sin(time * 3.4f + s.phase)
+                val alpha = (envelope * twinkle * if (inActivePill) 0.85f else 0.45f).coerceIn(0f, 1f)
+                if (alpha > 0.02f) {
+                    val radius = (0.65f + 0.95f * s.sizeNorm * twinkle).dp.toPx()
+                    drawCircle(
+                        color = (if (inActivePill) scheme.onPrimary else scheme.primary).copy(alpha = alpha),
+                        radius = radius,
+                        center = Offset(x, y),
+                    )
                 }
             }
         }

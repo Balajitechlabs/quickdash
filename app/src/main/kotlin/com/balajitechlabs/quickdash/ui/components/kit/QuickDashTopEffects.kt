@@ -19,11 +19,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -214,6 +217,38 @@ fun QuickDashNeuralParticles(
             }
         }
     }
+}
+
+/**
+ * Smoothly masks scrolled content near the top status bar & nav bar using [BlendMode.DstIn]
+ * so titles and cards dissolve cleanly to 0% opacity without darkening the background.
+ */
+fun Modifier.topEdgeFadeMask(
+    extraFadeHeight: Dp = 56.dp,
+): Modifier = composed {
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val fadeEndPx = with(androidx.compose.ui.platform.LocalDensity.current) {
+        (statusTop + extraFadeHeight).toPx()
+    }
+    val fadeStartPx = with(androidx.compose.ui.platform.LocalDensity.current) {
+        (statusTop + 4.dp).toPx()
+    }
+    this
+        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            drawRect(
+                brush = Brush.verticalGradient(
+                    0.0f to Color.Transparent,
+                    (fadeStartPx / fadeEndPx).coerceIn(0.05f, 0.45f) to Color.Transparent,
+                    1.0f to Color.Black,
+                    startY = 0f,
+                    endY = fadeEndPx,
+                ),
+                size = androidx.compose.ui.geometry.Size(size.width, fadeEndPx),
+                blendMode = BlendMode.DstIn,
+            )
+        }
 }
 
 /**
