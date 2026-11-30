@@ -55,13 +55,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -907,6 +911,7 @@ private fun SetupPermissionsStep(
                 subtitle = stringResource(R.string.onboarding_perm_overlay_sub),
                 badgeLabel = stringResource(R.string.onboarding_perm_overlay_badge),
                 badgeColors = extras.badgeMint,
+                badgeIcon = Icons.Rounded.PictureInPictureAlt,
                 trailingText = stringResource(if (hasOverlay) R.string.onboarding_perm_allowed else R.string.onboarding_perm_allow),
                 isGranted = hasOverlay,
                 onClick = {
@@ -919,6 +924,7 @@ private fun SetupPermissionsStep(
                 subtitle = stringResource(R.string.onboarding_perm_notif_sub),
                 badgeLabel = stringResource(R.string.onboarding_perm_notif_badge),
                 badgeColors = extras.badgeSky,
+                badgeIcon = Icons.Rounded.NotificationsActive,
                 trailingText = stringResource(if (hasNotifications) R.string.onboarding_perm_allowed else R.string.onboarding_perm_allow),
                 isGranted = hasNotifications,
                 onClick = {
@@ -931,6 +937,7 @@ private fun SetupPermissionsStep(
                 subtitle = stringResource(R.string.onboarding_perm_install_sub),
                 badgeLabel = stringResource(R.string.onboarding_perm_install_badge),
                 badgeColors = extras.badgeAmber,
+                badgeIcon = Icons.Rounded.SystemUpdate,
                 trailingText = stringResource(if (canInstallUpdates) R.string.onboarding_perm_allowed else R.string.onboarding_perm_allow),
                 isGranted = canInstallUpdates,
                 onClick = {
@@ -943,6 +950,7 @@ private fun SetupPermissionsStep(
                 subtitle = stringResource(R.string.onboarding_perm_access_sub),
                 badgeLabel = stringResource(R.string.onboarding_perm_access_badge),
                 badgeColors = extras.badgeLavender,
+                badgeIcon = Icons.Rounded.AccessibilityNew,
                 trailingText = stringResource(if (hasAccessibility) R.string.onboarding_perm_enabled else R.string.onboarding_perm_enable),
                 isGranted = hasAccessibility,
                 onClick = {
@@ -974,7 +982,7 @@ private fun SetupLooksAndTriggersStep(
         Triple("Search", stringResource(R.string.onboarding_trigger_search), Icons.Rounded.Search),
         Triple("Float", stringResource(R.string.onboarding_trigger_float), Icons.Rounded.Layers),
         Triple("Tile", stringResource(R.string.onboarding_trigger_tile), Icons.Rounded.GridView),
-        Triple("Native", stringResource(R.string.onboarding_trigger_native), Icons.Rounded.ContentCut),
+        Triple("Native", stringResource(R.string.onboarding_trigger_native), Icons.Rounded.TextFields),
     )
 
     SetupStepScaffold(

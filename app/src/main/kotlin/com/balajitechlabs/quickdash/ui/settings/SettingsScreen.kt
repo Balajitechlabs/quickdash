@@ -38,13 +38,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -153,7 +160,7 @@ fun SettingsScreen(
         Triple("Search", "Quick Search", Icons.Rounded.Search),
         Triple("Float", "Floating Bubble", Icons.Rounded.Layers),
         Triple("Tile", "Quick Tile", Icons.Rounded.GridView),
-        Triple("Native", "Text Menu", Icons.Rounded.ContentCut),
+        Triple("Native", "Text Menu", Icons.Rounded.TextFields),
     )
 
     val themeSubtitle = buildString {
@@ -288,6 +295,7 @@ fun SettingsScreen(
                     subtitle = themeSubtitle,
                     badgeLabel = "TH",
                     badgeColors = extras.badgeLavender,
+                    badgeIcon = Icons.Rounded.Palette,
                     onClick = onOpenAppearance,
                 )
             }
@@ -355,6 +363,7 @@ fun SettingsScreen(
                                 subtitle = "Float QuickDash tools over any screen",
                                 badgeLabel = "OV",
                                 badgeColors = extras.badgeMint,
+                                badgeIcon = Icons.Rounded.PictureInPictureAlt,
                                 trailingText = if (hasOverlay) "Allowed" else "Allow",
                                 isGranted = hasOverlay,
                                 onClick = { PermissionUtils.openOverlaySettings(context) },
@@ -364,6 +373,7 @@ fun SettingsScreen(
                                 subtitle = "Quick-tile status and update alerts",
                                 badgeLabel = "NT",
                                 badgeColors = extras.badgeSky,
+                                badgeIcon = Icons.Rounded.NotificationsActive,
                                 trailingText = if (hasNotifications) "Allowed" else "Allow",
                                 isGranted = hasNotifications,
                                 onClick = {
@@ -379,6 +389,7 @@ fun SettingsScreen(
                                 subtitle = "Allow in-app update installation",
                                 badgeLabel = "UP",
                                 badgeColors = extras.badgeAmber,
+                                badgeIcon = Icons.Rounded.SystemUpdate,
                                 trailingText = if (canInstallUpdates) "Allowed" else "Allow",
                                 isGranted = canInstallUpdates,
                                 onClick = { PermissionUtils.openInstallUpdatesSettings(context) },
@@ -388,6 +399,7 @@ fun SettingsScreen(
                                 subtitle = "Optional — tilt and gesture triggers",
                                 badgeLabel = "AC",
                                 badgeColors = extras.badgeLavender,
+                                badgeIcon = Icons.Rounded.AccessibilityNew,
                                 trailingText = if (hasAccessibility) "Enabled" else "Enable",
                                 isGranted = hasAccessibility,
                                 onClick = { PermissionUtils.openAccessibilitySettings(context) },
@@ -408,6 +420,7 @@ fun SettingsScreen(
                     subtitle = "Balajitechlabs/quickdash · Open source",
                     badgeLabel = "GH",
                     badgeColors = extras.badgeSky,
+                    badgeIcon = Icons.Rounded.Code,
                     trailingText = "Open",
                     onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)))
@@ -418,6 +431,7 @@ fun SettingsScreen(
                     subtitle = "Check latest builds and release notes",
                     badgeLabel = "RL",
                     badgeColors = extras.badgeAmber,
+                    badgeIcon = Icons.Rounded.NewReleases,
                     trailingText = "View",
                     onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_URL)))

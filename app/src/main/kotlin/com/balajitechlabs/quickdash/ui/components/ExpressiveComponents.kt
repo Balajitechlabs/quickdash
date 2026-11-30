@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.painterResource
@@ -272,6 +273,7 @@ fun SegmentedItemCard(
     badgeLabel: String,
     badgeColors: PastelBadgeColors,
     badgeDrawableRes: Int? = null,
+    badgeIcon: ImageVector? = null,
     trailingText: String? = null,
     isGranted: Boolean = false,
     onClick: () -> Unit = {},
@@ -303,6 +305,13 @@ fun SegmentedItemCard(
                         contentDescription = null,
                         tint = badgeColors.content,
                         modifier = Modifier.size(30.dp),
+                    )
+                } else if (badgeIcon != null) {
+                    Icon(
+                        imageVector = badgeIcon,
+                        contentDescription = null,
+                        tint = badgeColors.content,
+                        modifier = Modifier.size(20.dp),
                     )
                 } else {
                     Text(
