@@ -56,8 +56,10 @@ import com.balajitechlabs.quickdash.ui.components.liquidRipple
 import com.balajitechlabs.quickdash.ui.home.HomeScreen
 import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
+import com.balajitechlabs.quickdash.ui.settings.QuickTileScreen
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
+import com.balajitechlabs.quickdash.ui.tools.QuickPayScreen
 import kotlin.math.abs
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -67,8 +69,10 @@ import kotlinx.coroutines.launch
 private val SmoothEase = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
 
 private enum class AppDestination {
-    SETTINGS,
+    MAIN,
     APPEARANCE,
+    QUICK_PAY,
+    QUICK_TILE,
 }
 
 class MainActivity : ComponentActivity() {
@@ -81,7 +85,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val prefs by store.prefsFlow.collectAsStateWithLifecycle(initialValue = QuickDashPrefs())
             val scope = rememberCoroutineScope()
-            var destination by remember { mutableStateOf(AppDestination.SETTINGS) }
+            var destination by remember { mutableStateOf(AppDestination.MAIN) }
 
             QuickDashTheme(prefs = prefs) {
                 val isDark = com.balajitechlabs.quickdash.ui.theme.isQuickDashDarkTheme()
@@ -164,9 +168,9 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                             }
-                            BackHandler(enabled = destination == AppDestination.APPEARANCE || pagerState.currentPage == 1) {
-                                if (destination == AppDestination.APPEARANCE) {
-                                    destination = AppDestination.SETTINGS
+                            BackHandler(enabled = destination != AppDestination.MAIN || pagerState.currentPage == 1) {
+                                if (destination != AppDestination.MAIN) {
+                                    destination = AppDestination.MAIN
                                 } else {
                                     scope.launch { pagerState.animateScrollToPage(0) }
                                 }
@@ -177,7 +181,7 @@ class MainActivity : ComponentActivity() {
                                     .background(MaterialTheme.colorScheme.background),
                             ) {
                                 QuickDashAnimatedBackground(
-                                    stepIndex = if (destination == AppDestination.APPEARANCE) 2 else pagerState.currentPage,
+                                    stepIndex = if (destination != AppDestination.MAIN) 2 else pagerState.currentPage,
                                     ambientDrift = true,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -192,7 +196,7 @@ class MainActivity : ComponentActivity() {
                                     AnimatedContent(
                                         targetState = destination,
                                         transitionSpec = {
-                                            if (targetState == AppDestination.APPEARANCE) {
+                                            if (targetState != AppDestination.MAIN) {
                                                 (slideInHorizontally(tween(320, easing = SmoothEase)) { it / 4 } +
                                                     fadeIn(tween(260, easing = SmoothEase)))
                                                     .togetherWith(
@@ -211,7 +215,7 @@ class MainActivity : ComponentActivity() {
                                         label = "settings_nav",
                                     ) { screen ->
                                         when (screen) {
-                                            AppDestination.SETTINGS -> HorizontalPager(
+                                            AppDestination.MAIN -> HorizontalPager(
                                                 state = pagerState,
                                                 modifier = Modifier.fillMaxSize(),
                                             ) { page ->
@@ -219,6 +223,9 @@ class MainActivity : ComponentActivity() {
                                                     0 -> HomeScreen(
                                                         prefs = prefs,
                                                         hazeState = hazeState,
+                                                        onOpenQuickPay = {
+                                                            destination = AppDestination.QUICK_PAY
+                                                        },
                                                     )
                                                     else -> SettingsScreen(
                                                         prefs = prefs,
@@ -226,10 +233,13 @@ class MainActivity : ComponentActivity() {
                                                         onOpenAppearance = {
                                                             destination = AppDestination.APPEARANCE
                                                         },
+                                                        onOpenQuickTile = {
+                                                            destination = AppDestination.QUICK_TILE
+                                                        },
                                                         onToggleTrigger = onToggleTrigger,
                                                         onReplayOnboarding = {
                                                             scope.launch {
-                                                                destination = AppDestination.SETTINGS
+                                                                destination = AppDestination.MAIN
                                                                 store.resetToDefaults()
                                                             }
                                                         },
@@ -240,11 +250,22 @@ class MainActivity : ComponentActivity() {
                                                 prefs = prefs,
                                                 hazeState = hazeState,
                                                 onBack = {
-                                                    destination = AppDestination.SETTINGS
+                                                    destination = AppDestination.MAIN
                                                 },
                                                 onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
                                                 onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
                                                 onSelectSeed = { seed -> scope.launch { store.setThemeColorSeed(seed) } },
+                                            )
+                                            AppDestination.QUICK_PAY -> QuickPayScreen(
+                                                prefs = prefs,
+                                                hazeState = hazeState,
+                                                onToggleEnabled = { enabled -> scope.launch { store.setQuickPayEnabled(enabled) } },
+                                                onSaveDetails = { upiId, name, note ->
+                                                    scope.launch { store.setQuickPayDetails(upiId, name, note) }
+                                                },
+                                            )
+                                            AppDestination.QUICK_TILE -> QuickTileScreen(
+                                                hazeState = hazeState,
                                             )
                                         }
                                     }
@@ -262,9 +283,14 @@ class MainActivity : ComponentActivity() {
                                         scope.launch { pagerState.animateScrollToPage(page) }
                                     },
                                     hazeState = navHazeState,
-                                    isDeepPage = destination == AppDestination.APPEARANCE,
-                                    deepTitle = "Appearance",
-                                    onBack = { destination = AppDestination.SETTINGS },
+                                    isDeepPage = destination != AppDestination.MAIN,
+                                    deepTitle = when (destination) {
+                                        AppDestination.APPEARANCE -> "Appearance"
+                                        AppDestination.QUICK_PAY -> "Quick Pay"
+                                        AppDestination.QUICK_TILE -> "Quick Tile"
+                                        AppDestination.MAIN -> ""
+                                    },
+                                    onBack = { destination = AppDestination.MAIN },
                                     modifier = Modifier.align(Alignment.TopCenter),
                                 )
                             }

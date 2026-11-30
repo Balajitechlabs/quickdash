@@ -19,9 +19,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.QrCode2
-import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,6 +43,7 @@ import dev.chrisbanes.haze.HazeState
 fun HomeScreen(
     prefs: QuickDashPrefs,
     hazeState: HazeState,
+    onOpenQuickPay: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
@@ -112,7 +111,7 @@ fun HomeScreen(
         item {
             Column(modifier = Modifier.staggeredRiseIn(index = 1)) {
                 Text(
-                    text = "QUICK TOOLS",
+                    text = "TOOLS",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp,
@@ -120,31 +119,22 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 SegmentedCardGroup(hazeState = hazeState) {
-                SegmentedItemCard(
-                    title = "Power Tools",
-                    subtitle = "App controls and background cleanup",
-                    badgeLabel = "PW",
-                    badgeColors = extras.badgeSky,
-                    badgeIcon = Icons.Rounded.Bolt,
-                    trailingText = "Soon",
-                )
-                SegmentedItemCard(
-                    title = "Text Helper",
-                    subtitle = "Clean tracking links from any selection",
-                    badgeLabel = "TX",
-                    badgeColors = extras.badgeLavender,
-                    badgeIcon = Icons.Rounded.TextFields,
-                    trailingText = "Soon",
-                )
-                SegmentedItemCard(
-                    title = "Quick Collect",
-                    subtitle = "Show your UPI QR over any app",
-                    badgeLabel = "QR",
-                    badgeColors = extras.badgeMint,
-                    badgeIcon = Icons.Rounded.QrCode2,
-                    trailingText = "Soon",
-                )
-            }
+                    val quickPaySubtitle = when {
+                        !prefs.quickPayEnabled -> "Disabled in Float & Search"
+                        prefs.quickPayUpiId.isNotBlank() -> prefs.quickPayUpiId
+                        else -> "Tap to set up UPI & Float controls"
+                    }
+                    SegmentedItemCard(
+                        title = "Quick Pay",
+                        subtitle = quickPaySubtitle,
+                        badgeLabel = "QP",
+                        badgeColors = extras.badgeMint,
+                        badgeIcon = Icons.Rounded.QrCode2,
+                        trailingText = if (prefs.quickPayEnabled) "On" else "Off",
+                        isGranted = prefs.quickPayEnabled && prefs.quickPayUpiId.isNotBlank(),
+                        onClick = onOpenQuickPay,
+                    )
+                }
             }
         }
     }

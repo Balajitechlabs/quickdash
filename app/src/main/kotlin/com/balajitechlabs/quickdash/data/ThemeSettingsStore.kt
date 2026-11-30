@@ -27,7 +27,11 @@ data class QuickDashPrefs(
     val themeColorSeed: String = THEME_SEED_NEUTRAL,
     val onboardingCompleted: Boolean = false,
     val selectedTriggers: Set<String> = setOf("Search"),
-    val selectedPills: Set<String> = setOf("Quick Collect", "Power Tools", "Freeze Apps", "Scan QR", "Text Tools"),
+    val selectedPills: Set<String> = setOf("Quick Pay"),
+    val quickPayEnabled: Boolean = true,
+    val quickPayUpiId: String = "",
+    val quickPayName: String = "",
+    val quickPayNote: String = "",
 )
 
 const val THEME_SEED_SYSTEM = "system"
@@ -41,6 +45,10 @@ class ThemeSettingsStore(private val context: Context) {
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val TRIGGERS = stringSetPreferencesKey("selected_triggers")
         val PILLS = stringSetPreferencesKey("selected_pills")
+        val QUICK_PAY_ENABLED = booleanPreferencesKey("quick_pay_enabled")
+        val QUICK_PAY_UPI_ID = stringPreferencesKey("quick_pay_upi_id")
+        val QUICK_PAY_NAME = stringPreferencesKey("quick_pay_name")
+        val QUICK_PAY_NOTE = stringPreferencesKey("quick_pay_note")
     }
 
     val prefsFlow: Flow<QuickDashPrefs> = context.dataStore.data.map { prefs ->
@@ -50,8 +58,11 @@ class ThemeSettingsStore(private val context: Context) {
             themeColorSeed = prefs[Keys.THEME_COLOR_SEED] ?: THEME_SEED_NEUTRAL,
             onboardingCompleted = prefs[Keys.ONBOARDING_DONE] ?: false,
             selectedTriggers = prefs[Keys.TRIGGERS] ?: setOf("Search"),
-            selectedPills = prefs[Keys.PILLS]
-                ?: setOf("Quick Collect", "Power Tools", "Freeze Apps", "Scan QR", "Text Tools"),
+            selectedPills = prefs[Keys.PILLS] ?: setOf("Quick Pay"),
+            quickPayEnabled = prefs[Keys.QUICK_PAY_ENABLED] ?: true,
+            quickPayUpiId = prefs[Keys.QUICK_PAY_UPI_ID] ?: "",
+            quickPayName = prefs[Keys.QUICK_PAY_NAME] ?: "",
+            quickPayNote = prefs[Keys.QUICK_PAY_NOTE] ?: "",
         )
     }
 
@@ -77,6 +88,18 @@ class ThemeSettingsStore(private val context: Context) {
 
     suspend fun setPills(pills: Set<String>) {
         context.dataStore.edit { it[Keys.PILLS] = pills }
+    }
+
+    suspend fun setQuickPayEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.QUICK_PAY_ENABLED] = enabled }
+    }
+
+    suspend fun setQuickPayDetails(upiId: String, name: String, note: String) {
+        context.dataStore.edit {
+            it[Keys.QUICK_PAY_UPI_ID] = upiId.trim()
+            it[Keys.QUICK_PAY_NAME] = name.trim()
+            it[Keys.QUICK_PAY_NOTE] = note.trim()
+        }
     }
 
     suspend fun resetToDefaults() {

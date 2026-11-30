@@ -28,6 +28,17 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".overlay.FloatTriggerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <service
+            android:name=".overlay.QuickDashOverlayService"
+            android:exported="false" />
+
         <service
             android:name=".service.QuickDashAccessibilityService"
             android:exported="true"
@@ -45,7 +56,7 @@
             android:name=".service.QuickDashTileService"
             android:exported="true"
             android:icon="@drawable/ic_launcher_monochrome"
-            android:label="@string/app_name"
+            android:label="Float"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

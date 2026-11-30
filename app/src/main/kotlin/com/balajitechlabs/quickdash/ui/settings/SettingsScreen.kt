@@ -107,6 +107,7 @@ fun SettingsScreen(
     prefs: QuickDashPrefs,
     hazeState: HazeState,
     onOpenAppearance: () -> Unit,
+    onOpenQuickTile: () -> Unit,
     onToggleTrigger: (String) -> Unit,
     onReplayOnboarding: () -> Unit,
 ) {
@@ -287,13 +288,13 @@ fun SettingsScreen(
                         badgeIcon = Icons.Rounded.Palette,
                         onClick = onOpenAppearance,
                     )
-                    QuickDashSwitchItemCard(
+                    SegmentedItemCard(
                         title = "Quick Tile",
-                        subtitle = "Open QuickDash from Control Centre",
-                        badgeIcon = Icons.Rounded.GridView,
+                        subtitle = "Add Float tile to Control Centre",
+                        badgeLabel = "TL",
                         badgeColors = extras.badgeSky,
-                        checked = "Tile" in prefs.selectedTriggers,
-                        onCheckedChange = { onToggleTrigger("Tile") },
+                        badgeIcon = Icons.Rounded.GridView,
+                        onClick = onOpenQuickTile,
                     )
                     QuickDashSwitchItemCard(
                         title = "Text Menu",

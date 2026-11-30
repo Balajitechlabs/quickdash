@@ -5,24 +5,24 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import com.balajitechlabs.quickdash.MainActivity
+import com.balajitechlabs.quickdash.overlay.FloatTriggerActivity
 
 /**
- * Quick Settings Tile in the phone's Control Centre / notification shade to launch QuickDash.
+ * Quick Settings Tile in the phone's Control Centre ("Float") to open Floating Pills over any app.
  */
 class QuickDashTileService : TileService() {
     override fun onStartListening() {
         super.onStartListening()
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
-            label = "QuickDash"
+            label = "Float"
             updateTile()
         }
     }
 
     override fun onClick() {
         super.onClick()
-        val intent = Intent(this, MainActivity::class.java).apply {
+        val intent = Intent(this, FloatTriggerActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
