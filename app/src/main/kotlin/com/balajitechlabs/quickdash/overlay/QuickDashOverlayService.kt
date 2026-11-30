@@ -621,8 +621,10 @@ private fun QuickPayFloatCard(
                 val qrBitmap = remember(upiUri) {
                     generateQrBitmap(upiUri, sizePx = 560)
                 }
+                val hasValidAmount = (amountText.trim().toDoubleOrNull() ?: 0.0) > 0.0
+                val effectiveRevealed = qrRevealed && hasValidAmount
                 val qrBlur by animateDpAsState(
-                    targetValue = if (qrRevealed) 0.dp else 22.dp,
+                    targetValue = if (effectiveRevealed) 0.dp else 22.dp,
                     animationSpec = tween(durationMillis = 320),
                     label = "qrBlur",
                 )
@@ -633,13 +635,19 @@ private fun QuickPayFloatCard(
                         .clip(RoundedCornerShape(24.dp))
                         .clickable {
                             view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                            val next = !qrRevealed
-                            qrRevealed = next
-                            onSetMaxBrightness(next)
+                            if (!hasValidAmount) {
+                                qrRevealed = false
+                                onSetMaxBrightness(false)
+                                Toast.makeText(context, "Enter an amount first", Toast.LENGTH_SHORT).show()
+                            } else {
+                                val next = !qrRevealed
+                                qrRevealed = next
+                                onSetMaxBrightness(next)
+                            }
                         },
                     shape = RoundedCornerShape(24.dp),
                     color = Color.White,
-                    shadowElevation = if (qrRevealed) 4.dp else 2.dp,
+                    shadowElevation = if (effectiveRevealed) 4.dp else 2.dp,
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -658,7 +666,7 @@ private fun QuickPayFloatCard(
                         }
 
                         androidx.compose.animation.AnimatedVisibility(
-                            visible = !qrRevealed,
+                            visible = !effectiveRevealed,
                             enter = fadeIn(tween(220)),
                             exit = fadeOut(tween(220)),
                         ) {
@@ -671,7 +679,7 @@ private fun QuickPayFloatCard(
                                 )
                                 Surface(
                                     shape = CircleShape,
-                                    color = scheme.surfaceContainerHigh.copy(alpha = 0.86f),
+                                    color = scheme.surfaceContainerHigh.copy(alpha = 0.88f),
                                     shadowElevation = 4.dp,
                                 ) {
                                     Row(
@@ -682,11 +690,15 @@ private fun QuickPayFloatCard(
                                         Icon(
                                             imageVector = Icons.Rounded.QrCode2,
                                             contentDescription = null,
-                                            tint = scheme.primary,
+                                            tint = if (hasValidAmount) scheme.primary else scheme.onSurfaceVariant,
                                             modifier = Modifier.size(16.dp),
                                         )
                                         Text(
-                                            text = "Tap to reveal QR",
+                                            text = if (hasValidAmount) {
+                                                "Tap to reveal ₹${amountText.trim()}"
+                                            } else {
+                                                "Enter amount first"
+                                            },
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = scheme.onSurface,
@@ -697,7 +709,7 @@ private fun QuickPayFloatCard(
                         }
 
                         androidx.compose.animation.AnimatedVisibility(
-                            visible = qrRevealed,
+                            visible = effectiveRevealed,
                             enter = fadeIn(tween(220)),
                             exit = fadeOut(tween(150)),
                             modifier = Modifier
