@@ -43,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -53,6 +54,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -79,7 +81,16 @@ data class EdgeNotificationBanner(
     val badge: String,
     val style: EdgeEffectStyle,
     val accentColor: Color,
+    val isOffState: Boolean = false,
 )
+
+/**
+ * App-wide edge feedback callback:
+ * (title, subtitle, badge, enabled) -> triggers SWEEP when enabled=true, dashed GLOW when enabled=false.
+ */
+val LocalEdgeFeedback = staticCompositionLocalOf<(String, String, String, Boolean) -> Unit> {
+    { _, _, _, _ -> }
+}
 
 private val EffectEaseOut = CubicBezierEasing(0.12f, 0.85f, 0.25f, 1.0f)
 
@@ -169,8 +180,8 @@ fun Modifier.liquidTapGlow(
 }
 
 /**
- * Renders an Essentials-inspired neutral & accent edge lighting effect (GLOW or SWEEP)
- * paired with an interactive, tap-to-expand Liquid Island notification pill at the top.
+ * Renders an Essentials-inspired neutral & accent edge lighting effect (SWEEP on enable,
+ * dashed GLOW on disable) paired with an interactive, tap-to-expand Liquid Island pill at the top.
  */
 @Composable
 fun EdgeNotificationOverlay(
@@ -213,25 +224,43 @@ fun EdgeNotificationOverlay(
 
                 when (banner.style) {
                     EdgeEffectStyle.GLOW -> {
-                        val glowStroke = 20.dp.toPx() * (1f - t * 0.35f)
-                        drawRoundRect(
-                            brush = Brush.radialGradient(
-                                colors = listOf(
-                                    Color.Transparent,
-                                    neutralEdge.copy(alpha = 0.24f * fadeAlpha),
-                                    accent.copy(alpha = 0.32f * fadeAlpha),
+                        if (banner.isOffState) {
+                            val dashLen = 18.dp.toPx()
+                            val gapLen = 12.dp.toPx()
+                            drawRoundRect(
+                                color = neutralEdge.copy(alpha = 0.72f * fadeAlpha),
+                                topLeft = Offset(3.dp.toPx(), 3.dp.toPx()),
+                                size = Size(w - 6.dp.toPx(), h - 6.dp.toPx()),
+                                cornerRadius = corner,
+                                style = Stroke(
+                                    width = 3.dp.toPx(),
+                                    pathEffect = PathEffect.dashPathEffect(
+                                        intervals = floatArrayOf(dashLen, gapLen),
+                                        phase = t * 180f,
+                                    ),
                                 ),
-                                center = Offset(w / 2f, h / 2f),
-                                radius = maxOf(w, h) * 0.62f,
-                            ),
-                            cornerRadius = corner,
-                            style = Stroke(width = glowStroke),
-                        )
-                        drawRoundRect(
-                            color = neutralEdge.copy(alpha = 0.65f * fadeAlpha),
-                            cornerRadius = corner,
-                            style = Stroke(width = 2.5.dp.toPx()),
-                        )
+                            )
+                        } else {
+                            val glowStroke = 20.dp.toPx() * (1f - t * 0.35f)
+                            drawRoundRect(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        neutralEdge.copy(alpha = 0.24f * fadeAlpha),
+                                        accent.copy(alpha = 0.32f * fadeAlpha),
+                                    ),
+                                    center = Offset(w / 2f, h / 2f),
+                                    radius = maxOf(w, h) * 0.62f,
+                                ),
+                                cornerRadius = corner,
+                                style = Stroke(width = glowStroke),
+                            )
+                            drawRoundRect(
+                                color = neutralEdge.copy(alpha = 0.65f * fadeAlpha),
+                                cornerRadius = corner,
+                                style = Stroke(width = 2.5.dp.toPx()),
+                            )
+                        }
                     }
 
                     EdgeEffectStyle.SWEEP -> {
@@ -343,7 +372,7 @@ fun EdgeNotificationOverlay(
 
                     if (expanded) {
                         Text(
-                            text = "Tap island to collapse · Neutral glow active",
+                            text = "Tap island to collapse",
                             fontSize = 10.sp,
                             color = scheme.onSurfaceVariant.copy(alpha = 0.75f),
                             modifier = Modifier.padding(start = 40.dp, top = 6.dp),

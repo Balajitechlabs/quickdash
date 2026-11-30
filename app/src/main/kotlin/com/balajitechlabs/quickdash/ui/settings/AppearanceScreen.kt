@@ -57,6 +57,7 @@ import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.THEME_SEED_NEUTRAL
 import com.balajitechlabs.quickdash.data.THEME_SEED_SYSTEM
 import com.balajitechlabs.quickdash.data.ThemeMode
+import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
@@ -82,6 +83,7 @@ fun AppearanceScreen(
 ) {
     val scheme = MaterialTheme.colorScheme
     val effectiveDark = isQuickDashDarkTheme()
+    val edgeFeedback = LocalEdgeFeedback.current
 
     Column(
         modifier = Modifier
@@ -120,7 +122,10 @@ fun AppearanceScreen(
                 item {
                     ThemeModePickerCard(
                         prefs = prefs,
-                        onSelectMode = onSelectThemeMode,
+                        onSelectMode = { mode ->
+                            onSelectThemeMode(mode)
+                            edgeFeedback("Theme · ${mode.label}", "Updated app appearance", "TH", true)
+                        },
                     )
                 }
 
@@ -137,7 +142,16 @@ fun AppearanceScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(enabled = effectiveDark) { onToggleAmoled(!prefs.amoledMode) }
+                                .clickable(enabled = effectiveDark) {
+                                    val next = !prefs.amoledMode
+                                    onToggleAmoled(next)
+                                    edgeFeedback(
+                                        if (next) "AMOLED Black On" else "AMOLED Black Off",
+                                        if (next) "True pitch-black surfaces active" else "Standard dark surfaces active",
+                                        "AM",
+                                        next,
+                                    )
+                                }
                                 .padding(horizontal = 18.dp, vertical = 14.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
@@ -163,7 +177,15 @@ fun AppearanceScreen(
                             Switch(
                                 checked = prefs.amoledMode && effectiveDark,
                                 enabled = effectiveDark,
-                                onCheckedChange = onToggleAmoled,
+                                onCheckedChange = { next ->
+                                    onToggleAmoled(next)
+                                    edgeFeedback(
+                                        if (next) "AMOLED Black On" else "AMOLED Black Off",
+                                        if (next) "True pitch-black surfaces active" else "Standard dark surfaces active",
+                                        "AM",
+                                        next,
+                                    )
+                                },
                             )
                         }
                     }
@@ -174,7 +196,10 @@ fun AppearanceScreen(
                     ColorPaletteSwatchesCard(
                         prefs = prefs,
                         isDark = effectiveDark,
-                        onSelectSeed = onSelectSeed,
+                        onSelectSeed = { seed ->
+                            onSelectSeed(seed)
+                            edgeFeedback("Palette Updated", "Applied new theme color", "CL", true)
+                        },
                     )
                 }
 

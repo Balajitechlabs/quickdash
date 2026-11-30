@@ -19,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,9 +27,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
+import com.balajitechlabs.quickdash.ui.components.EdgeEffectStyle
+import com.balajitechlabs.quickdash.ui.components.EdgeNotificationBanner
+import com.balajitechlabs.quickdash.ui.components.EdgeNotificationOverlay
+import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
@@ -36,6 +42,7 @@ import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val SmoothEase = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
@@ -59,6 +66,28 @@ class MainActivity : ComponentActivity() {
 
             QuickDashTheme(prefs = prefs) {
                 val isDark = com.balajitechlabs.quickdash.ui.theme.isQuickDashDarkTheme()
+                val scheme = MaterialTheme.colorScheme
+                var activeBanner by remember { mutableStateOf<EdgeNotificationBanner?>(null) }
+
+                LaunchedEffect(activeBanner?.id) {
+                    if (activeBanner != null) {
+                        delay(2200)
+                        activeBanner = null
+                    }
+                }
+
+                val triggerEdgeFeedback: (String, String, String, Boolean) -> Unit = { title, subtitle, badge, enabled ->
+                    activeBanner = EdgeNotificationBanner(
+                        id = System.nanoTime(),
+                        title = title,
+                        subtitle = subtitle,
+                        badge = badge,
+                        style = if (enabled) EdgeEffectStyle.SWEEP else EdgeEffectStyle.GLOW,
+                        accentColor = if (enabled) scheme.primary else scheme.outline,
+                        isOffState = !enabled,
+                    )
+                }
+
                 LaunchedEffect(isDark) {
                     enableEdgeToEdge(
                         statusBarStyle = if (isDark) {
@@ -73,76 +102,82 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
-                if (!prefs.onboardingCompleted) {
-                    OnboardingFlow(
-                        prefs = prefs,
-                        onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
-                        onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
-                        onFinished = { triggers, pills ->
-                            scope.launch {
-                                store.setTriggers(triggers)
-                                store.setPills(pills)
-                                store.setOnboardingCompleted(true)
+                CompositionLocalProvider(LocalEdgeFeedback provides triggerEdgeFeedback) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        if (!prefs.onboardingCompleted) {
+                            OnboardingFlow(
+                                prefs = prefs,
+                                onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
+                                onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
+                                onFinished = { triggers, pills ->
+                                    scope.launch {
+                                        store.setTriggers(triggers)
+                                        store.setPills(pills)
+                                        store.setOnboardingCompleted(true)
+                                    }
+                                },
+                            )
+                        } else {
+                            val hazeState = remember { HazeState() }
+                            BackHandler(enabled = destination == AppDestination.APPEARANCE) {
+                                destination = AppDestination.SETTINGS
                             }
-                        },
-                    )
-                } else {
-                    val hazeState = remember { HazeState() }
-                    BackHandler(enabled = destination == AppDestination.APPEARANCE) {
-                        destination = AppDestination.SETTINGS
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.background),
-                    ) {
-                        QuickDashAnimatedBackground(
-                            stepIndex = if (destination == AppDestination.APPEARANCE) 2 else 0,
-                            ambientDrift = true,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .hazeSource(state = hazeState),
-                        )
-                        AnimatedContent(
-                            targetState = destination,
-                            transitionSpec = {
-                                if (targetState == AppDestination.APPEARANCE) {
-                                    (slideInHorizontally(tween(340, easing = SmoothEase)) { it / 5 } +
-                                        fadeIn(tween(280, easing = SmoothEase)))
-                                        .togetherWith(
-                                            slideOutHorizontally(tween(260, easing = SmoothEase)) { -it / 5 } +
-                                                fadeOut(tween(200)),
-                                        )
-                                } else {
-                                    (slideInHorizontally(tween(340, easing = SmoothEase)) { -it / 5 } +
-                                        fadeIn(tween(280, easing = SmoothEase)))
-                                        .togetherWith(
-                                            slideOutHorizontally(tween(260, easing = SmoothEase)) { it / 5 } +
-                                                fadeOut(tween(200)),
-                                        )
-                                }
-                            },
-                            label = "settings_nav",
-                        ) { screen ->
-                            when (screen) {
-                                AppDestination.SETTINGS -> SettingsScreen(
-                                    prefs = prefs,
-                                    hazeState = hazeState,
-                                    onOpenAppearance = { destination = AppDestination.APPEARANCE },
-                                    onReplayOnboarding = {
-                                        scope.launch { store.setOnboardingCompleted(false) }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.background),
+                            ) {
+                                QuickDashAnimatedBackground(
+                                    stepIndex = if (destination == AppDestination.APPEARANCE) 2 else 0,
+                                    ambientDrift = true,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .hazeSource(state = hazeState),
+                                )
+                                AnimatedContent(
+                                    targetState = destination,
+                                    transitionSpec = {
+                                        if (targetState == AppDestination.APPEARANCE) {
+                                            (slideInHorizontally(tween(340, easing = SmoothEase)) { it / 5 } +
+                                                fadeIn(tween(280, easing = SmoothEase)))
+                                                .togetherWith(
+                                                    slideOutHorizontally(tween(260, easing = SmoothEase)) { -it / 5 } +
+                                                        fadeOut(tween(200)),
+                                                )
+                                        } else {
+                                            (slideInHorizontally(tween(340, easing = SmoothEase)) { -it / 5 } +
+                                                fadeIn(tween(280, easing = SmoothEase)))
+                                                .togetherWith(
+                                                    slideOutHorizontally(tween(260, easing = SmoothEase)) { it / 5 } +
+                                                        fadeOut(tween(200)),
+                                                )
+                                        }
                                     },
-                                )
-                                AppDestination.APPEARANCE -> AppearanceScreen(
-                                    prefs = prefs,
-                                    hazeState = hazeState,
-                                    onBack = { destination = AppDestination.SETTINGS },
-                                    onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
-                                    onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
-                                    onSelectSeed = { seed -> scope.launch { store.setThemeColorSeed(seed) } },
-                                )
+                                    label = "settings_nav",
+                                ) { screen ->
+                                    when (screen) {
+                                        AppDestination.SETTINGS -> SettingsScreen(
+                                            prefs = prefs,
+                                            hazeState = hazeState,
+                                            onOpenAppearance = { destination = AppDestination.APPEARANCE },
+                                            onReplayOnboarding = {
+                                                scope.launch { store.setOnboardingCompleted(false) }
+                                            },
+                                        )
+                                        AppDestination.APPEARANCE -> AppearanceScreen(
+                                            prefs = prefs,
+                                            hazeState = hazeState,
+                                            onBack = { destination = AppDestination.SETTINGS },
+                                            onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
+                                            onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
+                                            onSelectSeed = { seed -> scope.launch { store.setThemeColorSeed(seed) } },
+                                        )
+                                    }
+                                }
                             }
                         }
+
+                        EdgeNotificationOverlay(banner = activeBanner)
                     }
                 }
             }

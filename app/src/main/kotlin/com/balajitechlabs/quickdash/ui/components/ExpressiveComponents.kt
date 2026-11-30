@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -331,20 +333,34 @@ fun SegmentedItemCard(
             if (trailingText != null) {
                 Spacer(Modifier.width(8.dp))
                 Surface(
-                    shape = CircleShape,
-                    color = if (isGranted) extras.successContainer else scheme.primaryContainer,
-                    border = BorderStroke(
-                        1.dp,
-                        if (isGranted) extras.onSuccessContainer.copy(alpha = 0.35f) else Color.Transparent,
-                    ),
+                    shape = MaterialTheme.shapes.small,
+                    color = if (isGranted) scheme.secondaryContainer else scheme.primaryContainer,
+                    border = if (isGranted) {
+                        BorderStroke(1.dp, scheme.outlineVariant)
+                    } else {
+                        null
+                    },
                 ) {
-                    Text(
-                        text = trailingText,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (isGranted) extras.onSuccessContainer else scheme.onPrimaryContainer,
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        if (isGranted) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = scheme.onSecondaryContainer,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
+                        Text(
+                            text = trailingText,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isGranted) scheme.onSecondaryContainer else scheme.onPrimaryContainer,
+                        )
+                    }
                 }
             }
         }

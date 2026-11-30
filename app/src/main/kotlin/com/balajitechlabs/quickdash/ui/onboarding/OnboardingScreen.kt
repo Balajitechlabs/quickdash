@@ -104,9 +104,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeMode
-import com.balajitechlabs.quickdash.ui.components.EdgeEffectStyle
-import com.balajitechlabs.quickdash.ui.components.EdgeNotificationBanner
-import com.balajitechlabs.quickdash.ui.components.EdgeNotificationOverlay
+import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.components.ambientFlowGlow
 import com.balajitechlabs.quickdash.ui.components.liquidTapGlow
@@ -152,25 +150,7 @@ fun OnboardingFlow(
     }
     var hasOverlayPermission by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     var shizukuInstalled by remember { mutableStateOf(isShizukuInstalled(context)) }
-    var activeBanner by remember { mutableStateOf<EdgeNotificationBanner?>(null) }
-
-    val triggerEffect: (String, String, String, EdgeEffectStyle, Color) -> Unit = { title, subtitle, badge, style, accent ->
-        activeBanner = EdgeNotificationBanner(
-            id = System.nanoTime(),
-            title = title,
-            subtitle = subtitle,
-            badge = badge,
-            style = style,
-            accentColor = accent,
-        )
-    }
-
-    LaunchedEffect(activeBanner?.id) {
-        if (activeBanner != null) {
-            delay(2400)
-            activeBanner = null
-        }
-    }
+    val edgeFeedback = LocalEdgeFeedback.current
 
     val selectedTriggers = remember {
         mutableStateListOf<String>().apply { addAll(prefs.selectedTriggers) }
@@ -179,18 +159,16 @@ fun OnboardingFlow(
         mutableStateListOf<String>().apply { addAll(prefs.selectedPills) }
     }
 
-    val scheme = MaterialTheme.colorScheme
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 val nowOverlay = Settings.canDrawOverlays(context)
                 if (!hasOverlayPermission && nowOverlay) {
-                    triggerEffect(
+                    edgeFeedback(
                         "Overlay Permission Granted",
                         "QuickDash can now float over any app",
                         "OK",
-                        EdgeEffectStyle.GLOW,
-                        scheme.primary,
+                        true,
                     )
                 }
                 hasOverlayPermission = nowOverlay
@@ -226,7 +204,6 @@ fun OnboardingFlow(
             when (currentStep) {
                 0 -> SetupWelcomeStep(
                     hazeState = hazeState,
-                    onTriggerEffect = triggerEffect,
                     onSkip = { onFinished(selectedTriggers.toSet(), selectedPills.toSet()) },
                     onNext = { step = 1 },
                 )
@@ -246,20 +223,18 @@ fun OnboardingFlow(
                         val launchIntent = context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
                         if (launchIntent != null) {
                             context.startActivity(launchIntent)
-                            triggerEffect(
+                            edgeFeedback(
                                 "Opening Shizuku",
                                 "Start Shizuku service to enable Power Tools",
                                 "SZ",
-                                EdgeEffectStyle.SWEEP,
-                                scheme.primary,
+                                true,
                             )
                         } else {
-                            triggerEffect(
+                            edgeFeedback(
                                 "Shizuku Not Installed",
                                 "Optional — install Shizuku for advanced app freezing",
                                 "SZ",
-                                EdgeEffectStyle.GLOW,
-                                scheme.tertiary,
+                                false,
                             )
                         }
                     },
@@ -271,30 +246,38 @@ fun OnboardingFlow(
                     prefs = prefs,
                     selectedTriggers = selectedTriggers,
                     selectedPills = selectedPills,
-                    onSelectThemeMode = onSelectThemeMode,
-                    onToggleAmoled = onToggleAmoled,
+                    onSelectThemeMode = { mode ->
+                        onSelectThemeMode(mode)
+                        edgeFeedback("Theme · ${mode.label}", "Updated app appearance", "TH", true)
+                    },
+                    onToggleAmoled = { enabled ->
+                        onToggleAmoled(enabled)
+                        edgeFeedback(
+                            if (enabled) "AMOLED Black On" else "AMOLED Black Off",
+                            if (enabled) "True pitch-black surfaces active" else "Standard dark surfaces active",
+                            "AM",
+                            enabled,
+                        )
+                    },
                     onToggleTrigger = { trigger ->
                         val added = trigger !in selectedTriggers
                         if (added) selectedTriggers.add(trigger) else selectedTriggers.remove(trigger)
-                        if (added) {
-                            val style = when (trigger) {
-                                "Bubble", "Tilt" -> EdgeEffectStyle.SWEEP
-                                else -> EdgeEffectStyle.GLOW
-                            }
-                            triggerEffect(
-                                "$trigger Trigger Active",
-                                "QuickDash will summon with $trigger gesture",
-                                trigger.take(2).uppercase(),
-                                style,
-                                scheme.primary,
-                            )
-                        }
+                        edgeFeedback(
+                            if (added) "$trigger Trigger On" else "$trigger Trigger Off",
+                            if (added) "QuickDash will summon with $trigger" else "$trigger gesture disabled",
+                            trigger.take(2).uppercase(),
+                            added,
+                        )
                     },
                     onTogglePill = { pill ->
                         if (pill in selectedPills) {
-                            if (selectedPills.size > 1) selectedPills.remove(pill)
+                            if (selectedPills.size > 1) {
+                                selectedPills.remove(pill)
+                                edgeFeedback("$pill Hidden", "Removed from floating bar", "PL", false)
+                            }
                         } else if (selectedPills.size < 5) {
                             selectedPills.add(pill)
+                            edgeFeedback("$pill Added", "Added to floating bar", "PL", true)
                         }
                     },
                     onBack = { step = 1 },
@@ -302,8 +285,6 @@ fun OnboardingFlow(
                 )
             }
         }
-
-        EdgeNotificationOverlay(banner = activeBanner)
     }
 }
 
@@ -700,29 +681,28 @@ private fun SetupStepScaffold(
 @Composable
 private fun SetupWelcomeStep(
     hazeState: HazeState,
-    onTriggerEffect: (String, String, String, EdgeEffectStyle, Color) -> Unit,
     onSkip: () -> Unit,
     onNext: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
     var selectedTool by remember { mutableIntStateOf(0) }
-    var toolTapPulse by remember { mutableLongStateOf(0L) }
-    var actionTapPulse by remember { mutableLongStateOf(0L) }
-    var showQrPreview by remember { mutableStateOf(false) }
-    var powerPulseActive by remember { mutableStateOf(false) }
+    var stepCompleted by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            stepCompleted = false
+            delay(750)
+            stepCompleted = true
+            delay(1850)
+            selectedTool = (selectedTool + 1) % 3
+        }
+    }
 
     val tools = listOf(
         Triple(stringResource(R.string.onboarding_tool_pw_code), stringResource(R.string.onboarding_tool_pw_label), extras.badgeSky),
         Triple(stringResource(R.string.onboarding_tool_tx_code), stringResource(R.string.onboarding_tool_tx_label), extras.badgeLavender),
         Triple(stringResource(R.string.onboarding_tool_qr_code), stringResource(R.string.onboarding_tool_qr_label), extras.badgeMint),
-    )
-    val previews = listOf(
-        stringResource(R.string.onboarding_tool_pw_cmd) to stringResource(R.string.onboarding_tool_pw_action),
-        stringResource(R.string.onboarding_tool_tx_cmd) to stringResource(R.string.onboarding_tool_tx_action),
-        stringResource(R.string.onboarding_tool_qr_cmd) to stringResource(R.string.onboarding_tool_qr_action),
     )
 
     SetupStepScaffold(
@@ -739,41 +719,55 @@ private fun SetupWelcomeStep(
         onPrimaryClick = onNext,
         hazeState = hazeState,
     ) {
-        Text(
-            text = stringResource(R.string.onboarding_step1_preview_header),
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.8.sp,
-            color = scheme.primary,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "HOW QUICKDASH FLOATS",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp,
+                color = scheme.primary,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                repeat(3) { dotIdx ->
+                    val active = dotIdx == selectedTool
+                    val dotWidth by animateDpAsState(
+                        targetValue = if (active) 16.dp else 5.dp,
+                        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
+                        label = "previewDot$dotIdx",
+                    )
+                    Box(
+                        modifier = Modifier
+                            .height(5.dp)
+                            .width(dotWidth)
+                            .clip(CircleShape)
+                            .background(if (active) scheme.primary else scheme.outlineVariant),
+                    )
+                }
+            }
+        }
 
         tools.forEachIndexed { index, (code, label, badge) ->
             val selected = selectedTool == index
             val rowBg by animateColorAsState(
                 targetValue = if (selected) scheme.primaryContainer.copy(alpha = 0.7f) else scheme.surfaceContainerHigh,
-                animationSpec = tween(220),
+                animationSpec = tween(260),
                 label = "toolRowBg$index",
             )
             val rowScale by animateFloatAsState(
                 targetValue = if (selected) 1.02f else 1f,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
                 label = "toolRowScale$index",
             )
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(
-                        if (selected) Modifier.liquidTapGlow(pulseTrigger = toolTapPulse, shape = CircleShape) else Modifier,
-                    )
                     .graphicsLayer {
                         scaleX = rowScale
                         scaleY = rowScale
-                    }
-                    .clip(CircleShape)
-                    .clickable {
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        selectedTool = index
-                        toolTapPulse = System.nanoTime()
                     },
                 shape = CircleShape,
                 color = rowBg,
@@ -795,7 +789,7 @@ private fun SetupWelcomeStep(
                     Spacer(Modifier.width(9.dp))
                     Text(
                         text = label,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.bodySmall,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                         color = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
                     )
@@ -813,16 +807,15 @@ private fun SetupWelcomeStep(
             AnimatedContent(
                 targetState = selectedTool,
                 transitionSpec = {
-                    (fadeIn(tween(200)) + slideInHorizontally { it / 5 })
-                        .togetherWith(fadeOut(tween(150)) + slideOutHorizontally { -it / 5 })
+                    (fadeIn(tween(240)) + slideInHorizontally { it / 4 })
+                        .togetherWith(fadeOut(tween(180)) + slideOutHorizontally { -it / 4 })
                 },
                 label = "commandPreview",
             ) { idx ->
-                val (cmdText, actionText) = previews[idx]
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Row(
@@ -831,73 +824,35 @@ private fun SetupWelcomeStep(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = if (idx == 0 && powerPulseActive) {
-                                "Done · 3 idle apps paused"
-                            } else {
-                                cmdText
+                            text = when (idx) {
+                                0 -> if (stepCompleted) "Done · 3 idle apps paused" else "Quiet 3 idle background apps"
+                                1 -> if (stepCompleted) "Clean link copied · tags stripped" else "Strip ?utm_source=share from link"
+                                else -> if (stepCompleted) "Ready to scan · quickdash@upi" else "Pull up your UPI QR anywhere"
                             },
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
                         Spacer(Modifier.width(8.dp))
                         Surface(
-                            modifier = Modifier.liquidTapGlow(pulseTrigger = actionTapPulse, shape = CircleShape),
-                            onClick = {
-                                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                                actionTapPulse = System.nanoTime()
-                                when (idx) {
-                                    0 -> {
-                                        powerPulseActive = !powerPulseActive
-                                        onTriggerEffect(
-                                            "Power Tools",
-                                            if (powerPulseActive) "Background clutter quieted" else "Ready whenever you need it",
-                                            "PW",
-                                            EdgeEffectStyle.SWEEP,
-                                            extras.badgeSky.container,
-                                        )
-                                    }
-                                    1 -> {
-                                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        clipboard.setPrimaryClip(ClipData.newPlainText("Clean Link", "https://quickdash.app"))
-                                        onTriggerEffect(
-                                            "Clean link copied",
-                                            "Stripped tracking tags automatically",
-                                            "TX",
-                                            EdgeEffectStyle.GLOW,
-                                            extras.badgeLavender.container,
-                                        )
-                                    }
-                                    else -> {
-                                        showQrPreview = !showQrPreview
-                                        onTriggerEffect(
-                                            "Quick Collect",
-                                            "Ready to scan · quickdash@upi",
-                                            "QR",
-                                            EdgeEffectStyle.GLOW,
-                                            extras.badgeMint.container,
-                                        )
-                                    }
-                                }
-                            },
-                            shape = CircleShape,
-                            color = scheme.primary,
+                            shape = MaterialTheme.shapes.small,
+                            color = if (stepCompleted) scheme.secondaryContainer else scheme.primaryContainer,
                         ) {
                             Text(
-                                text = when {
-                                    idx == 0 && powerPulseActive -> "Paused"
-                                    idx == 2 && showQrPreview -> "Hide"
-                                    else -> actionText
+                                text = when (idx) {
+                                    0 -> if (stepCompleted) "Paused" else "Running"
+                                    1 -> if (stepCompleted) "Copied" else "Cleaning"
+                                    else -> if (stepCompleted) "QR Open" else "Loading"
                                 },
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = scheme.onPrimary,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (stepCompleted) scheme.onSecondaryContainer else scheme.onPrimaryContainer,
                             )
                         }
                     }
 
-                    if (idx == 2 && showQrPreview) {
+                    if (idx == 2 && stepCompleted) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -907,7 +862,7 @@ private fun SetupWelcomeStep(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Canvas(modifier = Modifier.size(48.dp)) {
+                            Canvas(modifier = Modifier.size(44.dp)) {
                                 val cell = size.width / 7f
                                 val pattern = listOf(
                                     1, 1, 1, 0, 1, 1, 1,
@@ -933,13 +888,12 @@ private fun SetupWelcomeStep(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "Instant UPI QR",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.labelLarge,
                                     color = scheme.onSurface,
                                 )
                                 Text(
-                                    text = "quickdash@upi · Ready to scan",
-                                    fontSize = 11.sp,
+                                    text = "quickdash@upi",
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = scheme.onSurfaceVariant,
                                 )
                             }
