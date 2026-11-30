@@ -774,7 +774,14 @@ private fun QuickPayFloatCard(
                                         selectedContainerColor = scheme.primary,
                                         selectedLabelColor = scheme.onPrimary,
                                     ),
-                                    label = { Text(profile.name.ifBlank { profile.upiId }) },
+                                    label = {
+                                        val chipLabel = profile.name.ifBlank { profile.upiId }
+                                        if (selected) {
+                                            Text("$chipLabel · Default")
+                                        } else {
+                                            Text(chipLabel)
+                                        }
+                                    },
                                 )
                             }
                         }

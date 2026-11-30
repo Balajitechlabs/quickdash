@@ -233,12 +233,30 @@ fun QuickPayScreen(
                                         )
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = profile.name.ifBlank { profile.upiId },
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface,
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        ) {
+                                            Text(
+                                                text = profile.name.ifBlank { profile.upiId },
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface,
+                                            )
+                                            if (isSelected) {
+                                                Surface(
+                                                    shape = RoundedCornerShape(50),
+                                                    color = scheme.primary,
+                                                ) {
+                                                    Text(
+                                                        text = "Default",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = scheme.onPrimary,
+                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                                    )
+                                                }
+                                            }
+                                        }
                                         val amtPart = profile.defaultAmount.takeIf { it.isNotBlank() }?.let { " · ₹$it" } ?: ""
                                         Text(
                                             text = "${profile.upiId}$amtPart",
