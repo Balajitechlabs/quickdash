@@ -82,6 +82,7 @@ dependencies {
   implementation(libs.haze.blur)
   implementation(libs.haze.blur.materials)
   implementation(libs.androidx.datastore.preferences)
+  implementation(libs.zxing.core)
   // Tooling
   debugImplementation(libs.androidx.compose.ui.tooling)
   // Instrumented tests

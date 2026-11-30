@@ -1,11 +1,12 @@
 package com.balajitechlabs.quickdash.overlay
 
 import android.app.Service
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
 import android.graphics.PixelFormat
+import android.net.Uri
 import android.os.IBinder
 import android.provider.Settings
 import android.view.Gravity
@@ -14,17 +15,18 @@ import android.view.KeyEvent
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,20 +36,27 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,9 +68,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -80,6 +92,9 @@ import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.util.PermissionUtils
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
 
 object QuickDashOverlayController {
     private const val ACTION_SHOW = "com.balajitechlabs.quickdash.overlay.SHOW"
@@ -199,11 +214,6 @@ class QuickDashOverlayService : Service() {
                 QuickDashTheme(prefs = prefs) {
                     FloatingPillsOverlayContent(
                         prefs = prefs,
-                        onCopyUpi = { upi ->
-                            val cm = getSystemService(ClipboardManager::class.java)
-                            cm?.setPrimaryClip(ClipData.newPlainText("UPI ID", upi))
-                            Toast.makeText(this@QuickDashOverlayService, "Copied $upi", Toast.LENGTH_SHORT).show()
-                        },
                         onOpenSetup = {
                             dismissOverlay()
                             startActivity(
@@ -219,6 +229,7 @@ class QuickDashOverlayService : Service() {
         }
         container.addView(composeView)
 
+        @Suppress("DEPRECATION")
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -227,6 +238,7 @@ class QuickDashOverlayService : Service() {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.CENTER
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         }
 
         wm.addView(container, params)
@@ -252,22 +264,27 @@ class QuickDashOverlayService : Service() {
     }
 }
 
+private enum class FloatTab {
+    PILLS,
+    QUICK_PAY,
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FloatingPillsOverlayContent(
     prefs: QuickDashPrefs,
-    onCopyUpi: (String) -> Unit,
     onOpenSetup: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
-    var quickPayExpanded by remember { mutableStateOf(false) }
+    var currentTab by remember { mutableStateOf(FloatTab.PILLS) }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.34f))
+            .background(Color.Black.copy(alpha = 0.36f))
+            .imePadding()
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -277,8 +294,8 @@ private fun FloatingPillsOverlayContent(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(min = 260.dp, max = 336.dp)
-                .padding(horizontal = 24.dp)
+                .widthIn(min = 276.dp, max = 348.dp)
+                .padding(horizontal = 20.dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -287,160 +304,344 @@ private fun FloatingPillsOverlayContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (prefs.quickPayEnabled) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animateContentSize(spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)),
-                    shape = RoundedCornerShape(28.dp),
-                    color = scheme.surfaceContainerHigh,
-                    shadowElevation = 12.dp,
-                    border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                                    quickPayExpanded = !quickPayExpanded
-                                }
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(CircleShape)
-                                    .background(scheme.primary),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.QrCode2,
-                                    contentDescription = null,
-                                    tint = scheme.onPrimary,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Quick Pay",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = scheme.onSurface,
-                                )
-                                Text(
-                                    text = prefs.quickPayUpiId.ifBlank { "Tap to set up UPI ID" },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = scheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-
-                        AnimatedVisibility(
-                            visible = quickPayExpanded,
-                            enter = expandVertically() + fadeIn(),
-                            exit = shrinkVertically() + fadeOut(),
-                        ) {
-                            Column(
+            AnimatedContent(
+                targetState = currentTab,
+                transitionSpec = {
+                    if (targetState == FloatTab.QUICK_PAY) {
+                        (slideInHorizontally(tween(260)) { it / 4 } + fadeIn(tween(220)))
+                            .togetherWith(slideOutHorizontally(tween(200)) { -it / 4 } + fadeOut(tween(150)))
+                    } else {
+                        (slideInHorizontally(tween(260)) { -it / 4 } + fadeIn(tween(220)))
+                            .togetherWith(slideOutHorizontally(tween(200)) { it / 4 } + fadeOut(tween(150)))
+                    }
+                },
+                label = "floatTab",
+            ) { tab ->
+                when (tab) {
+                    FloatTab.PILLS -> Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        if (prefs.quickPayEnabled) {
+                            Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    .clip(RoundedCornerShape(28.dp))
+                                    .clickable {
+                                        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                        currentTab = FloatTab.QUICK_PAY
+                                    },
+                                shape = RoundedCornerShape(28.dp),
+                                color = scheme.surfaceContainerHigh,
+                                shadowElevation = 12.dp,
+                                border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
                             ) {
-                                if (prefs.quickPayUpiId.isNotBlank()) {
-                                    if (prefs.quickPayName.isNotBlank()) {
-                                        Text(
-                                            text = prefs.quickPayName,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = scheme.onSurface,
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(scheme.primary),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.QrCode2,
+                                            contentDescription = null,
+                                            tint = scheme.onPrimary,
+                                            modifier = Modifier.size(22.dp),
                                         )
                                     }
-                                    if (prefs.quickPayNote.isNotBlank()) {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = prefs.quickPayNote,
+                                            text = "Quick Pay",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = scheme.onSurface,
+                                        )
+                                        Text(
+                                            text = prefs.quickPayUpiId.ifBlank { "Tap to set up UPI QR" },
                                             style = MaterialTheme.typography.bodySmall,
                                             color = scheme.onSurfaceVariant,
                                         )
                                     }
-                                    Button(
-                                        onClick = {
-                                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                                            onCopyUpi(prefs.quickPayUpiId)
-                                        },
-                                        shapes = ButtonDefaults.shapes(),
-                                        modifier = Modifier.fillMaxWidth(),
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.ContentCopy,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(ButtonDefaults.IconSize),
-                                        )
-                                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                                        Text("Copy UPI ID")
-                                    }
-                                } else {
-                                    Button(
-                                        onClick = {
-                                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                                            onOpenSetup()
-                                        },
-                                        shapes = ButtonDefaults.shapes(),
-                                        modifier = Modifier.fillMaxWidth(),
-                                    ) {
-                                        Text("Open Quick Pay Setup")
-                                    }
                                 }
+                            }
+                        } else {
+                            Surface(
+                                shape = RoundedCornerShape(24.dp),
+                                color = scheme.surfaceContainerHigh,
+                                shadowElevation = 10.dp,
+                            ) {
+                                Text(
+                                    text = "No Float tools enabled yet",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = scheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+                                )
+                            }
+                        }
+
+                        Surface(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .clickable {
+                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    onDismiss()
+                                },
+                            shape = CircleShape,
+                            color = scheme.surfaceContainerHighest,
+                            shadowElevation = 6.dp,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = "Close",
+                                    tint = scheme.onSurface,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = "Close",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = scheme.onSurface,
+                                )
                             }
                         }
                     }
-                }
-            } else {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = scheme.surfaceContainerHigh,
-                    shadowElevation = 10.dp,
-                ) {
-                    Text(
-                        text = "No Float tools enabled yet",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = scheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
-                    )
-                }
-            }
 
-            Surface(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable {
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onDismiss()
-                    },
-                shape = CircleShape,
-                color = scheme.surfaceContainerHighest,
-                shadowElevation = 6.dp,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Close",
-                        tint = scheme.onSurface,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = "Close",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = scheme.onSurface,
+                    FloatTab.QUICK_PAY -> QuickPayFloatCard(
+                        prefs = prefs,
+                        onBack = { currentTab = FloatTab.PILLS },
+                        onOpenSetup = onOpenSetup,
+                        onDismiss = onDismiss,
                     )
                 }
             }
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun QuickPayFloatCard(
+    prefs: QuickDashPrefs,
+    onBack: () -> Unit,
+    onOpenSetup: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val view = LocalView.current
+    val scheme = MaterialTheme.colorScheme
+    var amountText by remember { mutableStateOf("") }
+    val presetAmounts = listOf("50", "100", "200", "500")
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = scheme.surfaceContainerHigh,
+        shadowElevation = 14.dp,
+        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    IconButton(
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            onBack()
+                        },
+                        modifier = Modifier.size(34.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back",
+                            tint = scheme.onSurface,
+                        )
+                    }
+                    Text(
+                        text = "Quick Pay",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = scheme.onSurface,
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onDismiss()
+                    },
+                    modifier = Modifier.size(34.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "Close",
+                        tint = scheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            if (prefs.quickPayUpiId.isBlank()) {
+                Text(
+                    text = "Add your UPI ID in QuickDash first to generate instant payment QR codes.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                        onOpenSetup()
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Open Quick Pay Setup")
+                }
+            } else {
+                val upiUri = remember(prefs.quickPayUpiId, prefs.quickPayName, prefs.quickPayNote, amountText) {
+                    buildUpiUri(
+                        upiId = prefs.quickPayUpiId,
+                        name = prefs.quickPayName,
+                        note = prefs.quickPayNote,
+                        amount = amountText,
+                    )
+                }
+                val qrBitmap = remember(upiUri) {
+                    generateQrBitmap(upiUri, sizePx = 560)
+                }
+
+                if (qrBitmap != null) {
+                    Surface(
+                        shape = RoundedCornerShape(22.dp),
+                        color = Color.White,
+                        shadowElevation = 2.dp,
+                    ) {
+                        Image(
+                            bitmap = qrBitmap.asImageBitmap(),
+                            contentDescription = "UPI QR Code",
+                            filterQuality = FilterQuality.None,
+                            modifier = Modifier
+                                .padding(12.dp)
+                                .size(196.dp),
+                        )
+                    }
+                }
+
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (prefs.quickPayName.isNotBlank()) {
+                        Text(
+                            text = prefs.quickPayName,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = scheme.onSurface,
+                        )
+                    }
+                    Text(
+                        text = prefs.quickPayUpiId,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+
+                OutlinedTextField(
+                    value = amountText,
+                    onValueChange = { input ->
+                        val filtered = input.filter { it.isDigit() || it == '.' }
+                        if (filtered.count { it == '.' } <= 1) {
+                            amountText = filtered
+                        }
+                    },
+                    label = { Text("Amount (optional)") },
+                    prefix = { Text("₹ ") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    presetAmounts.forEach { amt ->
+                        val selected = amountText == amt
+                        FilterChip(
+                            selected = selected,
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                amountText = if (selected) "" else amt
+                            },
+                            shape = CircleShape,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = scheme.primary,
+                                selectedLabelColor = scheme.onPrimary,
+                            ),
+                            label = { Text("₹$amt") },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun buildUpiUri(
+    upiId: String,
+    name: String,
+    note: String,
+    amount: String,
+): String {
+    val builder = Uri.Builder()
+        .scheme("upi")
+        .authority("pay")
+        .appendQueryParameter("pa", upiId.trim())
+        .appendQueryParameter("cu", "INR")
+    if (name.isNotBlank()) {
+        builder.appendQueryParameter("pn", name.trim())
+    }
+    val cleanAmount = amount.trim().toDoubleOrNull()
+    if (cleanAmount != null && cleanAmount > 0.0) {
+        builder.appendQueryParameter("am", amount.trim())
+    }
+    if (note.isNotBlank()) {
+        builder.appendQueryParameter("tn", note.trim())
+    }
+    return builder.build().toString()
+}
+
+private fun generateQrBitmap(content: String, sizePx: Int): Bitmap? = runCatching {
+    val hints = mapOf(
+        EncodeHintType.MARGIN to 1,
+    )
+    val matrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
+    val pixels = IntArray(sizePx * sizePx)
+    for (y in 0 until sizePx) {
+        val offset = y * sizePx
+        for (x in 0 until sizePx) {
+            pixels[offset + x] = if (matrix[x, y]) AndroidColor.BLACK else AndroidColor.WHITE
+        }
+    }
+    Bitmap.createBitmap(pixels, sizePx, sizePx, Bitmap.Config.ARGB_8888)
+}.getOrNull()

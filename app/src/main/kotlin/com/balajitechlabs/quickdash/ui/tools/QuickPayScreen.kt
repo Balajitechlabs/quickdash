@@ -1,6 +1,7 @@
 package com.balajitechlabs.quickdash.ui.tools
 
 import android.view.HapticFeedbackConstants
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material3.Button
@@ -30,10 +32,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -66,6 +70,14 @@ fun QuickPayScreen(
     var upiId by remember(prefs.quickPayUpiId) { mutableStateOf(prefs.quickPayUpiId) }
     var payeeName by remember(prefs.quickPayName) { mutableStateOf(prefs.quickPayName) }
     var defaultNote by remember(prefs.quickPayNote) { mutableStateOf(prefs.quickPayNote) }
+    var showSavedState by remember { mutableStateOf(false) }
+
+    LaunchedEffect(showSavedState) {
+        if (showSavedState) {
+            delay(2000)
+            showSavedState = false
+        }
+    }
 
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -158,6 +170,12 @@ fun QuickPayScreen(
                             onClick = {
                                 view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                                 onSaveDetails(upiId, payeeName, defaultNote)
+                                showSavedState = true
+                                Toast.makeText(
+                                    context,
+                                    if (upiId.isBlank()) "Quick Pay details cleared" else "Saved ${upiId.trim()}",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                                 edgeFeedback(
                                     "Quick Pay Saved",
                                     if (upiId.isBlank()) "Cleared UPI details" else upiId.trim(),
@@ -168,7 +186,17 @@ fun QuickPayScreen(
                             shapes = ButtonDefaults.shapes(),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("Save Quick Pay Details")
+                            if (showSavedState) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                                )
+                                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                                Text("Saved!")
+                            } else {
+                                Text("Save Quick Pay Details")
+                            }
                         }
                     }
                 }
