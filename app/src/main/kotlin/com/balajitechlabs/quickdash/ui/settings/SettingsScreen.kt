@@ -175,7 +175,7 @@ fun SettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 72.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         // Brand & live status header card

@@ -18,6 +18,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +39,8 @@ import com.balajitechlabs.quickdash.ui.components.EdgeNotificationBanner
 import com.balajitechlabs.quickdash.ui.components.EdgeNotificationOverlay
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
+import com.balajitechlabs.quickdash.ui.components.QuickDashTopTabBar
+import com.balajitechlabs.quickdash.ui.home.HomeScreen
 import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
@@ -120,8 +125,25 @@ class MainActivity : ComponentActivity() {
                             )
                         } else {
                             val hazeState = remember { HazeState() }
-                            BackHandler(enabled = destination == AppDestination.APPEARANCE) {
-                                destination = AppDestination.SETTINGS
+                            val pagerState = rememberPagerState(initialPage = 0, pageCount = { 2 })
+                            val onToggleTrigger: (String) -> Unit = { trigger ->
+                                val current = prefs.selectedTriggers.toMutableSet()
+                                val added = trigger !in current
+                                if (added) current.add(trigger) else current.remove(trigger)
+                                scope.launch { store.setTriggers(current) }
+                                triggerEdgeFeedback(
+                                    if (added) "$trigger Trigger On" else "$trigger Trigger Off",
+                                    if (added) "QuickDash will summon with $trigger" else "$trigger gesture disabled",
+                                    trigger.take(2).uppercase(),
+                                    added,
+                                )
+                            }
+                            BackHandler(enabled = destination == AppDestination.APPEARANCE || pagerState.currentPage == 1) {
+                                if (destination == AppDestination.APPEARANCE) {
+                                    destination = AppDestination.SETTINGS
+                                } else {
+                                    scope.launch { pagerState.animateScrollToPage(0) }
+                                }
                             }
                             Box(
                                 modifier = Modifier
@@ -129,7 +151,7 @@ class MainActivity : ComponentActivity() {
                                     .background(MaterialTheme.colorScheme.background),
                             ) {
                                 QuickDashAnimatedBackground(
-                                    stepIndex = if (destination == AppDestination.APPEARANCE) 2 else 0,
+                                    stepIndex = if (destination == AppDestination.APPEARANCE) 2 else pagerState.currentPage,
                                     ambientDrift = true,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -157,29 +179,43 @@ class MainActivity : ComponentActivity() {
                                     label = "settings_nav",
                                 ) { screen ->
                                     when (screen) {
-                                        AppDestination.SETTINGS -> SettingsScreen(
-                                            prefs = prefs,
-                                            hazeState = hazeState,
-                                            onOpenAppearance = { destination = AppDestination.APPEARANCE },
-                                            onToggleTrigger = { trigger ->
-                                                val current = prefs.selectedTriggers.toMutableSet()
-                                                val added = trigger !in current
-                                                if (added) current.add(trigger) else current.remove(trigger)
-                                                scope.launch { store.setTriggers(current) }
-                                                triggerEdgeFeedback(
-                                                    if (added) "$trigger Trigger On" else "$trigger Trigger Off",
-                                                    if (added) "QuickDash will summon with $trigger" else "$trigger gesture disabled",
-                                                    trigger.take(2).uppercase(),
-                                                    added,
-                                                )
-                                            },
-                                            onReplayOnboarding = {
-                                                scope.launch {
-                                                    destination = AppDestination.SETTINGS
-                                                    store.resetToDefaults()
+                                        AppDestination.SETTINGS -> Box(modifier = Modifier.fillMaxSize()) {
+                                            HorizontalPager(
+                                                state = pagerState,
+                                                modifier = Modifier.fillMaxSize(),
+                                            ) { page ->
+                                                when (page) {
+                                                    0 -> HomeScreen(
+                                                        prefs = prefs,
+                                                        hazeState = hazeState,
+                                                        onToggleTrigger = onToggleTrigger,
+                                                        onOpenSettings = {
+                                                            scope.launch { pagerState.animateScrollToPage(1) }
+                                                        },
+                                                    )
+                                                    else -> SettingsScreen(
+                                                        prefs = prefs,
+                                                        hazeState = hazeState,
+                                                        onOpenAppearance = { destination = AppDestination.APPEARANCE },
+                                                        onToggleTrigger = onToggleTrigger,
+                                                        onReplayOnboarding = {
+                                                            scope.launch {
+                                                                destination = AppDestination.SETTINGS
+                                                                store.resetToDefaults()
+                                                            }
+                                                        },
+                                                    )
                                                 }
-                                            },
-                                        )
+                                            }
+
+                                            QuickDashTopTabBar(
+                                                currentPage = pagerState.currentPage,
+                                                onSelectPage = { page ->
+                                                    scope.launch { pagerState.animateScrollToPage(page) }
+                                                },
+                                                modifier = Modifier.align(Alignment.TopCenter),
+                                            )
+                                        }
                                         AppDestination.APPEARANCE -> AppearanceScreen(
                                             prefs = prefs,
                                             hazeState = hazeState,

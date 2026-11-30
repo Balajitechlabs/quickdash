@@ -13,15 +13,22 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -51,7 +58,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -270,6 +283,106 @@ fun QuickDashTriggerChipGroup(
                     )
                 },
             )
+        }
+    }
+}
+
+/**
+ * Unique QuickDash top-center trapezoid tab bar with two interactive circles (0 = Home, 1 = Settings).
+ * Syncs with HorizontalPager swipe and supports direct tap on either circle.
+ */
+@Composable
+fun QuickDashTopTabBar(
+    currentPage: Int,
+    onSelectPage: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val view = LocalView.current
+    val scheme = MaterialTheme.colorScheme
+
+    Box(
+        modifier = modifier
+            .statusBarsPadding()
+            .padding(top = 6.dp)
+            .width(124.dp)
+            .height(48.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val topInset = w * 0.11f
+            val r = 16.dp.toPx()
+
+            val path = Path().apply {
+                moveTo(topInset + r * 0.5f, 0f)
+                lineTo(w - topInset - r * 0.5f, 0f)
+                quadraticTo(w - topInset, 0f, w - topInset + 2.dp.toPx(), r * 0.45f)
+                lineTo(w - 2.dp.toPx(), h - r)
+                quadraticTo(w, h, w - r, h)
+                lineTo(r, h)
+                quadraticTo(0f, h, 2.dp.toPx(), h - r)
+                lineTo(topInset - 2.dp.toPx(), r * 0.45f)
+                quadraticTo(topInset, 0f, topInset + r * 0.5f, 0f)
+                close()
+            }
+
+            drawPath(
+                path = path,
+                color = scheme.surfaceContainerHigh,
+            )
+            drawPath(
+                path = path,
+                color = scheme.onSurface.copy(alpha = 0.85f),
+                style = Stroke(
+                    width = 2.6.dp.toPx(),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                ),
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            repeat(2) { page ->
+                val selected = currentPage == page
+                val dotScale by animateFloatAsState(
+                    targetValue = if (selected) 1.22f else 0.85f,
+                    animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMedium),
+                    label = "tabDotScale$page",
+                )
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            role = Role.Tab,
+                        ) {
+                            if (!selected) {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                onSelectPage(page)
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .size(14.dp)
+                            .graphicsLayer {
+                                scaleX = dotScale
+                                scaleY = dotScale
+                            },
+                        shape = CircleShape,
+                        color = if (selected) scheme.onSurface else scheme.onSurface.copy(alpha = 0.25f),
+                    ) {}
+                }
+            }
         }
     }
 }
