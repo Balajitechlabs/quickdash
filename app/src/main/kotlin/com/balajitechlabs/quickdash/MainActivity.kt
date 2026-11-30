@@ -55,10 +55,7 @@ import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
-import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -245,15 +242,19 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Real visible Haze frosted blur behind status bar & top nav bar
+                                // Subtle top status-bar gradient fade (no hard-edged box)
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(100.dp)
+                                        .height(64.dp)
                                         .align(Alignment.TopCenter)
-                                        .hazeBlur(
-                                            input = HazeInput.Backdrop(navHazeState),
-                                            style = HazeMaterials.regular(),
+                                        .background(
+                                            Brush.verticalGradient(
+                                                colors = listOf(
+                                                    scheme.background.copy(alpha = 0.72f),
+                                                    Color.Transparent,
+                                                ),
+                                            ),
                                         ),
                                 )
 

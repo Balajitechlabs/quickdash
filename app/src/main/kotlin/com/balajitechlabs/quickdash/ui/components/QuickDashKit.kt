@@ -605,7 +605,7 @@ fun QuickDashTopTabBar(
                 if (hazeState != null) {
                     Modifier.hazeBlur(
                         input = HazeInput.Backdrop(hazeState),
-                        style = HazeMaterials.regular(),
+                        style = HazeMaterials.ultraThin(),
                     )
                 } else {
                     Modifier
