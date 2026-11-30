@@ -48,6 +48,10 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.CircleShape
@@ -576,6 +580,7 @@ fun QuickDashTopTabBar(
     pageOffset: Float,
     onSelectPage: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    hazeState: HazeState? = null,
     isDeepPage: Boolean = false,
     deepTitle: String = "",
     onBack: () -> Unit = {},
@@ -594,9 +599,20 @@ fun QuickDashTopTabBar(
             .statusBarsPadding()
             .padding(top = 8.dp)
             .width(dockWidth)
-            .height(46.dp),
+            .height(46.dp)
+            .clip(CircleShape)
+            .then(
+                if (hazeState != null) {
+                    Modifier.hazeBlur(
+                        input = HazeInput.Backdrop(hazeState),
+                        style = HazeMaterials.ultraThin(),
+                    )
+                } else {
+                    Modifier
+                },
+            ),
         shape = CircleShape,
-        color = scheme.surfaceContainerHigh.copy(alpha = 0.95f),
+        color = scheme.surfaceContainerHigh.copy(alpha = if (hazeState != null) 0.68f else 0.95f),
         shadowElevation = 6.dp,
         border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
     ) {

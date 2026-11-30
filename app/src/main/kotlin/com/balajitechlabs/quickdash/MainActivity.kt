@@ -18,6 +18,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +32,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
@@ -125,6 +129,7 @@ class MainActivity : ComponentActivity() {
                             )
                         } else {
                             val hazeState = remember { HazeState() }
+                            val navHazeState = remember { HazeState() }
                             val pagerState = rememberPagerState(initialPage = 0, pageCount = { 2 })
                             val onToggleTrigger: (String) -> Unit = { trigger ->
                                 val current = prefs.selectedTriggers.toMutableSet()
@@ -170,67 +175,91 @@ class MainActivity : ComponentActivity() {
                                         .fillMaxSize()
                                         .hazeSource(state = hazeState),
                                 )
-                                AnimatedContent(
-                                    targetState = destination,
-                                    transitionSpec = {
-                                        if (targetState == AppDestination.APPEARANCE) {
-                                            (slideInHorizontally(tween(340, easing = SmoothEase)) { it / 5 } +
-                                                fadeIn(tween(280, easing = SmoothEase)))
-                                                .togetherWith(
-                                                    slideOutHorizontally(tween(260, easing = SmoothEase)) { -it / 5 } +
-                                                        fadeOut(tween(200)),
-                                                )
-                                        } else {
-                                            (slideInHorizontally(tween(340, easing = SmoothEase)) { -it / 5 } +
-                                                fadeIn(tween(280, easing = SmoothEase)))
-                                                .togetherWith(
-                                                    slideOutHorizontally(tween(260, easing = SmoothEase)) { it / 5 } +
-                                                        fadeOut(tween(200)),
-                                                )
-                                        }
-                                    },
-                                    label = "settings_nav",
-                                ) { screen ->
-                                    when (screen) {
-                                        AppDestination.SETTINGS -> HorizontalPager(
-                                            state = pagerState,
-                                            modifier = Modifier.fillMaxSize(),
-                                        ) { page ->
-                                            when (page) {
-                                                0 -> HomeScreen(
-                                                    prefs = prefs,
-                                                    hazeState = hazeState,
-                                                )
-                                                else -> SettingsScreen(
-                                                    prefs = prefs,
-                                                    hazeState = hazeState,
-                                                    onOpenAppearance = { destination = AppDestination.APPEARANCE },
-                                                    onToggleTrigger = onToggleTrigger,
-                                                    onReplayOnboarding = {
-                                                        scope.launch {
-                                                            destination = AppDestination.SETTINGS
-                                                            store.resetToDefaults()
-                                                        }
-                                                    },
-                                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .hazeSource(state = navHazeState),
+                                ) {
+                                    AnimatedContent(
+                                        targetState = destination,
+                                        transitionSpec = {
+                                            if (targetState == AppDestination.APPEARANCE) {
+                                                (slideInHorizontally(tween(340, easing = SmoothEase)) { it / 5 } +
+                                                    fadeIn(tween(280, easing = SmoothEase)))
+                                                    .togetherWith(
+                                                        slideOutHorizontally(tween(260, easing = SmoothEase)) { -it / 5 } +
+                                                            fadeOut(tween(200)),
+                                                    )
+                                            } else {
+                                                (slideInHorizontally(tween(340, easing = SmoothEase)) { -it / 5 } +
+                                                    fadeIn(tween(280, easing = SmoothEase)))
+                                                    .togetherWith(
+                                                        slideOutHorizontally(tween(260, easing = SmoothEase)) { it / 5 } +
+                                                            fadeOut(tween(200)),
+                                                    )
                                             }
+                                        },
+                                        label = "settings_nav",
+                                    ) { screen ->
+                                        when (screen) {
+                                            AppDestination.SETTINGS -> HorizontalPager(
+                                                state = pagerState,
+                                                modifier = Modifier.fillMaxSize(),
+                                            ) { page ->
+                                                when (page) {
+                                                    0 -> HomeScreen(
+                                                        prefs = prefs,
+                                                        hazeState = hazeState,
+                                                    )
+                                                    else -> SettingsScreen(
+                                                        prefs = prefs,
+                                                        hazeState = hazeState,
+                                                        onOpenAppearance = { destination = AppDestination.APPEARANCE },
+                                                        onToggleTrigger = onToggleTrigger,
+                                                        onReplayOnboarding = {
+                                                            scope.launch {
+                                                                destination = AppDestination.SETTINGS
+                                                                store.resetToDefaults()
+                                                            }
+                                                        },
+                                                    )
+                                                }
+                                            }
+                                            AppDestination.APPEARANCE -> AppearanceScreen(
+                                                prefs = prefs,
+                                                hazeState = hazeState,
+                                                onBack = { destination = AppDestination.SETTINGS },
+                                                onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
+                                                onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
+                                                onSelectSeed = { seed -> scope.launch { store.setThemeColorSeed(seed) } },
+                                            )
                                         }
-                                        AppDestination.APPEARANCE -> AppearanceScreen(
-                                            prefs = prefs,
-                                            hazeState = hazeState,
-                                            onBack = { destination = AppDestination.SETTINGS },
-                                            onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
-                                            onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
-                                            onSelectSeed = { seed -> scope.launch { store.setThemeColorSeed(seed) } },
-                                        )
                                     }
                                 }
+
+                                // Soft top gradient scrim behind status bar & floating nav bar
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(92.dp)
+                                        .align(Alignment.TopCenter)
+                                        .background(
+                                            Brush.verticalGradient(
+                                                colors = listOf(
+                                                    scheme.background.copy(alpha = 0.78f),
+                                                    scheme.background.copy(alpha = 0.32f),
+                                                    Color.Transparent,
+                                                ),
+                                            ),
+                                        ),
+                                )
 
                                 QuickDashTopTabBar(
                                     pageOffset = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f),
                                     onSelectPage = { page ->
                                         scope.launch { pagerState.animateScrollToPage(page) }
                                     },
+                                    hazeState = navHazeState,
                                     isDeepPage = destination == AppDestination.APPEARANCE,
                                     deepTitle = "Appearance",
                                     onBack = { destination = AppDestination.SETTINGS },
