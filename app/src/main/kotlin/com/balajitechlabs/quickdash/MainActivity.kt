@@ -145,7 +145,6 @@ class MainActivity : ComponentActivity() {
                             val hazeState = remember { HazeState() }
                             val navHazeState = remember { HazeState() }
                             val pagerState = rememberPagerState(initialPage = 0, pageCount = { 2 })
-                            var tabGlowTrigger by remember { mutableIntStateOf(0) }
                             val onToggleTrigger: (String) -> Unit = { trigger ->
                                 val current = prefs.selectedTriggers.toMutableSet()
                                 if (trigger == "Search" || trigger == "Float") {
@@ -165,16 +164,9 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                             }
-                            LaunchedEffect(pagerState.currentPage, destination) {
-                                // Subtle top-edge glow wave on tab/page change after initial composition
-                                if (pagerState.settledPage != pagerState.currentPage || destination == AppDestination.APPEARANCE) {
-                                    tabGlowTrigger++
-                                }
-                            }
                             BackHandler(enabled = destination == AppDestination.APPEARANCE || pagerState.currentPage == 1) {
                                 if (destination == AppDestination.APPEARANCE) {
                                     destination = AppDestination.SETTINGS
-                                    tabGlowTrigger++
                                 } else {
                                     scope.launch { pagerState.animateScrollToPage(0) }
                                 }
@@ -249,7 +241,6 @@ class MainActivity : ComponentActivity() {
                                                 hazeState = hazeState,
                                                 onBack = {
                                                     destination = AppDestination.SETTINGS
-                                                    tabGlowTrigger++
                                                 },
                                                 onSelectThemeMode = { mode -> scope.launch { store.setThemeMode(mode) } },
                                                 onToggleAmoled = { enabled -> scope.launch { store.setAmoledMode(enabled) } },
@@ -274,7 +265,6 @@ class MainActivity : ComponentActivity() {
                                     isDeepPage = destination == AppDestination.APPEARANCE,
                                     deepTitle = "Appearance",
                                     onBack = { destination = AppDestination.SETTINGS },
-                                    particleTrigger = tabGlowTrigger,
                                     modifier = Modifier.align(Alignment.TopCenter),
                                 )
                             }
