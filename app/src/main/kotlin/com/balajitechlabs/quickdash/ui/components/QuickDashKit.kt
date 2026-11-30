@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -314,38 +315,58 @@ fun QuickDashPrimaryModeSelector(
                             .padding(6.dp),
                     ) {
                         if (mode == "Search") {
-                            // Animated floating search bar
-                            Surface(
+                            // 3 suggestion pills above the Search bar
+                            Column(
                                 modifier = Modifier
                                     .align(Alignment.Center)
-                                    .fillMaxWidth()
-                                    .height(20.dp)
-                                    .graphicsLayer {
-                                        val s = 0.96f + 0.04f * pulse
-                                        scaleX = s
-                                        scaleY = s
-                                    },
-                                shape = CircleShape,
-                                color = scheme.primary,
+                                    .fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                                horizontalAlignment = Alignment.Start,
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Search,
-                                        contentDescription = null,
-                                        tint = scheme.onPrimary,
-                                        modifier = Modifier.size(11.dp),
-                                    )
+                                listOf(0.85f, 0.65f, 0.75f).forEachIndexed { idx, fraction ->
                                     Box(
                                         modifier = Modifier
-                                            .height(3.dp)
-                                            .width((14 + 10 * pulse).dp)
+                                            .fillMaxWidth(fraction)
+                                            .height(5.dp)
+                                            .graphicsLayer {
+                                                translationX = (1f - pulse) * (idx * 1.5f)
+                                            }
                                             .clip(CircleShape)
-                                            .background(scheme.onPrimary.copy(alpha = 0.75f)),
+                                            .background(scheme.primary.copy(alpha = 0.40f + 0.25f * pulse)),
                                     )
+                                }
+                                Spacer(Modifier.height(1.dp))
+                                Surface(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(17.dp)
+                                        .graphicsLayer {
+                                            val s = 0.96f + 0.04f * pulse
+                                            scaleX = s
+                                            scaleY = s
+                                        },
+                                    shape = CircleShape,
+                                    color = scheme.primary,
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Search,
+                                            contentDescription = null,
+                                            tint = scheme.onPrimary,
+                                            modifier = Modifier.size(10.dp),
+                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .height(2.5.dp)
+                                                .width((12 + 12 * pulse).dp)
+                                                .clip(CircleShape)
+                                                .background(scheme.onPrimary.copy(alpha = 0.8f)),
+                                        )
+                                    }
                                 }
                             }
                         } else {
