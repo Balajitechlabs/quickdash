@@ -4,16 +4,26 @@ import android.Manifest
 import android.content.Context
 import android.os.Build
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -242,7 +252,8 @@ fun QuickDashPermissionsList(
 }
 
 /**
- * Reusable single-choice primary launch selector: Quick Search OR Floating Bubble.
+ * Reusable single-choice primary launch selector (Quick Search OR Floating Bubble)
+ * with a live animated mini-preview so new users immediately see how each mode looks.
  */
 @Composable
 fun QuickDashPrimaryModeSelector(
@@ -258,40 +269,162 @@ fun QuickDashPrimaryModeSelector(
         Triple("Float", stringResource(R.string.onboarding_trigger_float), Icons.Rounded.Layers),
     )
 
-    SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
-        primaryOptions.forEachIndexed { index, (key, label, icon) ->
-            val active = primaryMode == key
-            SegmentedButton(
-                selected = active,
-                onClick = {
-                    if (!active) {
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onSelectMode(key)
-                    }
+    val previewTransition = rememberInfiniteTransition(label = "modePreview")
+    val pulse by previewTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1600, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "modePreviewPulse",
+    )
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        // Animated visual preview of the selected mode
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = scheme.surfaceContainer,
+        ) {
+            AnimatedContent(
+                targetState = primaryMode,
+                transitionSpec = {
+                    fadeIn(tween(220)).togetherWith(fadeOut(tween(160)))
                 },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = primaryOptions.size),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = scheme.primary,
-                    activeContentColor = scheme.onPrimary,
-                    inactiveContainerColor = scheme.surfaceContainer,
-                    inactiveContentColor = scheme.onSurface,
-                ),
-                icon = {
-                    SegmentedButtonDefaults.Icon(active = active) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                label = "primaryModePreview",
+            ) { mode ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    // Mini phone frame preview
+                    Box(
+                        modifier = Modifier
+                            .size(width = 72.dp, height = 54.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(scheme.surfaceContainerHighest)
+                            .border(1.dp, scheme.outlineVariant, RoundedCornerShape(12.dp))
+                            .padding(6.dp),
+                    ) {
+                        if (mode == "Search") {
+                            // Animated floating search bar
+                            Surface(
+                                modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .fillMaxWidth()
+                                    .height(20.dp)
+                                    .graphicsLayer {
+                                        val s = 0.96f + 0.04f * pulse
+                                        scaleX = s
+                                        scaleY = s
+                                    },
+                                shape = CircleShape,
+                                color = scheme.primary,
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Search,
+                                        contentDescription = null,
+                                        tint = scheme.onPrimary,
+                                        modifier = Modifier.size(11.dp),
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .height(3.dp)
+                                            .width((14 + 10 * pulse).dp)
+                                            .clip(CircleShape)
+                                            .background(scheme.onPrimary.copy(alpha = 0.75f)),
+                                    )
+                                }
+                            }
+                        } else {
+                            // Animated edge floating bubble
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .offset { IntOffset(0, ((-6f + 12f * pulse) * density).roundToInt()) }
+                                    .size(22.dp)
+                                    .clip(CircleShape)
+                                    .background(scheme.primary),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_launcher_monochrome),
+                                    contentDescription = null,
+                                    tint = scheme.onPrimary,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (mode == "Search") "Quick Search Bar" else "Floating Bubble",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = scheme.onSurface,
+                        )
+                        Text(
+                            text = if (mode == "Search") {
+                                "Opens a fast search bar over any app"
+                            } else {
+                                "Stays docked as a movable edge bubble"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
                         )
                     }
-                },
-                label = {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                },
-            )
+                }
+            }
+        }
+
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            primaryOptions.forEachIndexed { index, (key, label, icon) ->
+                val active = primaryMode == key
+                SegmentedButton(
+                    selected = active,
+                    onClick = {
+                        if (!active) {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            onSelectMode(key)
+                        }
+                    },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = primaryOptions.size),
+                    colors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = scheme.primary,
+                        activeContentColor = scheme.onPrimary,
+                        inactiveContainerColor = scheme.surfaceContainer,
+                        inactiveContentColor = scheme.onSurface,
+                    ),
+                    icon = {
+                        SegmentedButtonDefaults.Icon(active = active) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    },
+                    label = {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    },
+                )
+            }
         }
     }
 }
