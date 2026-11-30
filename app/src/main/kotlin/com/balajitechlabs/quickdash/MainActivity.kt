@@ -192,38 +192,28 @@ class MainActivity : ComponentActivity() {
                                     label = "settings_nav",
                                 ) { screen ->
                                     when (screen) {
-                                        AppDestination.SETTINGS -> Box(modifier = Modifier.fillMaxSize()) {
-                                            HorizontalPager(
-                                                state = pagerState,
-                                                modifier = Modifier.fillMaxSize(),
-                                            ) { page ->
-                                                when (page) {
-                                                    0 -> HomeScreen(
-                                                        prefs = prefs,
-                                                        hazeState = hazeState,
-                                                    )
-                                                    else -> SettingsScreen(
-                                                        prefs = prefs,
-                                                        hazeState = hazeState,
-                                                        onOpenAppearance = { destination = AppDestination.APPEARANCE },
-                                                        onToggleTrigger = onToggleTrigger,
-                                                        onReplayOnboarding = {
-                                                            scope.launch {
-                                                                destination = AppDestination.SETTINGS
-                                                                store.resetToDefaults()
-                                                            }
-                                                        },
-                                                    )
-                                                }
+                                        AppDestination.SETTINGS -> HorizontalPager(
+                                            state = pagerState,
+                                            modifier = Modifier.fillMaxSize(),
+                                        ) { page ->
+                                            when (page) {
+                                                0 -> HomeScreen(
+                                                    prefs = prefs,
+                                                    hazeState = hazeState,
+                                                )
+                                                else -> SettingsScreen(
+                                                    prefs = prefs,
+                                                    hazeState = hazeState,
+                                                    onOpenAppearance = { destination = AppDestination.APPEARANCE },
+                                                    onToggleTrigger = onToggleTrigger,
+                                                    onReplayOnboarding = {
+                                                        scope.launch {
+                                                            destination = AppDestination.SETTINGS
+                                                            store.resetToDefaults()
+                                                        }
+                                                    },
+                                                )
                                             }
-
-                                            QuickDashTopTabBar(
-                                                pageOffset = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f),
-                                                onSelectPage = { page ->
-                                                    scope.launch { pagerState.animateScrollToPage(page) }
-                                                },
-                                                modifier = Modifier.align(Alignment.TopCenter),
-                                            )
                                         }
                                         AppDestination.APPEARANCE -> AppearanceScreen(
                                             prefs = prefs,
@@ -235,6 +225,17 @@ class MainActivity : ComponentActivity() {
                                         )
                                     }
                                 }
+
+                                QuickDashTopTabBar(
+                                    pageOffset = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f),
+                                    onSelectPage = { page ->
+                                        scope.launch { pagerState.animateScrollToPage(page) }
+                                    },
+                                    isDeepPage = destination == AppDestination.APPEARANCE,
+                                    deepTitle = "Appearance",
+                                    onBack = { destination = AppDestination.SETTINGS },
+                                    modifier = Modifier.align(Alignment.TopCenter),
+                                )
                             }
                         }
 

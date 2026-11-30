@@ -85,34 +85,13 @@ fun AppearanceScreen(
     val effectiveDark = isQuickDashDarkTheme()
     val edgeFeedback = LocalEdgeFeedback.current
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 72.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                }
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = "Appearance & Theme",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = scheme.onBackground,
-                )
-            }
-
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
                 // Live Theme Preview Card
                 item {
                     LiveThemePreviewCard(prefs = prefs)
@@ -205,7 +184,6 @@ fun AppearanceScreen(
 
                 item { Spacer(Modifier.height(16.dp)) }
             }
-        }
 }
 
 @Composable

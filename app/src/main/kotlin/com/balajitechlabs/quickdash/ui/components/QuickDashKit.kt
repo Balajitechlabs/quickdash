@@ -10,7 +10,9 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -20,7 +22,10 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -48,6 +53,7 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -561,130 +567,157 @@ fun QuickDashTriggerChipGroup(
  * Syncs with HorizontalPager swipe and supports direct tap on either circle.
  */
 /**
- * Unique QuickDash top-center floating dock with a live sliding active capsule synced to
- * [pageOffset] (0f = Home, 1f = Settings), using the QuickDash monochrome logo & Settings icon.
+ * Context-aware QuickDash top-center floating capsule dock:
+ * - Top-level pages (Home / Settings): 2-tab dock with live swipe-synced sliding pill
+ * - Deep pages (e.g. Appearance): smoothly morphs into a compact Back + Title pill
  */
 @Composable
 fun QuickDashTopTabBar(
     pageOffset: Float,
     onSelectPage: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    isDeepPage: Boolean = false,
+    deepTitle: String = "",
+    onBack: () -> Unit = {},
 ) {
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val clamped = pageOffset.coerceIn(0f, 1f)
+    val dockWidth by animateDpAsState(
+        targetValue = if (isDeepPage) 196.dp else 132.dp,
+        animationSpec = spring(dampingRatio = 0.74f, stiffness = Spring.StiffnessMediumLow),
+        label = "dockWidth",
+    )
 
-    Box(
+    Surface(
         modifier = modifier
             .statusBarsPadding()
-            .padding(top = 6.dp)
-            .width(140.dp)
-            .height(48.dp),
-        contentAlignment = Alignment.Center,
+            .padding(top = 8.dp)
+            .width(dockWidth)
+            .height(46.dp),
+        shape = CircleShape,
+        color = scheme.surfaceContainerHigh.copy(alpha = 0.95f),
+        shadowElevation = 6.dp,
+        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
     ) {
-        // Unique QuickDash stacked-card floating dock shape
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            val topInset = w * 0.08f
-            val r = 18.dp.toPx()
-
-            val path = Path().apply {
-                moveTo(topInset + r * 0.5f, 0f)
-                lineTo(w - topInset - r * 0.5f, 0f)
-                quadraticTo(w - topInset, 0f, w - topInset + 2.dp.toPx(), r * 0.45f)
-                lineTo(w - 2.dp.toPx(), h - r)
-                quadraticTo(w, h, w - r, h)
-                lineTo(r, h)
-                quadraticTo(0f, h, 2.dp.toPx(), h - r)
-                lineTo(topInset - 2.dp.toPx(), r * 0.45f)
-                quadraticTo(topInset, 0f, topInset + r * 0.5f, 0f)
-                close()
-            }
-
-            drawPath(
-                path = path,
-                color = scheme.surfaceContainerHigh,
-            )
-            drawPath(
-                path = path,
-                color = scheme.outlineVariant.copy(alpha = 0.85f),
-                style = Stroke(
-                    width = 1.6.dp.toPx(),
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                ),
-            )
-        }
-
-        // Sliding active pill indicator synced continuously with swipe progress
-        val pillWidthPx = with(androidx.compose.ui.platform.LocalDensity.current) { 38.dp.toPx() }
-        val travelPx = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
-        val stretch = 1f + (0.28f * (1f - abs(clamped - 0.5f) * 2f))
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 23.dp),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Surface(
-                modifier = Modifier
-                    .offset { IntOffset((clamped * travelPx).roundToInt(), 0) }
-                    .size(width = 38.dp, height = 34.dp)
-                    .graphicsLayer { scaleX = stretch },
-                shape = CircleShape,
-                color = scheme.primary,
-            ) {}
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            repeat(2) { page ->
-                val focus = (1f - abs(clamped - page)).coerceIn(0f, 1f)
-                val iconScale = 0.90f + 0.16f * focus
-                val tint = androidx.compose.ui.graphics.lerp(
-                    scheme.onSurfaceVariant.copy(alpha = 0.65f),
-                    scheme.onPrimary,
-                    focus,
-                )
-                Box(
+        AnimatedContent(
+            targetState = isDeepPage,
+            transitionSpec = {
+                (fadeIn(tween(220)) + slideInVertically { if (targetState) it / 3 else -it / 3 })
+                    .togetherWith(fadeOut(tween(150)) + slideOutVertically { if (targetState) -it / 3 else it / 3 })
+            },
+            label = "topBarMode",
+        ) { deep ->
+            if (deep) {
+                Row(
                     modifier = Modifier
-                        .size(36.dp)
-                        .graphicsLayer {
-                            scaleX = iconScale
-                            scaleY = iconScale
-                        }
+                        .fillMaxSize()
                         .clip(CircleShape)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            role = Role.Tab,
-                        ) {
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            onSelectPage(page)
-                        },
+                        .clickable {
+                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                            onBack()
+                        }
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(scheme.primary),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back",
+                            tint = scheme.onPrimary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    Text(
+                        text = deepTitle,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onSurface,
+                        maxLines = 1,
+                    )
+                }
+            } else {
+                val travelPx = with(androidx.compose.ui.platform.LocalDensity.current) { 54.dp.toPx() }
+                val stretch = 1f + (0.25f * (1f - abs(clamped - 0.5f) * 2f))
+
+                Box(
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (page == 0) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_launcher_monochrome),
-                            contentDescription = "Home",
-                            tint = tint,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.Settings,
-                            contentDescription = "Settings",
-                            tint = tint,
-                            modifier = Modifier.size(19.dp),
-                        )
+                    // Sliding active capsule synced continuously with swipe progress
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Surface(
+                            modifier = Modifier
+                                .offset { IntOffset((clamped * travelPx).roundToInt(), 0) }
+                                .size(width = 46.dp, height = 34.dp)
+                                .graphicsLayer { scaleX = stretch },
+                            shape = CircleShape,
+                            color = scheme.primary,
+                        ) {}
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 21.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        repeat(2) { page ->
+                            val focus = (1f - abs(clamped - page)).coerceIn(0f, 1f)
+                            val iconScale = 0.92f + 0.14f * focus
+                            val tint = androidx.compose.ui.graphics.lerp(
+                                scheme.onSurfaceVariant.copy(alpha = 0.68f),
+                                scheme.onPrimary,
+                                focus,
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .graphicsLayer {
+                                        scaleX = iconScale
+                                        scaleY = iconScale
+                                    }
+                                    .clip(CircleShape)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        role = Role.Tab,
+                                    ) {
+                                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                        onSelectPage(page)
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (page == 0) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_launcher_monochrome),
+                                        contentDescription = "Home",
+                                        tint = tint,
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Settings,
+                                        contentDescription = "Settings",
+                                        tint = tint,
+                                        modifier = Modifier.size(19.dp),
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
