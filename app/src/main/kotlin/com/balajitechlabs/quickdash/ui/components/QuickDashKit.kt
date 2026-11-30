@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.FilterChip
@@ -66,6 +67,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -304,14 +306,14 @@ fun QuickDashTopTabBar(
         modifier = modifier
             .statusBarsPadding()
             .padding(top = 6.dp)
-            .width(124.dp)
+            .width(136.dp)
             .height(48.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            val topInset = w * 0.11f
+            val topInset = w * 0.10f
             val r = 16.dp.toPx()
 
             val path = Path().apply {
@@ -333,9 +335,9 @@ fun QuickDashTopTabBar(
             )
             drawPath(
                 path = path,
-                color = scheme.onSurface.copy(alpha = 0.85f),
+                color = scheme.outlineVariant.copy(alpha = 0.8f),
                 style = Stroke(
-                    width = 2.6.dp.toPx(),
+                    width = 1.6.dp.toPx(),
                     cap = StrokeCap.Round,
                     join = StrokeJoin.Round,
                 ),
@@ -345,20 +347,25 @@ fun QuickDashTopTabBar(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 18.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             repeat(2) { page ->
                 val selected = currentPage == page
-                val dotScale by animateFloatAsState(
-                    targetValue = if (selected) 1.22f else 0.85f,
-                    animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMedium),
-                    label = "tabDotScale$page",
+                val iconScale by animateFloatAsState(
+                    targetValue = if (selected) 1.08f else 0.92f,
+                    animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMedium),
+                    label = "tabIconScale$page",
                 )
-                Box(
+                Surface(
                     modifier = Modifier
-                        .size(28.dp)
+                        .size(34.dp)
+                        .graphicsLayer {
+                            scaleX = iconScale
+                            scaleY = iconScale
+                        }
+                        .clip(CircleShape)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -369,18 +376,27 @@ fun QuickDashTopTabBar(
                                 onSelectPage(page)
                             }
                         },
-                    contentAlignment = Alignment.Center,
+                    shape = CircleShape,
+                    color = if (selected) scheme.primary else androidx.compose.ui.graphics.Color.Transparent,
                 ) {
-                    Surface(
-                        modifier = Modifier
-                            .size(14.dp)
-                            .graphicsLayer {
-                                scaleX = dotScale
-                                scaleY = dotScale
-                            },
-                        shape = CircleShape,
-                        color = if (selected) scheme.onSurface else scheme.onSurface.copy(alpha = 0.25f),
-                    ) {}
+                    Box(contentAlignment = Alignment.Center) {
+                        val tint = if (selected) scheme.onPrimary else scheme.onSurfaceVariant.copy(alpha = 0.65f)
+                        if (page == 0) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_launcher_monochrome),
+                                contentDescription = "Home",
+                                tint = tint,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.Settings,
+                                contentDescription = "Settings",
+                                tint = tint,
+                                modifier = Modifier.size(19.dp),
+                            )
+                        }
+                    }
                 }
             }
         }
