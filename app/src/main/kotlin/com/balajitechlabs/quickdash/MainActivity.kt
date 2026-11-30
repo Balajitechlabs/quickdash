@@ -55,10 +55,7 @@ import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
-import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -245,28 +242,19 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Full top blur behind status bar & nav bar, masked to fade smoothly below
-                                val topBlurStyle = remember(scheme.background) {
-                                    HazeBlurStyle {
-                                        blurRadius(26.dp)
-                                        backgroundColor(scheme.background.copy(alpha = 0.25f))
-                                        mask(
-                                            Brush.verticalGradient(
-                                                0.0f to Color.Black,
-                                                0.68f to Color.Black,
-                                                1.0f to Color.Transparent,
-                                            ),
-                                        )
-                                    }
-                                }
+                                // Smooth top-edge fade so scrolled titles softly fade behind the status bar with zero hard line
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(136.dp)
+                                        .height(116.dp)
                                         .align(Alignment.TopCenter)
-                                        .hazeBlur(
-                                            input = HazeInput.Backdrop(navHazeState),
-                                            style = topBlurStyle,
+                                        .background(
+                                            Brush.verticalGradient(
+                                                0.0f to scheme.background,
+                                                0.38f to scheme.background.copy(alpha = 0.88f),
+                                                0.72f to scheme.background.copy(alpha = 0.35f),
+                                                1.0f to Color.Transparent,
+                                            ),
                                         ),
                                 )
 
