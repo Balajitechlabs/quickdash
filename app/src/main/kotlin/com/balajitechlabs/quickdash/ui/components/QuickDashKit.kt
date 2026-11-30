@@ -242,7 +242,62 @@ fun QuickDashPermissionsList(
 }
 
 /**
- * Reusable "Open QuickDash By" selector, shared between Onboarding and Settings:
+ * Reusable single-choice primary launch selector: Quick Search OR Floating Bubble.
+ */
+@Composable
+fun QuickDashPrimaryModeSelector(
+    selectedTriggers: Set<String>,
+    onSelectMode: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val view = LocalView.current
+    val scheme = MaterialTheme.colorScheme
+    val primaryMode = if ("Float" in selectedTriggers && "Search" !in selectedTriggers) "Float" else "Search"
+    val primaryOptions = listOf(
+        Triple("Search", stringResource(R.string.onboarding_trigger_search), Icons.Rounded.Search),
+        Triple("Float", stringResource(R.string.onboarding_trigger_float), Icons.Rounded.Layers),
+    )
+
+    SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
+        primaryOptions.forEachIndexed { index, (key, label, icon) ->
+            val active = primaryMode == key
+            SegmentedButton(
+                selected = active,
+                onClick = {
+                    if (!active) {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onSelectMode(key)
+                    }
+                },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = primaryOptions.size),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = scheme.primary,
+                    activeContentColor = scheme.onPrimary,
+                    inactiveContainerColor = scheme.surfaceContainer,
+                    inactiveContentColor = scheme.onSurface,
+                ),
+                icon = {
+                    SegmentedButtonDefaults.Icon(active = active) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                },
+                label = {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Reusable "Open QuickDash By" selector for Onboarding:
  * - Single-choice primary mode: Quick Search OR Floating Bubble
  * - Separate independent shortcut pills: Quick Tile & Text Menu
  */
@@ -255,11 +310,6 @@ fun QuickDashTriggerChipGroup(
 ) {
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
-    val primaryMode = if ("Float" in selectedTriggers && "Search" !in selectedTriggers) "Float" else "Search"
-    val primaryOptions = listOf(
-        Triple("Search", stringResource(R.string.onboarding_trigger_search), Icons.Rounded.Search),
-        Triple("Float", stringResource(R.string.onboarding_trigger_float), Icons.Rounded.Layers),
-    )
     val extraOptions = listOf(
         Triple("Tile", stringResource(R.string.onboarding_trigger_tile), Icons.Rounded.GridView),
         Triple("Native", stringResource(R.string.onboarding_trigger_native), Icons.Rounded.TextFields),
@@ -269,42 +319,10 @@ fun QuickDashTriggerChipGroup(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            primaryOptions.forEachIndexed { index, (key, label, icon) ->
-                val active = primaryMode == key
-                SegmentedButton(
-                    selected = active,
-                    onClick = {
-                        if (!active) {
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            onToggleTrigger(key)
-                        }
-                    },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = primaryOptions.size),
-                    colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = scheme.primary,
-                        activeContentColor = scheme.onPrimary,
-                        inactiveContainerColor = scheme.surfaceContainer,
-                        inactiveContentColor = scheme.onSurface,
-                    ),
-                    icon = {
-                        SegmentedButtonDefaults.Icon(active = active) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    },
-                    label = {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    },
-                )
-            }
-        }
+        QuickDashPrimaryModeSelector(
+            selectedTriggers = selectedTriggers,
+            onSelectMode = onToggleTrigger,
+        )
 
         FlowRow(
             modifier = Modifier.fillMaxWidth(),

@@ -86,7 +86,8 @@ import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashCollapsibleCard
 import com.balajitechlabs.quickdash.ui.components.QuickDashPermissionsList
-import com.balajitechlabs.quickdash.ui.components.QuickDashTriggerChipGroup
+import com.balajitechlabs.quickdash.ui.components.QuickDashPrimaryModeSelector
+import com.balajitechlabs.quickdash.ui.components.QuickDashSwitchItemCard
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
@@ -241,7 +242,7 @@ fun SettingsScreen(
             }
         }
 
-        // Open QuickDash By (Triggers)
+        // Open QuickDash By (Single-Choice Primary Mode)
         item {
             SectionLabel("OPEN QUICKDASH BY")
             Spacer(Modifier.height(8.dp))
@@ -250,17 +251,17 @@ fun SettingsScreen(
                 shape = RoundedCornerShape(24.dp),
                 color = scheme.surfaceContainerHigh,
             ) {
-                QuickDashTriggerChipGroup(
+                QuickDashPrimaryModeSelector(
                     selectedTriggers = prefs.selectedTriggers,
-                    onToggleTrigger = onToggleTrigger,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    onSelectMode = onToggleTrigger,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                 )
             }
         }
 
-        // Appearance
+        // Customization (Appearance + Quick Tile & Text Menu preferences)
         item {
-            SectionLabel("PERSONALIZE")
+            SectionLabel("CUSTOMIZATION")
             Spacer(Modifier.height(8.dp))
             SegmentedCardGroup(hazeState = hazeState) {
                 SegmentedItemCard(
@@ -270,6 +271,22 @@ fun SettingsScreen(
                     badgeColors = extras.badgeLavender,
                     badgeIcon = Icons.Rounded.Palette,
                     onClick = onOpenAppearance,
+                )
+                QuickDashSwitchItemCard(
+                    title = "Quick Tile",
+                    subtitle = "Open QuickDash from Control Centre",
+                    badgeIcon = Icons.Rounded.GridView,
+                    badgeColors = extras.badgeSky,
+                    checked = "Tile" in prefs.selectedTriggers,
+                    onCheckedChange = { onToggleTrigger("Tile") },
+                )
+                QuickDashSwitchItemCard(
+                    title = "Text Menu",
+                    subtitle = "Show QuickDash in Copy | Cut menu",
+                    badgeIcon = Icons.Rounded.TextFields,
+                    badgeColors = extras.badgeMint,
+                    checked = "Native" in prefs.selectedTriggers,
+                    onCheckedChange = { onToggleTrigger("Native") },
                 )
             }
         }
