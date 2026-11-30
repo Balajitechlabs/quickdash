@@ -301,7 +301,44 @@ fun SettingsScreen(
             }
         }
 
-        // Real Permissions (Collapsible)
+        // Source Code & About
+        item {
+            SectionLabel("SOURCE CODE & ABOUT")
+            Spacer(Modifier.height(8.dp))
+            SegmentedCardGroup(hazeState = hazeState) {
+                SegmentedItemCard(
+                    title = "Source Code on GitHub",
+                    subtitle = "Balajitechlabs/quickdash · Open source",
+                    badgeLabel = "GH",
+                    badgeColors = extras.badgeSky,
+                    badgeIcon = Icons.Rounded.Code,
+                    trailingText = "Open",
+                    onClick = {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)))
+                    },
+                )
+                SegmentedItemCard(
+                    title = "Releases & Changelog",
+                    subtitle = "Check latest builds and release notes",
+                    badgeLabel = "RL",
+                    badgeColors = extras.badgeAmber,
+                    badgeIcon = Icons.Rounded.NewReleases,
+                    trailingText = "View",
+                    onClick = {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_URL)))
+                    },
+                )
+                SegmentedItemCard(
+                    title = "QuickDash v${BuildConfig.VERSION_NAME}",
+                    subtitle = "Flavor: ${BuildConfig.FLAVOR} · Zero trackers · On-device",
+                    badgeLabel = "QD",
+                    badgeColors = extras.badgeMint,
+                    badgeDrawableRes = R.drawable.ic_launcher_monochrome,
+                )
+            }
+        }
+
+        // Real Permissions (Unified Collapsible Card at Bottom)
         item {
             var permissionsExpanded by remember { mutableStateOf(false) }
             val chevronRotation by animateFloatAsState(
@@ -309,28 +346,31 @@ fun SettingsScreen(
                 animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
                 label = "permChevron",
             )
-            Column(
+            SectionLabel("PERMISSIONS")
+            Spacer(Modifier.height(8.dp))
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
                     .animateContentSize(spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)),
+                shape = RoundedCornerShape(24.dp),
+                color = scheme.surfaceContainerHigh,
             ) {
-                Surface(
-                    onClick = {
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        permissionsExpanded = !permissionsExpanded
-                    },
-                    shape = RoundedCornerShape(20.dp),
-                    color = scheme.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                permissionsExpanded = !permissionsExpanded
+                            }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Permissions",
+                                text = "App Permissions",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = scheme.onSurface,
@@ -348,16 +388,18 @@ fun SettingsScreen(
                             modifier = Modifier.rotate(chevronRotation),
                         )
                     }
-                }
 
-                AnimatedVisibility(
-                    visible = permissionsExpanded,
-                    enter = expandVertically(spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    Column {
-                        Spacer(Modifier.height(8.dp))
-                        SegmentedCardGroup(hazeState = hazeState) {
+                    AnimatedVisibility(
+                        visible = permissionsExpanded,
+                        enter = expandVertically(spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
+                        exit = shrinkVertically() + fadeOut(),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 6.dp, end = 6.dp, bottom = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
                             SegmentedItemCard(
                                 title = "Display Over Other Apps",
                                 subtitle = "Float QuickDash tools over any screen",
@@ -407,43 +449,6 @@ fun SettingsScreen(
                         }
                     }
                 }
-            }
-        }
-
-        // Source Code & About
-        item {
-            SectionLabel("SOURCE CODE & ABOUT")
-            Spacer(Modifier.height(8.dp))
-            SegmentedCardGroup(hazeState = hazeState) {
-                SegmentedItemCard(
-                    title = "Source Code on GitHub",
-                    subtitle = "Balajitechlabs/quickdash · Open source",
-                    badgeLabel = "GH",
-                    badgeColors = extras.badgeSky,
-                    badgeIcon = Icons.Rounded.Code,
-                    trailingText = "Open",
-                    onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)))
-                    },
-                )
-                SegmentedItemCard(
-                    title = "Releases & Changelog",
-                    subtitle = "Check latest builds and release notes",
-                    badgeLabel = "RL",
-                    badgeColors = extras.badgeAmber,
-                    badgeIcon = Icons.Rounded.NewReleases,
-                    trailingText = "View",
-                    onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_URL)))
-                    },
-                )
-                SegmentedItemCard(
-                    title = "QuickDash v${BuildConfig.VERSION_NAME}",
-                    subtitle = "Flavor: ${BuildConfig.FLAVOR} · Zero trackers · On-device",
-                    badgeLabel = "QD",
-                    badgeColors = extras.badgeMint,
-                    badgeDrawableRes = R.drawable.ic_launcher_monochrome,
-                )
             }
         }
 
