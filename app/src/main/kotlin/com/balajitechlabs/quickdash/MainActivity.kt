@@ -246,11 +246,11 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Progressive pure blur behind status bar & top nav bar (no solid box)
-                                val topBlurStyle = remember {
+                                // Progressive blur behind status bar & top nav bar: strong through nav bar, fades smoothly below
+                                val topBlurStyle = remember(scheme.background) {
                                     HazeBlurStyle {
-                                        blurRadius(20.dp)
-                                        backgroundColor(Color.Transparent)
+                                        blurRadius(30.dp)
+                                        backgroundColor(scheme.background.copy(alpha = 0.22f))
                                         progressive(
                                             HazeProgressive.verticalGradient(
                                                 startIntensity = 1f,
@@ -262,7 +262,7 @@ class MainActivity : ComponentActivity() {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(120.dp)
+                                        .height(136.dp)
                                         .align(Alignment.TopCenter)
                                         .hazeBlur(
                                             input = HazeInput.Backdrop(navHazeState),
