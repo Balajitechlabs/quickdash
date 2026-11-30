@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.overlay.QuickDashOverlayController
+import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.kit.staggeredRiseIn
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.util.PermissionUtils
@@ -71,6 +73,8 @@ fun HomeScreen(
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
+    val edgeFeedback = LocalEdgeFeedback.current
+    val isFloatMode = "Float" in prefs.selectedTriggers && "Search" !in prefs.selectedTriggers
     var showOverlaySheet by remember { mutableStateOf(false) }
 
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -144,7 +148,14 @@ fun HomeScreen(
                     Button(
                         onClick = {
                             view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                            if (!PermissionUtils.hasOverlayPermission(context)) {
+                            if (!isFloatMode) {
+                                edgeFeedback(
+                                    "Quick Search Soon",
+                                    "Switch to Floating Pills in Settings to use Float",
+                                    "SR",
+                                    false,
+                                )
+                            } else if (!PermissionUtils.hasOverlayPermission(context)) {
                                 showOverlaySheet = true
                             } else {
                                 QuickDashOverlayController.showFloatingPills(context)
@@ -154,12 +165,12 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Layers,
+                            imageVector = if (isFloatMode) Icons.Rounded.Layers else Icons.Rounded.Search,
                             contentDescription = null,
                             modifier = Modifier.size(ButtonDefaults.IconSize),
                         )
                         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text("Open Float Overlay")
+                        Text(if (isFloatMode) "Open Float Overlay" else "Open Search (Soon)")
                     }
                 }
             }

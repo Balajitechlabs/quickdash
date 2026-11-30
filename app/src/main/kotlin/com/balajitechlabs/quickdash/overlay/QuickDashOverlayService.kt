@@ -100,7 +100,13 @@ import com.balajitechlabs.quickdash.ui.tools.buildUpiUri
 import com.balajitechlabs.quickdash.ui.tools.generateQrBitmap
 import com.balajitechlabs.quickdash.ui.tools.shareQuickPayQr
 import com.balajitechlabs.quickdash.util.PermissionUtils
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 object QuickDashOverlayController {
     private const val ACTION_SHOW = "com.balajitechlabs.quickdash.overlay.SHOW"
@@ -179,6 +185,7 @@ class QuickDashOverlayService : Service() {
     private var rootView: FrameLayout? = null
     private var layoutParams: WindowManager.LayoutParams? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -186,11 +193,30 @@ class QuickDashOverlayService : Service() {
         when (intent?.action) {
             QuickDashOverlayController.CMD_HIDE -> dismissOverlay()
             QuickDashOverlayController.CMD_TOGGLE -> {
-                if (rootView != null) dismissOverlay() else showOverlay()
+                if (rootView != null) dismissOverlay() else checkModeAndShowOverlay()
             }
-            else -> showOverlay()
+            else -> checkModeAndShowOverlay()
         }
         return START_NOT_STICKY
+    }
+
+    private fun checkModeAndShowOverlay() {
+        serviceScope.launch {
+            val prefs = withContext(Dispatchers.IO) {
+                ThemeSettingsStore(applicationContext).prefsFlow.first()
+            }
+            val isFloatMode = "Float" in prefs.selectedTriggers && "Search" !in prefs.selectedTriggers
+            if (!isFloatMode) {
+                Toast.makeText(
+                    applicationContext,
+                    "Quick Search coming soon — switch to Floating Pills in Settings",
+                    Toast.LENGTH_SHORT,
+                ).show()
+                stopSelf()
+                return@launch
+            }
+            showOverlay()
+        }
     }
 
     private fun showOverlay() {
@@ -285,6 +311,7 @@ class QuickDashOverlayService : Service() {
 
     override fun onDestroy() {
         dismissOverlay()
+        serviceScope.cancel()
         super.onDestroy()
     }
 }
