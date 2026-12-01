@@ -6,8 +6,8 @@
 
 html {
   scroll-behavior: smooth;
-  background: #06080b;
-  color: #f0f6fc;
+  background: #000000;
+  color: #ffffff;
 }
 
 body {
@@ -17,14 +17,28 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle glass card utility */
 .glass-card {
-  background: rgba(13, 17, 23, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(8, 8, 8, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-hero {
+  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

@@ -15,6 +15,7 @@ precision highp float;
 uniform vec2 u_resolution;
 uniform float u_time;
 uniform vec2 u_mouse;
+uniform float u_scroll;
 out vec4 outColor;
 
 float hash(vec2 p) {
@@ -47,44 +48,41 @@ float fbm(vec2 p) {
 void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution.xy;
   float aspect = u_resolution.x / max(1.0, u_resolution.y);
-  vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * 2.4;
+  vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * 2.35;
 
-  // Gentle mouse parallax
-  vec2 m = (u_mouse - 0.5) * 0.35;
-  p += m;
+  // Smooth mouse + scroll parallax
+  vec2 m = (u_mouse - 0.5) * 0.30;
+  p.x += m.x;
+  p.y += m.y - u_scroll * 0.45;
 
-  float t = u_time * 0.22;
+  float t = u_time * 0.20;
 
-  // Domain-warped liquid silk folds
+  // Domain-warped pure monochrome silk folds
   vec2 q = vec2(
-    fbm(p + vec2(t * 0.7, -t * 0.4)),
-    fbm(p + vec2(-t * 0.5, t * 0.6) + vec2(4.2, 1.7))
+    fbm(p + vec2(t * 0.65, -t * 0.35)),
+    fbm(p + vec2(-t * 0.45, t * 0.55) + vec2(4.2, 1.7))
   );
   vec2 r = vec2(
-    fbm(p + 2.1 * q + vec2(1.7, 9.2) + t * 0.35),
-    fbm(p + 2.1 * q + vec2(8.3, 2.8) - t * 0.25)
+    fbm(p + 2.1 * q + vec2(1.7, 9.2) + t * 0.30),
+    fbm(p + 2.1 * q + vec2(8.3, 2.8) - t * 0.22)
   );
 
-  float h = fbm(p + 2.3 * r);
+  float h = fbm(p + 2.35 * r);
   float ridge = sin((p.x * 2.2 + p.y * 1.6 + r.x * 3.8 + t) * 2.4) * 0.5 + 0.5;
   float silk = mix(h, ridge, 0.42);
 
-  // Specular metallic highlights matching dark liquid-silk wallpaper
-  float spec = pow(clamp(silk, 0.0, 1.0), 3.4);
-  float rim = pow(clamp(1.0 - abs(silk - 0.55) * 2.6, 0.0, 1.0), 4.0);
+  // Pure black-and-white specular highlights (zero blue tint)
+  float spec = pow(clamp(silk, 0.0, 1.0), 3.6);
+  float rim = pow(clamp(1.0 - abs(silk - 0.55) * 2.6, 0.0, 1.0), 4.2);
 
-  vec3 base = vec3(0.025, 0.030, 0.038);
-  vec3 mid = vec3(0.11, 0.125, 0.145);
-  vec3 highlight = vec3(0.55, 0.58, 0.64);
+  float lum = mix(0.012, 0.115, smoothstep(0.25, 0.85, silk));
+  lum += spec * 0.50 + rim * 0.20;
 
-  vec3 col = mix(base, mid, smoothstep(0.25, 0.85, silk));
-  col += highlight * (spec * 0.48 + rim * 0.22);
+  // Subtle vignette for crisp foreground contrast
+  float vig = smoothstep(1.38, 0.22, length(uv - 0.5));
+  lum *= mix(0.42, 1.0, vig);
 
-  // Vignette for crisp foreground readability
-  float vig = smoothstep(1.35, 0.25, length(uv - 0.5));
-  col *= mix(0.45, 1.0, vig);
-
-  outColor = vec4(col, 1.0);
+  outColor = vec4(vec3(lum), 1.0);
 }
 `;
 
@@ -135,15 +133,23 @@ export function LiquidSilkCanvas() {
     const resLoc = gl.getUniformLocation(program, "u_resolution");
     const timeLoc = gl.getUniformLocation(program, "u_time");
     const mouseLoc = gl.getUniformLocation(program, "u_mouse");
+    const scrollLoc = gl.getUniformLocation(program, "u_scroll");
 
     let mouseX = 0.5;
     let mouseY = 0.5;
     let targetX = 0.5;
     let targetY = 0.5;
+    let scrollVal = 0;
+    let targetScroll = 0;
 
     const onPointerMove = (e: PointerEvent) => {
       targetX = e.clientX / Math.max(1, window.innerWidth);
       targetY = 1.0 - e.clientY / Math.max(1, window.innerHeight);
+    };
+
+    const onScroll = () => {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      targetScroll = window.scrollY / maxScroll;
     };
 
     const resize = () => {
@@ -154,18 +160,22 @@ export function LiquidSilkCanvas() {
     };
 
     resize();
+    onScroll();
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     let rafId = 0;
     const start = performance.now();
     const render = (now: number) => {
-      mouseX += (targetX - mouseX) * 0.04;
-      mouseY += (targetY - mouseY) * 0.04;
+      mouseX += (targetX - mouseX) * 0.045;
+      mouseY += (targetY - mouseY) * 0.045;
+      scrollVal += (targetScroll - scrollVal) * 0.06;
       gl.useProgram(program);
       gl.uniform2f(resLoc, canvas.width, canvas.height);
       gl.uniform1f(timeLoc, (now - start) / 1000);
       gl.uniform2f(mouseLoc, mouseX, mouseY);
+      gl.uniform1f(scrollLoc, scrollVal);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       rafId = requestAnimationFrame(render);
     };
@@ -175,6 +185,7 @@ export function LiquidSilkCanvas() {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("scroll", onScroll);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
@@ -186,7 +197,7 @@ export function LiquidSilkCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 h-full w-full bg-[#06080b]"
+      className="pointer-events-none fixed inset-0 -z-10 h-full w-full bg-black"
     />
   );
 }
