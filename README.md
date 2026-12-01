@@ -70,11 +70,11 @@
 <div align="center">
 <table border="0" cellpadding="6" style="width: 100%; border-collapse: collapse; margin: 0 auto;">
 <tr>
-<td width="20%" align="center" style="border: none;"><img src="assets/screenshots/1_home.png" width="100%" alt="Home &amp; Tools" /></td>
-<td width="20%" align="center" style="border: none;"><img src="assets/screenshots/2_search.png" width="100%" alt="Quick Search" /></td>
-<td width="20%" align="center" style="border: none;"><img src="assets/screenshots/3_float.png" width="100%" alt="Floating Pills &amp; Widget" /></td>
-<td width="20%" align="center" style="border: none;"><img src="assets/screenshots/4_settings.png" width="100%" alt="Settings &amp; Languages" /></td>
-<td width="20%" align="center" style="border: none;"><img src="assets/screenshots/5_onboarding.png" width="100%" alt="Onboarding" /></td>
+<td width="20%" align="center" style="border: none;"><img src="assets/screenshots/1_onboarding.png" width="100%" alt="Onboarding" /></td>
+<td width="20%" align="center" style="border: none;"><img src="assets/screenshots/2_home.png" width="100%" alt="Home &amp; Tools" /></td>
+<td width="20%" align="center" style="border: none;"><img src="assets/screenshots/3_settings.png" width="100%" alt="Settings &amp; Languages" /></td>
+<td width="20%" align="center" style="border: none;"><img src="assets/screenshots/4_float.png" width="100%" alt="Floating Pills" /></td>
+<td width="20%" align="center" style="border: none;"><img src="assets/screenshots/5_search.png" width="100%" alt="Quick Search" /></td>
 </tr>
 </table>
 </div>
