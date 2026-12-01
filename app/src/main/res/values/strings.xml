@@ -144,15 +144,31 @@
     <string name="quick_chat_paste">Paste</string>
 
     <!-- QR Scanner -->
-    <string name="scan_qr_title">Scan QR</string>
-    <string name="scan_qr_subtitle">UPI codes, links, or text</string>
+    <string name="scan_qr_title">Scan QR &amp; Barcode</string>
+    <string name="scan_qr_subtitle">UPI, links, Wi-Fi &amp; barcodes</string>
+    <string name="scan_qr_hint">Point at any QR code or barcode</string>
     <string name="scan_qr_camera_needed">Camera permission is needed to scan QR codes</string>
     <string name="scan_qr_allow_camera">Allow Camera</string>
     <string name="scan_qr_pay_upi">Pay with UPI App</string>
     <string name="scan_qr_open_link">Open Link</string>
+    <string name="scan_qr_call">Call Number</string>
+    <string name="scan_qr_copy_wifi">Copy Wi-Fi Password</string>
+    <string name="scan_qr_search_web">Search Web</string>
     <string name="scan_qr_copy">Copy</string>
     <string name="scan_qr_copied">Copied to clipboard</string>
     <string name="scan_qr_again">Scan Again</string>
+
+    <!-- Text Menu Settings -->
+    <string name="text_menu_sheet_title">Text Menu Controls</string>
+    <string name="text_menu_sheet_sub">Choose what QuickDash handles from selected text</string>
+    <string name="text_menu_row_title">Text Menu Actions</string>
+    <string name="text_menu_row_sub">Choose Quick Chat, UPI, or Web actions</string>
+    <string name="text_menu_quick_chat_title">Quick Chat</string>
+    <string name="text_menu_quick_chat_sub">Open selected numbers &amp; @usernames in chat</string>
+    <string name="text_menu_quick_pay_title">Quick Pay (UPI)</string>
+    <string name="text_menu_quick_pay_sub">Pay selected UPI IDs directly</string>
+    <string name="text_menu_web_search_title">Web Search</string>
+    <string name="text_menu_web_search_sub">Search other selected text in browser</string>
 
     <!-- Backup & Restore -->
     <string name="settings_backup_header">BACKUP &amp; RESTORE</string>
