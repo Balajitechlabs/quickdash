@@ -315,6 +315,7 @@ class MainActivity : ComponentActivity() {
                                                             scope.launch { store.setShakeIntensity(intensity) }
                                                         },
                                                         hasUpdateAvailable = updateInfo?.isUpdateAvailable == true,
+                                                        isDevBuild = updateInfo?.isDevBuild == true,
                                                         onOpenUpdateSheet = {
                                                             showUpdateSheet = true
                                                             runUpdateCheck(manual = true)

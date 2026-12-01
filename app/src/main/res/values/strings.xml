@@ -291,4 +291,6 @@
     <string name="update_view_github">View on GitHub</string>
     <string name="update_install_perm_needed">Allow \"Install unknown apps\" to continue</string>
     <string name="update_download_failed">Download failed</string>
+    <string name="update_dev_build_title">Dev Build Detected</string>
+    <string name="update_dev_build_sub">Installed v%1$s is newer than latest public release v%2$s</string>
 </resources>

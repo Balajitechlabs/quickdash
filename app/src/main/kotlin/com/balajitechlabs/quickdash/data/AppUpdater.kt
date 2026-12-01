@@ -21,6 +21,7 @@ data class UpdateInfo(
     val releaseUrl: String,
     val isPreRelease: Boolean,
     val isUpdateAvailable: Boolean,
+    val isDevBuild: Boolean = false,
 )
 
 object AppUpdater {
@@ -104,7 +105,9 @@ object AppUpdater {
             val isPreRelease = releaseObj.optBoolean("prerelease", false)
             val assets = releaseObj.optJSONArray("assets")
             val downloadUrl = pickBestApkUrl(assets)
-            val hasUpdate = compareVersions(latestVersion, cleanVersion(currentVersion)) > 0
+            val cmp = compareVersions(latestVersion, cleanVersion(currentVersion))
+            val hasUpdate = cmp > 0
+            val isDevBuild = cmp < 0
 
             UpdateInfo(
                 versionName = latestVersion,
@@ -113,6 +116,7 @@ object AppUpdater {
                 releaseUrl = releaseUrl,
                 isPreRelease = isPreRelease,
                 isUpdateAvailable = hasUpdate,
+                isDevBuild = isDevBuild,
             )
         } catch (_: Exception) {
             null

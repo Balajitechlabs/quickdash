@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -163,7 +164,11 @@ fun UpdateSheet(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
-                color = scheme.surfaceContainerHigh,
+                color = if (!isChecking && updateInfo?.isDevBuild == true) {
+                    scheme.errorContainer
+                } else {
+                    scheme.surfaceContainerHigh
+                },
             ) {
                 Column(
                     modifier = Modifier
@@ -227,6 +232,37 @@ fun UpdateSheet(
                                         .heightIn(max = 180.dp)
                                         .verticalScroll(rememberScrollState()),
                                 )
+                            }
+                        }
+
+                        updateInfo.isDevBuild -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Warning,
+                                    contentDescription = null,
+                                    tint = scheme.onErrorContainer,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                                Column {
+                                    Text(
+                                        text = stringResource(R.string.update_dev_build_title),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = scheme.onErrorContainer,
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            R.string.update_dev_build_sub,
+                                            BuildConfig.VERSION_NAME,
+                                            updateInfo.versionName,
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = scheme.onErrorContainer.copy(alpha = 0.88f),
+                                    )
+                                }
                             }
                         }
 

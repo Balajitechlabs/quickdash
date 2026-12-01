@@ -91,6 +91,7 @@ fun HomeScreen(
     onToggleShakeTrigger: (Boolean) -> Unit,
     onChangeShakeIntensity: (Float) -> Unit,
     hasUpdateAvailable: Boolean = false,
+    isDevBuild: Boolean = false,
     onOpenUpdateSheet: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -173,8 +174,16 @@ fun HomeScreen(
                             },
                             shape = CircleShape,
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = if (hasUpdateAvailable) scheme.primary else scheme.surfaceContainerHighest,
-                                contentColor = if (hasUpdateAvailable) scheme.onPrimary else scheme.onSurfaceVariant,
+                                containerColor = when {
+                                    hasUpdateAvailable -> scheme.primary
+                                    isDevBuild -> scheme.errorContainer
+                                    else -> scheme.surfaceContainerHighest
+                                },
+                                contentColor = when {
+                                    hasUpdateAvailable -> scheme.onPrimary
+                                    isDevBuild -> scheme.onErrorContainer
+                                    else -> scheme.onSurfaceVariant
+                                },
                             ),
                             modifier = Modifier.size(40.dp),
                         ) {
