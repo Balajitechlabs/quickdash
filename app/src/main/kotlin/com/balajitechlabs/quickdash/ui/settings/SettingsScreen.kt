@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -69,6 +70,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -294,8 +296,16 @@ fun SettingsScreen(
 
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(listState.firstVisibleItemIndex, aboutMeRevealed) {
+        if (aboutMeRevealed && listState.firstVisibleItemIndex <= 2 && !showAboutMeSheet) {
+            aboutMeRevealed = false
+        }
+    }
 
     LazyColumn(
+        state = listState,
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(bottomOverscrollConnection),
@@ -574,7 +584,10 @@ fun SettingsScreen(
     if (showAboutMeSheet) {
         AboutMeSheet(
             hazeState = hazeState,
-            onDismiss = { showAboutMeSheet = false },
+            onDismiss = {
+                showAboutMeSheet = false
+                aboutMeRevealed = false
+            },
         )
     }
 }
