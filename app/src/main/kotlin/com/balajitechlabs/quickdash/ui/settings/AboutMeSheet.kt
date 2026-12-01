@@ -92,6 +92,7 @@ import androidx.compose.ui.unit.sp
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
+import com.balajitechlabs.quickdash.ui.components.sheetLiquidRipple
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashEntryRipple
 import com.balajitechlabs.quickdash.ui.components.liquidTapGlow
@@ -394,7 +395,8 @@ fun AboutMeSheet(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.8f),
+                .fillMaxHeight(0.8f)
+                .sheetLiquidRipple(),
         ) {
             QuickDashEntryRipple(originFromBottom = false)
 

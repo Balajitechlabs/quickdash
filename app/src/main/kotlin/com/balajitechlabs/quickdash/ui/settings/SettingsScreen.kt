@@ -103,6 +103,7 @@ import com.balajitechlabs.quickdash.BuildConfig
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
+import com.balajitechlabs.quickdash.ui.components.AppRipple
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashSwitchItemCard
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
@@ -447,7 +448,10 @@ fun SettingsScreen(
                         badgeIcon = Icons.Rounded.TextFields,
                         badgeColors = extras.badgeMint,
                         checked = "Native" in prefs.selectedTriggers,
-                        onCheckedChange = { onToggleTrigger("Native") },
+                        onCheckedChange = {
+                            AppRipple.fire()
+                            onToggleTrigger("Native")
+                        },
                     )
                     if ("Native" in prefs.selectedTriggers) {
                         SegmentedItemCard(

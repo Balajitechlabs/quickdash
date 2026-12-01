@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.sp
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.overlay.QuickDashOverlayController
+import com.balajitechlabs.quickdash.ui.components.AppRipple
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
@@ -170,6 +171,7 @@ fun HomeScreen(
                         FilledTonalIconButton(
                             onClick = {
                                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                AppRipple.fire()
                                 onOpenUpdateSheet()
                             },
                             shape = CircleShape,
@@ -277,6 +279,7 @@ fun HomeScreen(
                     },
                     onToggle = { enabled ->
                         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        AppRipple.fire()
                         onToggleQuickPay(enabled)
                         edgeFeedback(
                             context.getString(R.string.home_quick_pay_title),
@@ -305,6 +308,7 @@ fun HomeScreen(
                     },
                     onToggle = { enabled ->
                         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        AppRipple.fire()
                         onToggleQuickChat(enabled)
                         edgeFeedback(
                             context.getString(R.string.home_quick_chat_title),

@@ -40,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import com.balajitechlabs.quickdash.BuildConfig
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
+import com.balajitechlabs.quickdash.ui.components.SheetRipple
+import com.balajitechlabs.quickdash.ui.components.rememberRippleOrigin
+import com.balajitechlabs.quickdash.ui.components.sheetLiquidRipple
 
 private const val GITHUB_NEW_ISSUE_URL = "https://github.com/Balajitechlabs/quickdash/issues/new"
 
@@ -73,6 +76,7 @@ fun FeedbackSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .sheetLiquidRipple()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .imePadding()
@@ -93,13 +97,16 @@ fun FeedbackSheet(
                     false to stringResource(R.string.feedback_type_feature),
                 )
                 options.forEachIndexed { index, (bugFlag, label) ->
+                    val (getOrigin, originTracker) = rememberRippleOrigin()
                     SegmentedButton(
                         selected = isBug == bugFlag,
                         onClick = {
                             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            SheetRipple.fire(getOrigin())
                             isBug = bugFlag
                         },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                        modifier = originTracker,
                     ) {
                         Text(label)
                     }

@@ -10,21 +10,28 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,7 +42,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -111,6 +120,7 @@ class MainActivity : ComponentActivity() {
             val prefs by store.prefsFlow.collectAsStateWithLifecycle(initialValue = QuickDashPrefs())
             val scope = rememberCoroutineScope()
             var destination by remember { mutableStateOf(AppDestination.MAIN) }
+            var showLaunchReveal by remember { mutableStateOf(true) }
             var showUpdateSheet by remember { mutableStateOf(false) }
             var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
             var isCheckingUpdate by remember { mutableStateOf(false) }
@@ -429,9 +439,75 @@ class MainActivity : ComponentActivity() {
                         }
 
                         EdgeNotificationOverlay(banner = activeBanner)
+
+                        if (prefs.onboardingCompleted && showLaunchReveal) {
+                            LaunchIconReveal(
+                                onFinished = { showLaunchReveal = false },
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LaunchIconReveal(
+    onFinished: () -> Unit,
+) {
+    val iconScale = remember { Animatable(0.65f) }
+    val overlayAlpha = remember { Animatable(1f) }
+    val scheme = MaterialTheme.colorScheme
+
+    LaunchedEffect(Unit) {
+        iconScale.animateTo(
+            targetValue = 1.0f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        delay(170)
+        AppRipple.fire()
+        delay(80)
+        overlayAlpha.animateTo(
+            targetValue = 0f,
+            animationSpec = tween(durationMillis = 280, easing = SmoothEase),
+        )
+        onFinished()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer { alpha = overlayAlpha.value }
+            .background(scheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(96.dp)
+                .graphicsLayer {
+                    scaleX = iconScale.value
+                    scaleY = iconScale.value
+                }
+                .clip(RoundedCornerShape(28.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_background),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+            )
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
+                contentDescription = null,
+                modifier = Modifier.size(116.dp),
+            )
         }
     }
 }

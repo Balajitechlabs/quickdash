@@ -40,6 +40,7 @@ import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashSwitchItemCard
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
+import com.balajitechlabs.quickdash.ui.components.sheetLiquidRipple
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.util.PermissionUtils
@@ -80,6 +81,7 @@ fun ShortcutTriggersSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .sheetLiquidRipple()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp)

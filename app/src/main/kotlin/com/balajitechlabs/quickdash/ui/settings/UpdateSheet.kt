@@ -59,6 +59,9 @@ import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.AppUpdater
 import com.balajitechlabs.quickdash.data.UpdateInfo
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
+import com.balajitechlabs.quickdash.ui.components.SheetRipple
+import com.balajitechlabs.quickdash.ui.components.rememberRippleOrigin
+import com.balajitechlabs.quickdash.ui.components.sheetLiquidRipple
 import com.balajitechlabs.quickdash.util.PermissionUtils
 import kotlinx.coroutines.launch
 
@@ -90,6 +93,7 @@ fun UpdateSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .sheetLiquidRipple()
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
@@ -134,15 +138,19 @@ fun UpdateSheet(
                     color = scheme.primary,
                 )
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    val (getStableOrigin, stableTracker) = rememberRippleOrigin()
+                    val (getPreOrigin, preTracker) = rememberRippleOrigin()
                     SegmentedButton(
                         selected = !preReleaseEnabled,
                         onClick = {
                             if (preReleaseEnabled && !isDownloading) {
                                 view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                SheetRipple.fire(getStableOrigin())
                                 onTogglePreRelease(false)
                             }
                         },
                         shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                        modifier = stableTracker,
                     ) {
                         Text(stringResource(R.string.update_channel_stable))
                     }
@@ -151,10 +159,12 @@ fun UpdateSheet(
                         onClick = {
                             if (!preReleaseEnabled && !isDownloading) {
                                 view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                SheetRipple.fire(getPreOrigin())
                                 onTogglePreRelease(true)
                             }
                         },
                         shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                        modifier = preTracker,
                     ) {
                         Text(stringResource(R.string.update_channel_prerelease))
                     }

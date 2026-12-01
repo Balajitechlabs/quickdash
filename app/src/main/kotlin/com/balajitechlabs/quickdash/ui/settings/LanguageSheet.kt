@@ -35,6 +35,9 @@ import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.AppLanguageManager
 import com.balajitechlabs.quickdash.data.AppLanguageOption
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
+import com.balajitechlabs.quickdash.ui.components.SheetRipple
+import com.balajitechlabs.quickdash.ui.components.rememberRippleOrigin
+import com.balajitechlabs.quickdash.ui.components.sheetLiquidRipple
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +59,7 @@ fun LanguageSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .sheetLiquidRipple()
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
@@ -103,11 +107,14 @@ fun LanguageSheet(
                     key = { it.tag.ifEmpty { "system" } },
                 ) { option ->
                     val selected = option.tag.equals(currentTag, ignoreCase = true)
+                    val (getOrigin, originTracker) = rememberRippleOrigin()
                     LanguageOptionRow(
                         option = option,
                         selected = selected,
+                        modifier = originTracker,
                         onClick = {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            SheetRipple.fire(getOrigin())
                             edgeFeedback(
                                 context.getString(R.string.language_changed),
                                 option.nativeName,
@@ -129,12 +136,13 @@ fun LanguageSheet(
 private fun LanguageOptionRow(
     option: AppLanguageOption,
     selected: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         color = if (selected) scheme.primaryContainer else scheme.surfaceContainerHigh,
     ) {

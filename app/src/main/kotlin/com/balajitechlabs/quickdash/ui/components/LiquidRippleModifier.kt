@@ -161,6 +161,27 @@ object AppRipple {
 }
 
 /**
+ * Dedicated ripple channel for [ModalBottomSheet]s, which live in their own Dialog window
+ * above the Activity root. Applying [sheetLiquidRipple] inside a sheet ensures the ripple
+ * renders on top of the sheet itself rather than on the background behind it.
+ */
+object SheetRipple {
+    var trigger by mutableIntStateOf(0)
+        private set
+    var origin by mutableStateOf(Offset.Zero)
+        private set
+
+    fun fire(at: Offset = Offset.Zero) {
+        origin = at
+        trigger++
+    }
+}
+
+fun Modifier.sheetLiquidRipple(): Modifier = composed {
+    liquidRipple(trigger = SheetRipple.trigger, origin = SheetRipple.origin)
+}
+
+/**
  * Tracks a composable's center in root coordinates so [AppRipple.fire]
  * radiates directly out from the tapped button or swatch.
  */
