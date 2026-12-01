@@ -109,6 +109,7 @@ import com.balajitechlabs.quickdash.data.ThemeSettingsStore
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashAuroraVeil
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.tools.buildUpiUri
+import com.balajitechlabs.quickdash.ui.tools.filterQuickChatHandleInput
 import com.balajitechlabs.quickdash.ui.tools.generateQrBitmap
 import com.balajitechlabs.quickdash.ui.tools.isQuickChatAppInstalled
 import com.balajitechlabs.quickdash.ui.tools.openQuickChat
@@ -635,6 +636,7 @@ private fun QuickChatFloatCard(
                         onClick = {
                             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                             selectedApp = app
+                            handleText = filterQuickChatHandleInput(app, handleText)
                         },
                         shape = CircleShape,
                         colors = FilterChipDefaults.filterChipColors(
@@ -692,7 +694,7 @@ private fun QuickChatFloatCard(
             val showCountryPrefix = isPhoneApp && !handleText.trimStart().startsWith("+")
             OutlinedTextField(
                 value = handleText,
-                onValueChange = { handleText = it },
+                onValueChange = { handleText = filterQuickChatHandleInput(selectedApp, it) },
                 label = { Text(handleLabel) },
                 prefix = if (showCountryPrefix) {
                     { Text("${prefs.quickChatCountryCode} ") }
@@ -700,27 +702,42 @@ private fun QuickChatFloatCard(
                     null
                 },
                 trailingIcon = {
-                    TextButton(
-                        onClick = {
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            val clip = context.getSystemService(ClipboardManager::class.java)
-                                ?.primaryClip
-                                ?.takeIf { it.itemCount > 0 }
-                                ?.getItemAt(0)
-                                ?.coerceToText(context)
-                                ?.toString()
-                                ?.trim()
-                            if (!clip.isNullOrBlank()) {
-                                handleText = clip
-                            }
-                        },
-                    ) {
-                        Text(stringResource(R.string.quick_chat_paste))
+                    if (handleText.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                handleText = ""
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    } else {
+                        TextButton(
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                val clip = context.getSystemService(ClipboardManager::class.java)
+                                    ?.primaryClip
+                                    ?.takeIf { it.itemCount > 0 }
+                                    ?.getItemAt(0)
+                                    ?.coerceToText(context)
+                                    ?.toString()
+                                    ?.trim()
+                                if (!clip.isNullOrBlank()) {
+                                    handleText = filterQuickChatHandleInput(selectedApp, clip)
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.quick_chat_paste))
+                        }
                     }
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
-                    keyboardType = if (isPhoneApp) KeyboardType.Phone else KeyboardType.Text,
+                    keyboardType = if (isPhoneApp) KeyboardType.Phone else KeyboardType.Ascii,
                 ),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
