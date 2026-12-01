@@ -362,4 +362,12 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    private fun handleProcessTextIntent(intent: Intent?): Boolean {
+        if (intent?.action != Intent.ACTION_PROCESS_TEXT) return false
+        val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.trim().orEmpty()
+        if (text.isBlank() || !Settings.canDrawOverlays(this)) return false
+        QuickDashOverlayController.showQuickChat(this, text)
+        return true
+    }
 }
