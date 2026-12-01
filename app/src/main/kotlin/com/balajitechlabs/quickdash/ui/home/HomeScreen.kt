@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.QrCode2
@@ -75,6 +76,8 @@ fun HomeScreen(
     hazeState: HazeState,
     onOpenQuickPay: () -> Unit,
     onToggleQuickPay: (Boolean) -> Unit,
+    onOpenQuickChat: () -> Unit,
+    onToggleQuickChat: (Boolean) -> Unit,
     onToggleVolumeUpDoublePress: (Boolean) -> Unit,
     onToggleVolumeDownDoublePress: (Boolean) -> Unit,
     onToggleVolumeKeepNativeUi: (Boolean) -> Unit,
@@ -228,93 +231,61 @@ fun HomeScreen(
                     color = scheme.primary,
                 )
                 Spacer(Modifier.height(8.dp))
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .clickable {
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            onOpenQuickPay()
-                        },
-                    shape = RoundedCornerShape(24.dp),
-                    color = scheme.surfaceContainerHigh,
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(extras.badgeMint.container),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.QrCode2,
-                                    contentDescription = null,
-                                    tint = extras.badgeMint.content,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(R.string.home_quick_pay_title),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = scheme.onSurface,
-                                )
-                                Text(
-                                    text = stringResource(R.string.home_quick_pay_sub),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = scheme.onSurfaceVariant,
-                                )
-                            }
-                            Switch(
-                                checked = prefs.quickPayEnabled,
-                                onCheckedChange = { enabled ->
-                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                    onToggleQuickPay(enabled)
-                                    edgeFeedback(
-                                        context.getString(R.string.home_quick_pay_title),
-                                        context.getString(R.string.home_quick_pay_sub),
-                                        "QP",
-                                        enabled,
-                                    )
-                                },
-                            )
-                        }
-                        HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.45f))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            val profileCount = prefs.quickPayProfiles.size
-                            Text(
-                                text = if (profileCount > 0) {
-                                    stringResource(R.string.home_quick_pay_manage, profileCount)
-                                } else {
-                                    stringResource(R.string.home_quick_pay_configure)
-                                },
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = scheme.primary,
-                            )
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
-                                contentDescription = "Open Quick Pay settings",
-                                tint = scheme.primary,
-                                modifier = Modifier.size(13.dp),
-                            )
-                        }
-                    }
-                }
+                HomeToolCard(
+                    title = stringResource(R.string.home_quick_pay_title),
+                    subtitle = stringResource(R.string.home_quick_pay_sub),
+                    footerText = if (prefs.quickPayProfiles.isNotEmpty()) {
+                        stringResource(R.string.home_quick_pay_manage, prefs.quickPayProfiles.size)
+                    } else {
+                        stringResource(R.string.home_quick_pay_configure)
+                    },
+                    icon = Icons.Rounded.QrCode2,
+                    badgeContainer = extras.badgeMint.container,
+                    badgeContent = extras.badgeMint.content,
+                    enabled = prefs.quickPayEnabled,
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onOpenQuickPay()
+                    },
+                    onToggle = { enabled ->
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onToggleQuickPay(enabled)
+                        edgeFeedback(
+                            context.getString(R.string.home_quick_pay_title),
+                            context.getString(R.string.home_quick_pay_sub),
+                            "QP",
+                            enabled,
+                        )
+                    },
+                )
+                Spacer(Modifier.height(12.dp))
+                HomeToolCard(
+                    title = stringResource(R.string.home_quick_chat_title),
+                    subtitle = stringResource(R.string.home_quick_chat_sub),
+                    footerText = if (prefs.quickChatContacts.isNotEmpty()) {
+                        stringResource(R.string.home_quick_chat_manage, prefs.quickChatContacts.size)
+                    } else {
+                        stringResource(R.string.home_quick_chat_configure)
+                    },
+                    icon = Icons.AutoMirrored.Rounded.Chat,
+                    badgeContainer = extras.badgeSky.container,
+                    badgeContent = extras.badgeSky.content,
+                    enabled = prefs.quickChatEnabled,
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onOpenQuickChat()
+                    },
+                    onToggle = { enabled ->
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onToggleQuickChat(enabled)
+                        edgeFeedback(
+                            context.getString(R.string.home_quick_chat_title),
+                            context.getString(R.string.home_quick_chat_sub),
+                            "QC",
+                            enabled,
+                        )
+                    },
+                )
             }
         }
     }
@@ -368,5 +339,90 @@ fun HomeScreen(
             onToggleShake = onToggleShakeTrigger,
             onChangeShakeIntensity = onChangeShakeIntensity,
         )
+    }
+}
+
+@Composable
+private fun HomeToolCard(
+    title: String,
+    subtitle: String,
+    footerText: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    badgeContainer: androidx.compose.ui.graphics.Color,
+    badgeContent: androidx.compose.ui.graphics.Color,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    onToggle: (Boolean) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(24.dp),
+        color = scheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(badgeContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = badgeContent,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = scheme.onSurface,
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = onToggle,
+                )
+            }
+            HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.45f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = footerText,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = scheme.primary,
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                    contentDescription = null,
+                    tint = scheme.primary,
+                    modifier = Modifier.size(13.dp),
+                )
+            }
+        }
     }
 }

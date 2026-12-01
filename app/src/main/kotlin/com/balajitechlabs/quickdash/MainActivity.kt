@@ -59,6 +59,7 @@ import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.QuickTileScreen
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
+import com.balajitechlabs.quickdash.ui.tools.QuickChatScreen
 import com.balajitechlabs.quickdash.ui.tools.QuickPayScreen
 import kotlin.math.abs
 import dev.chrisbanes.haze.HazeState
@@ -72,6 +73,7 @@ private enum class AppDestination {
     MAIN,
     APPEARANCE,
     QUICK_PAY,
+    QUICK_CHAT,
     QUICK_TILE,
 }
 
@@ -229,6 +231,12 @@ class MainActivity : ComponentActivity() {
                                                         onToggleQuickPay = { enabled ->
                                                             scope.launch { store.setQuickPayEnabled(enabled) }
                                                         },
+                                                        onOpenQuickChat = {
+                                                            destination = AppDestination.QUICK_CHAT
+                                                        },
+                                                        onToggleQuickChat = { enabled ->
+                                                            scope.launch { store.setQuickChatEnabled(enabled) }
+                                                        },
                                                         onToggleVolumeUpDoublePress = { enabled ->
                                                             scope.launch { store.setVolumeUpDoublePressEnabled(enabled) }
                                                         },
@@ -294,6 +302,15 @@ class MainActivity : ComponentActivity() {
                                                     scope.launch { store.deleteQuickPayProfile(id) }
                                                 },
                                             )
+                                            AppDestination.QUICK_CHAT -> QuickChatScreen(
+                                                prefs = prefs,
+                                                hazeState = hazeState,
+                                                onToggleEnabled = { enabled -> scope.launch { store.setQuickChatEnabled(enabled) } },
+                                                onSelectDefaultApp = { app -> scope.launch { store.setQuickChatDefaultApp(app) } },
+                                                onSaveCountryCode = { code -> scope.launch { store.setQuickChatCountryCode(code) } },
+                                                onSaveContact = { contact -> scope.launch { store.upsertQuickChatContact(contact) } },
+                                                onDeleteContact = { id -> scope.launch { store.deleteQuickChatContact(id) } },
+                                            )
                                             AppDestination.QUICK_TILE -> QuickTileScreen(
                                                 prefs = prefs,
                                                 hazeState = hazeState,
@@ -321,6 +338,7 @@ class MainActivity : ComponentActivity() {
                                     deepTitle = when (destination) {
                                         AppDestination.APPEARANCE -> "Appearance"
                                         AppDestination.QUICK_PAY -> "Quick Pay"
+                                        AppDestination.QUICK_CHAT -> "Quick Chat"
                                         AppDestination.QUICK_TILE -> "Quick Tile"
                                         AppDestination.MAIN -> ""
                                     },
