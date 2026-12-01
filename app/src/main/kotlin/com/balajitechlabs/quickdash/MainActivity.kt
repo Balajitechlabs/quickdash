@@ -1,7 +1,9 @@
 package com.balajitechlabs.quickdash
 
 import android.graphics.Color as AndroidColor
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -43,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
+import com.balajitechlabs.quickdash.overlay.QuickDashOverlayController
 import com.balajitechlabs.quickdash.ui.components.AppRipple
 import com.balajitechlabs.quickdash.ui.components.EdgeEffectStyle
 import com.balajitechlabs.quickdash.ui.components.EdgeNotificationBanner
@@ -80,6 +83,11 @@ private enum class AppDestination {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (handleProcessTextIntent(intent)) {
+            finish()
+            return
+        }
 
         val store = ThemeSettingsStore(applicationContext)
 
