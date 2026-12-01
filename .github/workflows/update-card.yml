@@ -1,0 +1,74 @@
+name: Update README Card
+
+on:
+  push:
+    branches: [master]
+  watch:
+    types: [started]
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update card_quickdash_top.svg stats
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          from datetime import datetime, timezone
+
+          repo = os.environ["REPO"]
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}",
+              headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "QuickDash-Card-Updater",
+              },
+          )
+          with urllib.request.urlopen(req) as resp:
+              data = json.loads(resp.read().decode())
+
+          stars = str(data.get("stargazers_count", 0))
+          forks = str(data.get("forks_count", 0))
+          pushed_at = datetime.fromisoformat(data["pushed_at"].replace("Z", "+00:00"))
+          delta = datetime.now(timezone.utc) - pushed_at
+          hours = int(delta.total_seconds() // 3600)
+          if hours < 1:
+              ago = "now"
+          elif hours < 24:
+              ago = f"{hours}h ago"
+          else:
+              ago = f"{delta.days}d ago"
+
+          path = "assets/card_quickdash_top.svg"
+          with open(path, "r", encoding="utf-8") as f:
+              svg = f.read()
+
+          svg = re.sub(r'(<text id="card-commit"[^>]*>)[^<]*(</text>)', rf"\g<1>{ago}\g<2>", svg)
+          svg = re.sub(r'(<text id="card-stars"[^>]*>)[^<]*(</text>)', rf"\g<1>{stars}\g<2>", svg)
+          svg = re.sub(r'(<text id="card-forks"[^>]*>)[^<]*(</text>)', rf"\g<1>{forks}\g<2>", svg)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(svg)
+          PY
+
+      - name: Commit updated card
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/card_quickdash_top.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(readme): update card stats [skip ci]"
+            git push
+          fi

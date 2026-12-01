@@ -23,7 +23,7 @@
 <table border="0" cellpadding="0" cellspacing="0" width="480" style="max-width: 100%; border-collapse: collapse; margin: 0 auto;">
 <tr>
 <td colspan="3" align="center" style="border: none; padding: 0;">
-<a href="https://github.com/Balajitechlabs/quickdash"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/card_quickdash_top.svg" width="100%" style="display: block;" alt="QuickDash Card" /></a>
+<a href="https://github.com/Balajitechlabs/quickdash"><img src="assets/card_quickdash_top.svg" width="100%" style="display: block;" alt="QuickDash Card" /></a>
 </td>
 </tr>
 <tr>
