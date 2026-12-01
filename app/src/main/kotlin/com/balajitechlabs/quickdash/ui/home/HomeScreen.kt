@@ -31,10 +31,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Wifi
@@ -442,6 +448,102 @@ fun HomeScreen(
                                 context.getString(R.string.soon_raycast_title),
                                 context.getString(R.string.soon_raycast_sub),
                                 "RC",
+                                true,
+                            )
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.soon_url_shortener_title),
+                        subtitle = stringResource(R.string.soon_url_shortener_sub),
+                        badgeLabel = "US",
+                        badgeIcon = Icons.Rounded.Link,
+                        badgeColors = extras.badgeSky,
+                        trailingText = soonBadge,
+                        onClick = {
+                            edgeFeedback(
+                                context.getString(R.string.soon_url_shortener_title),
+                                context.getString(R.string.soon_url_shortener_sub),
+                                "US",
+                                true,
+                            )
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.soon_downloader_title),
+                        subtitle = stringResource(R.string.soon_downloader_sub),
+                        badgeLabel = "DL",
+                        badgeIcon = Icons.Rounded.Download,
+                        badgeColors = extras.badgeMint,
+                        trailingText = soonBadge,
+                        onClick = {
+                            edgeFeedback(
+                                context.getString(R.string.soon_downloader_title),
+                                context.getString(R.string.soon_downloader_sub),
+                                "DL",
+                                true,
+                            )
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.soon_clipboard_title),
+                        subtitle = stringResource(R.string.soon_clipboard_sub),
+                        badgeLabel = "CB",
+                        badgeIcon = Icons.Rounded.ContentPaste,
+                        badgeColors = extras.badgeAmber,
+                        trailingText = soonBadge,
+                        onClick = {
+                            edgeFeedback(
+                                context.getString(R.string.soon_clipboard_title),
+                                context.getString(R.string.soon_clipboard_sub),
+                                "CB",
+                                true,
+                            )
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.soon_applock_title),
+                        subtitle = stringResource(R.string.soon_applock_sub),
+                        badgeLabel = "AL",
+                        badgeIcon = Icons.Rounded.Lock,
+                        badgeColors = extras.badgeLavender,
+                        trailingText = soonBadge,
+                        onClick = {
+                            edgeFeedback(
+                                context.getString(R.string.soon_applock_title),
+                                context.getString(R.string.soon_applock_sub),
+                                "AL",
+                                true,
+                            )
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.soon_localdrop_title),
+                        subtitle = stringResource(R.string.soon_localdrop_sub),
+                        badgeLabel = "SD",
+                        badgeIcon = Icons.Rounded.Share,
+                        badgeColors = extras.badgeSky,
+                        trailingText = soonBadge,
+                        onClick = {
+                            edgeFeedback(
+                                context.getString(R.string.soon_localdrop_title),
+                                context.getString(R.string.soon_localdrop_sub),
+                                "SD",
+                                true,
+                            )
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.soon_macros_title),
+                        subtitle = stringResource(R.string.soon_macros_sub),
+                        badgeLabel = "AM",
+                        badgeIcon = Icons.Rounded.AutoAwesome,
+                        badgeColors = extras.badgeMint,
+                        trailingText = soonBadge,
+                        onClick = {
+                            edgeFeedback(
+                                context.getString(R.string.soon_macros_title),
+                                context.getString(R.string.soon_macros_sub),
+                                "AM",
                                 true,
                             )
                         },
