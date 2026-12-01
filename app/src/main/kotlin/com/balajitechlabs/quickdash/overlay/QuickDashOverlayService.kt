@@ -1,6 +1,7 @@
 package com.balajitechlabs.quickdash.overlay
 
 import android.app.Service
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.PixelFormat
@@ -64,6 +65,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,6 +110,7 @@ import com.balajitechlabs.quickdash.ui.components.kit.QuickDashAuroraVeil
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.tools.buildUpiUri
 import com.balajitechlabs.quickdash.ui.tools.generateQrBitmap
+import com.balajitechlabs.quickdash.ui.tools.isQuickChatAppInstalled
 import com.balajitechlabs.quickdash.ui.tools.openQuickChat
 import com.balajitechlabs.quickdash.ui.tools.shareQuickPayQr
 import com.balajitechlabs.quickdash.util.PermissionUtils
@@ -665,15 +668,52 @@ private fun QuickChatFloatCard(
                 }
             }
 
+            val appInstalled = remember(selectedApp) {
+                isQuickChatAppInstalled(context, selectedApp)
+            }
+            if (!appInstalled) {
+                Text(
+                    text = stringResource(R.string.quick_chat_not_installed, selectedApp.label),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.error,
+                )
+            }
+
             val handleLabel = when (selectedApp) {
                 QuickChatApp.WHATSAPP, QuickChatApp.SIGNAL -> stringResource(R.string.quick_chat_float_hint_phone)
                 QuickChatApp.TELEGRAM -> stringResource(R.string.quick_chat_float_hint_telegram)
                 QuickChatApp.MESSENGER -> stringResource(R.string.quick_chat_float_hint_messenger)
             }
+            val showCountryPrefix = (selectedApp == QuickChatApp.WHATSAPP || selectedApp == QuickChatApp.SIGNAL) &&
+                !handleText.trimStart().startsWith("+")
             OutlinedTextField(
                 value = handleText,
                 onValueChange = { handleText = it },
                 label = { Text(handleLabel) },
+                prefix = if (showCountryPrefix) {
+                    { Text("${prefs.quickChatCountryCode} ") }
+                } else {
+                    null
+                },
+                trailingIcon = {
+                    TextButton(
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            val clip = context.getSystemService(ClipboardManager::class.java)
+                                ?.primaryClip
+                                ?.takeIf { it.itemCount > 0 }
+                                ?.getItemAt(0)
+                                ?.coerceToText(context)
+                                ?.toString()
+                                ?.trim()
+                            if (!clip.isNullOrBlank()) {
+                                handleText = clip
+                            }
+                        },
+                    ) {
+                        Text(stringResource(R.string.quick_chat_paste))
+                    }
+                },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (selectedApp == QuickChatApp.WHATSAPP || selectedApp == QuickChatApp.SIGNAL) {
