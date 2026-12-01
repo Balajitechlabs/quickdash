@@ -253,27 +253,37 @@ fun AboutMeSettingsFooter(
                 modifier = Modifier
                     .size(92.dp)
                     .liquidTapGlow(pulseTrigger = ripplePulse, shape = cookieShape, glowColor = scheme.primary)
-                    .clip(cookieShape)
-                    .background(scheme.primaryContainer)
                     .clickable(onClick = triggerRevealOrOpen),
                 contentAlignment = Alignment.Center,
             ) {
+                // Rotating scalloped Cookie12Sided seal behind upright portrait
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(4.dp)
                         .graphicsLayer {
-                            rotationZ = if (revealed) 0f else recordRotation * 0.25f + (pullOffset.value * -0.5f)
+                            rotationZ = recordRotation * 0.45f + (pullOffset.value * -0.6f)
                         }
-                        .clip(cookieShape),
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.dev_avatar),
-                        contentDescription = stringResource(R.string.about_me_dev_name),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+                        .clip(cookieShape)
+                        .background(
+                            Brush.sweepGradient(
+                                colors = listOf(
+                                    scheme.primary,
+                                    scheme.tertiary,
+                                    scheme.primaryContainer,
+                                    scheme.primary,
+                                ),
+                            ),
+                        ),
+                )
+                Image(
+                    painter = painterResource(R.drawable.dev_avatar),
+                    contentDescription = stringResource(R.string.about_me_dev_name),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(6.dp)
+                        .clip(CircleShape),
+                )
             }
 
             AnimatedVisibility(
