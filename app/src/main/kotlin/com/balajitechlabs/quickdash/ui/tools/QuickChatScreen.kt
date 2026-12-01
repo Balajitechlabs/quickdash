@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Chat
@@ -59,6 +60,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.balajitechlabs.quickdash.R
@@ -421,6 +423,7 @@ fun QuickChatScreen(
                             onClick = {
                                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                 contactApp = app
+                                contactHandle = filterQuickChatHandleInput(app, contactHandle)
                             },
                             shape = CircleShape,
                             colors = FilterChipDefaults.filterChipColors(
@@ -439,10 +442,20 @@ fun QuickChatScreen(
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                val isPhoneContact = contactApp != QuickChatApp.TELEGRAM
                 OutlinedTextField(
                     value = contactHandle,
-                    onValueChange = { contactHandle = it },
-                    label = { Text(stringResource(R.string.quick_chat_handle_label)) },
+                    onValueChange = { contactHandle = filterQuickChatHandleInput(contactApp, it) },
+                    label = {
+                        Text(
+                            stringResource(
+                                if (isPhoneContact) R.string.quick_chat_float_hint_phone else R.string.quick_chat_float_hint_telegram,
+                            ),
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = if (isPhoneContact) KeyboardType.Phone else KeyboardType.Ascii,
+                    ),
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth(),
