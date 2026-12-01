@@ -6,6 +6,11 @@ import android.content.Intent
 import android.net.Uri
 import android.view.HapticFeedbackConstants
 import android.widget.Toast
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -63,6 +68,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -115,6 +121,17 @@ fun QuickSearchOverlayContent(
     var query by remember { mutableStateOf("") }
     var installedApps by remember { mutableStateOf<List<LaunchableApp>>(emptyList()) }
     val focusRequester = remember { FocusRequester() }
+    val enterProgress = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        enterProgress.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+        )
+    }
 
     LaunchedEffect(Unit) {
         installedApps = withContext(Dispatchers.IO) { loadLaunchableApps(context) }
@@ -328,13 +345,27 @@ fun QuickSearchOverlayContent(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .imePadding(),
+                .imePadding()
+                .graphicsLayer {
+                    val p = enterProgress.value
+                    alpha = p.coerceIn(0f, 1f)
+                    translationY = (1f - p) * 72f
+                    val s = 0.96f + (0.04f * p)
+                    scaleX = s
+                    scaleY = s
+                },
             verticalArrangement = Arrangement.Bottom,
         ) {
             LazyColumn(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .fillMaxWidth()
+                    .animateContentSize(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMedium,
+                        ),
+                    )
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 reverseLayout = true,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -347,7 +378,14 @@ fun QuickSearchOverlayContent(
                     }
                     Surface(
                         modifier = Modifier
-                            .animateItem()
+                            .animateItem(
+                                fadeInSpec = tween(180),
+                                placementSpec = spring(
+                                    dampingRatio = Spring.DampingRatioLowBouncy,
+                                    stiffness = Spring.StiffnessMediumLow,
+                                ),
+                                fadeOutSpec = tween(130),
+                            )
                             .widthIn(min = 210.dp, max = 300.dp)
                             .clip(CircleShape)
                             .clickable {
