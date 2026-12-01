@@ -55,6 +55,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -88,6 +89,7 @@ import com.balajitechlabs.quickdash.ui.components.kit.QuickDashEntryRipple
 import com.balajitechlabs.quickdash.ui.components.liquidTapGlow
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import dev.chrisbanes.haze.HazeState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val GITHUB_PROFILE_URL = "https://github.com/Balajitechlabs"
@@ -155,6 +157,10 @@ fun AboutMeSettingsFooter(
                 context.getString(R.string.about_me_monogram),
                 true,
             )
+            scope.launch {
+                delay(420)
+                onOpenAboutMe()
+            }
         } else {
             onOpenAboutMe()
         }
@@ -301,41 +307,29 @@ fun AboutMeSettingsFooter(
             ) {
                 Surface(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(22.dp))
+                        .clip(CircleShape)
                         .clickable {
                             ripplePulse = System.nanoTime()
                             onOpenAboutMe()
                         },
-                    shape = RoundedCornerShape(22.dp),
-                    color = scheme.surfaceContainerHigh,
+                    shape = CircleShape,
+                    color = scheme.primaryContainer,
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.about_me_dev_name),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = scheme.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.about_me_dev_bio),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.onSurfaceVariant,
-                                maxLines = 2,
-                            )
-                        }
+                        Text(
+                            text = stringResource(R.string.about_me_dev_name),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = scheme.onPrimaryContainer,
+                        )
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
                             contentDescription = null,
-                            tint = scheme.primary,
+                            tint = scheme.onPrimaryContainer,
                             modifier = Modifier.size(14.dp),
                         )
                     }
@@ -364,6 +358,17 @@ fun AboutMeSheet(
     val extras = QuickDashThemeExtras.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val cookieShape = MaterialShapes.Cookie12Sided.toShape()
+    val sheetEnter = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        sheetEnter.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+        )
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -380,6 +385,11 @@ fun AboutMeSheet(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .graphicsLayer {
+                        val p = sheetEnter.value
+                        alpha = p.coerceIn(0f, 1f)
+                        translationY = (1f - p) * 48f
+                    }
                     .verticalScroll(rememberScrollState())
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp)
