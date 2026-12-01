@@ -138,6 +138,7 @@ fun ShortcutTriggersSheet(
                     color = scheme.primary,
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
+                val anyVolumeEnabled = prefs.volumeUpDoublePressEnabled || prefs.volumeDownDoublePressEnabled
                 SegmentedCardGroup(hazeState = hazeState) {
                     QuickDashSwitchItemCard(
                         title = stringResource(R.string.triggers_vol_up_title),
@@ -171,53 +172,57 @@ fun ShortcutTriggersSheet(
                             )
                         },
                     )
-                    QuickDashSwitchItemCard(
-                        title = stringResource(R.string.triggers_vol_native_ui_title),
-                        subtitle = stringResource(R.string.triggers_vol_native_ui_sub),
-                        badgeIcon = Icons.Rounded.GraphicEq,
-                        badgeColors = extras.badgeMint,
-                        checked = prefs.volumeKeepNativeUi,
-                        onCheckedChange = { keep ->
-                            onToggleKeepNativeUi(keep)
-                            edgeFeedback(
-                                context.getString(R.string.triggers_vol_native_ui_title),
-                                context.getString(R.string.triggers_vol_native_ui_sub),
-                                "UI",
-                                keep,
-                            )
-                        },
-                    )
+                    if (anyVolumeEnabled) {
+                        QuickDashSwitchItemCard(
+                            title = stringResource(R.string.triggers_vol_native_ui_title),
+                            subtitle = stringResource(R.string.triggers_vol_native_ui_sub),
+                            badgeIcon = Icons.Rounded.GraphicEq,
+                            badgeColors = extras.badgeMint,
+                            checked = prefs.volumeKeepNativeUi,
+                            onCheckedChange = { keep ->
+                                onToggleKeepNativeUi(keep)
+                                edgeFeedback(
+                                    context.getString(R.string.triggers_vol_native_ui_title),
+                                    context.getString(R.string.triggers_vol_native_ui_sub),
+                                    "UI",
+                                    keep,
+                                )
+                            },
+                        )
+                    }
                 }
 
-                Column(
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.triggers_vol_speed_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = scheme.onSurfaceVariant,
-                    )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        speedOptions.forEachIndexed { index, (ms, label) ->
-                            SegmentedButton(
-                                selected = prefs.volumeDoublePressWindowMs == ms,
-                                onClick = {
-                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                    onSelectDoublePressWindow(ms)
-                                    edgeFeedback(
-                                        context.getString(R.string.triggers_vol_speed_label),
-                                        label,
-                                        "MS",
-                                        true,
-                                    )
-                                },
-                                shape = SegmentedButtonDefaults.itemShape(
-                                    index = index,
-                                    count = speedOptions.size,
-                                ),
-                            ) {
-                                Text(label)
+                AnimatedVisibility(visible = anyVolumeEnabled) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.triggers_vol_speed_label),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = scheme.onSurfaceVariant,
+                        )
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            speedOptions.forEachIndexed { index, (ms, label) ->
+                                SegmentedButton(
+                                    selected = prefs.volumeDoublePressWindowMs == ms,
+                                    onClick = {
+                                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                        onSelectDoublePressWindow(ms)
+                                        edgeFeedback(
+                                            context.getString(R.string.triggers_vol_speed_label),
+                                            label,
+                                            "MS",
+                                            true,
+                                        )
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(
+                                        index = index,
+                                        count = speedOptions.size,
+                                    ),
+                                ) {
+                                    Text(label)
+                                }
                             }
                         }
                     }
