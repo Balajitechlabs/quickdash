@@ -229,7 +229,18 @@
     <string name="about_me_github_title">GitHub Profile</string>
     <string name="about_me_github_sub">github.com/Balajitechlabs</string>
     <string name="about_me_email_title">Contact Developer</string>
-    <string name="about_me_email_sub">balajitechlabs.github@gmail.com</string>
+    <string name="about_me_email_sub">quickdash@balajitechlabs.com · Tap to mail &amp; copy</string>
     <string name="about_me_repo_title">QuickDash Source</string>
-    <string name="about_me_repo_sub">FOSS · Tracker-Free · Open Source</string>
+    <string name="about_me_repo_sub">FOSS · Zero Trackers · Open Source</string>
+    <string name="about_me_support_header">SUPPORT DEVELOPMENT</string>
+    <string name="about_me_upi_title">Donate via UPI</string>
+    <string name="about_me_upi_sub">balaji07@kotakbank · Open with UPI app</string>
+    <string name="about_me_razorpay_title">Donate via Razorpay</string>
+    <string name="about_me_razorpay_sub">razorpay.me/\@balajitechlabs</string>
+    <string name="about_me_community_header">COMMUNITY</string>
+    <string name="about_me_telegram_title">Telegram Community</string>
+    <string name="about_me_telegram_sub">Updates, tips &amp; feedback</string>
+    <string name="about_me_reddit_title">Reddit Community</string>
+    <string name="about_me_reddit_sub">r/balajitechlabs</string>
+    <string name="about_me_privacy_badge">Zero Trackers · 100% FOSS</string>
 </resources>
