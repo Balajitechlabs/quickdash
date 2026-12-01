@@ -27,9 +27,24 @@ android {
     }
   }
 
+  signingConfigs {
+    create("release") {
+      val keystorePath = System.getenv("QD_KEYSTORE_PATH")
+      if (!keystorePath.isNullOrBlank()) {
+        storeFile = file(keystorePath)
+        storePassword = System.getenv("QD_STORE_PASSWORD")
+        keyAlias = System.getenv("QD_KEY_ALIAS")
+        keyPassword = System.getenv("QD_KEY_PASSWORD")
+      }
+    }
+  }
+
   buildTypes {
     release {
       isMinifyEnabled = false
+      if (!System.getenv("QD_KEYSTORE_PATH").isNullOrBlank()) {
+        signingConfig = signingConfigs.getByName("release")
+      }
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
   }
