@@ -1,6 +1,12 @@
 package com.balajitechlabs.quickdash.ui.home
 
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,11 +47,13 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -66,6 +75,7 @@ import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.overlay.QuickDashOverlayController
 import com.balajitechlabs.quickdash.ui.components.AppRipple
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
+import com.balajitechlabs.quickdash.ui.components.rememberRippleOrigin
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.components.kit.staggeredRiseIn
@@ -168,30 +178,69 @@ fun HomeScreen(
                                 color = scheme.onSurfaceVariant,
                             )
                         }
-                        FilledTonalIconButton(
-                            onClick = {
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                AppRipple.fire()
-                                onOpenUpdateSheet()
-                            },
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = when {
-                                    hasUpdateAvailable -> scheme.primary
-                                    isDevBuild -> scheme.errorContainer
-                                    else -> scheme.surfaceContainerHighest
-                                },
-                                contentColor = when {
-                                    hasUpdateAvailable -> scheme.onPrimary
-                                    isDevBuild -> scheme.onErrorContainer
-                                    else -> scheme.onSurfaceVariant
-                                },
+                        val (getUpdateOrigin, updateOriginTracker) = rememberRippleOrigin()
+                        val updateShape = if (hasUpdateAvailable) {
+                            MaterialShapes.SoftBurst.toShape()
+                        } else {
+                            MaterialShapes.Cookie9Sided.toShape()
+                        }
+                        val updateBg = when {
+                            hasUpdateAvailable -> scheme.primary
+                            isDevBuild -> scheme.errorContainer
+                            else -> scheme.surfaceContainerHighest
+                        }
+                        val updateFg = when {
+                            hasUpdateAvailable -> scheme.onPrimary
+                            isDevBuild -> scheme.onErrorContainer
+                            else -> scheme.onSurfaceVariant
+                        }
+                        val updateTransition = rememberInfiniteTransition(label = "update_badge")
+                        val badgeRotation by updateTransition.animateFloat(
+                            initialValue = 0f,
+                            targetValue = if (hasUpdateAvailable) 360f else 0f,
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(durationMillis = 12_000, easing = LinearEasing),
+                                repeatMode = RepeatMode.Restart,
                             ),
-                            modifier = Modifier.size(40.dp),
+                            label = "update_spin",
+                        )
+                        val badgePulse by updateTransition.animateFloat(
+                            initialValue = 1f,
+                            targetValue = if (hasUpdateAvailable) 1.07f else 1f,
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(durationMillis = 1100),
+                                repeatMode = RepeatMode.Reverse,
+                            ),
+                            label = "update_pulse",
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .then(updateOriginTracker)
+                                .graphicsLayer {
+                                    scaleX = badgePulse
+                                    scaleY = badgePulse
+                                }
+                                .clickable(
+                                    onClick = {
+                                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                        AppRipple.fire(getUpdateOrigin())
+                                        onOpenUpdateSheet()
+                                    },
+                                ),
+                            contentAlignment = Alignment.Center,
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .graphicsLayer { rotationZ = badgeRotation }
+                                    .clip(updateShape)
+                                    .background(updateBg),
+                            )
                             Icon(
                                 imageVector = Icons.Rounded.SystemUpdate,
                                 contentDescription = stringResource(R.string.update_button_cd),
+                                tint = updateFg,
                                 modifier = Modifier.size(20.dp),
                             )
                         }

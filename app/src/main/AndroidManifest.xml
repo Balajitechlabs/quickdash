@@ -99,6 +99,11 @@
             android:name=".overlay.QuickDashOverlayService"
             android:exported="false" />
 
+        <service
+            android:name=".services.UpdateCheckJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <receiver
             android:name=".widget.QuickDashSearchWidgetProvider"
             android:exported="true">

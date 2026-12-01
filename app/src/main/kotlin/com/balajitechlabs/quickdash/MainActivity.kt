@@ -70,6 +70,7 @@ import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.QuickTileScreen
 import com.balajitechlabs.quickdash.data.AppUpdater
 import com.balajitechlabs.quickdash.data.UpdateInfo
+import com.balajitechlabs.quickdash.services.UpdateCheckJobService
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.settings.UpdateSheet
 import com.balajitechlabs.quickdash.utils.UpdateNotificationHelper
@@ -146,6 +147,7 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(prefs.onboardingCompleted) {
                 if (prefs.onboardingCompleted) {
+                    UpdateCheckJobService.schedule(this@MainActivity)
                     runUpdateCheck(manual = false)
                 }
             }
