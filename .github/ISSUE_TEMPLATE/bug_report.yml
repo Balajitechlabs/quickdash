@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a bug or crash in QuickDash
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly and how to reproduce it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: QuickDash Version
+      placeholder: e.g. 6.0.0-foss
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Crash Logs (if any)
+      description: You can attach crash logs directly from Settings -> Feedback -> Report a Bug.
+      render: shell

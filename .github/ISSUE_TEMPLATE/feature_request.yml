@@ -1,0 +1,12 @@
+name: Feature Request
+description: Suggest a new tool or improvement for QuickDash
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+      description: Explain the feature and how it helps your daily workflow.
+    validations:
+      required: true
