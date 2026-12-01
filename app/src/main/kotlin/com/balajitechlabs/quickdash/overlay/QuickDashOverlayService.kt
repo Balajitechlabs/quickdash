@@ -682,10 +682,12 @@ private fun QuickChatFloatCard(
             val handleLabel = when (selectedApp) {
                 QuickChatApp.WHATSAPP, QuickChatApp.SIGNAL -> stringResource(R.string.quick_chat_float_hint_phone)
                 QuickChatApp.TELEGRAM -> stringResource(R.string.quick_chat_float_hint_telegram)
-                QuickChatApp.MESSENGER -> stringResource(R.string.quick_chat_float_hint_messenger)
+                QuickChatApp.MESSAGES -> stringResource(R.string.quick_chat_float_hint_messages)
             }
-            val showCountryPrefix = (selectedApp == QuickChatApp.WHATSAPP || selectedApp == QuickChatApp.SIGNAL) &&
-                !handleText.trimStart().startsWith("+")
+            val isPhoneApp = selectedApp == QuickChatApp.WHATSAPP ||
+                selectedApp == QuickChatApp.SIGNAL ||
+                selectedApp == QuickChatApp.MESSAGES
+            val showCountryPrefix = isPhoneApp && !handleText.trimStart().startsWith("+")
             OutlinedTextField(
                 value = handleText,
                 onValueChange = { handleText = it },
@@ -716,17 +718,13 @@ private fun QuickChatFloatCard(
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
-                    keyboardType = if (selectedApp == QuickChatApp.WHATSAPP || selectedApp == QuickChatApp.SIGNAL) {
-                        KeyboardType.Phone
-                    } else {
-                        KeyboardType.Text
-                    },
+                    keyboardType = if (isPhoneApp) KeyboardType.Phone else KeyboardType.Text,
                 ),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            if (selectedApp == QuickChatApp.WHATSAPP || selectedApp == QuickChatApp.TELEGRAM) {
+            if (selectedApp == QuickChatApp.WHATSAPP || selectedApp == QuickChatApp.TELEGRAM || selectedApp == QuickChatApp.MESSAGES) {
                 OutlinedTextField(
                     value = messageText,
                     onValueChange = { messageText = it },
