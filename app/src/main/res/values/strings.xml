@@ -142,4 +142,15 @@
     <string name="quick_chat_float_open">Open in %1$s</string>
     <string name="quick_chat_not_installed">%1$s is not installed</string>
     <string name="quick_chat_paste">Paste</string>
+
+    <!-- QR Scanner -->
+    <string name="scan_qr_title">Scan QR</string>
+    <string name="scan_qr_subtitle">UPI codes, links, or text</string>
+    <string name="scan_qr_camera_needed">Camera permission is needed to scan QR codes</string>
+    <string name="scan_qr_allow_camera">Allow Camera</string>
+    <string name="scan_qr_pay_upi">Pay with UPI App</string>
+    <string name="scan_qr_open_link">Open Link</string>
+    <string name="scan_qr_copy">Copy</string>
+    <string name="scan_qr_copied">Copied to clipboard</string>
+    <string name="scan_qr_again">Scan Again</string>
 </resources>
