@@ -1,8 +1,11 @@
 package com.balajitechlabs.quickdash.ui.settings
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.view.HapticFeedbackConstants
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
@@ -39,9 +42,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -94,7 +102,11 @@ import kotlinx.coroutines.launch
 
 private const val GITHUB_PROFILE_URL = "https://github.com/Balajitechlabs"
 private const val GITHUB_QUICKDASH_URL = "https://github.com/Balajitechlabs/quickdash"
-private const val DEV_EMAIL_URI = "mailto:balajitechlabs.github@gmail.com"
+private const val DEV_EMAIL = "quickdash@balajitechlabs.com"
+private const val DONATE_UPI_URI = "upi://pay?pa=balaji07@kotakbank&pn=Balajitechlabs&tn=Support%20QuickDash"
+private const val RAZORPAY_URL = "https://razorpay.me/@balajitechlabs"
+private const val TELEGRAM_COMMUNITY_URL = "https://t.me/+FYlt5cBA29Q0ZWJl"
+private const val REDDIT_COMMUNITY_URL = "https://www.reddit.com/r/balajitechlabs"
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -430,17 +442,45 @@ fun AboutMeSheet(
                         fontWeight = FontWeight.Bold,
                         color = scheme.onSurface,
                     )
-                    Surface(
-                        shape = CircleShape,
-                        color = scheme.primaryContainer,
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = stringResource(R.string.about_me_dev_handle),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = scheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = scheme.primaryContainer,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.about_me_dev_handle),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = scheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                            )
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = extras.badgeMint.container,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.VerifiedUser,
+                                    contentDescription = null,
+                                    tint = extras.badgeMint.content,
+                                    modifier = Modifier.size(13.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.about_me_privacy_badge),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = extras.badgeMint.content,
+                                )
+                            }
+                        }
                     }
                     Text(
                         text = stringResource(R.string.about_me_dev_bio),
@@ -449,13 +489,89 @@ fun AboutMeSheet(
                     )
                 }
 
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.about_me_support_header),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp,
+                        color = scheme.primary,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                    SegmentedCardGroup(hazeState = hazeState) {
+                        SegmentedItemCard(
+                            title = stringResource(R.string.about_me_upi_title),
+                            subtitle = stringResource(R.string.about_me_upi_sub),
+                            badgeLabel = "₹",
+                            badgeIcon = Icons.Rounded.Payments,
+                            badgeColors = extras.badgeMint,
+                            onClick = {
+                                val chooser = Intent.createChooser(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(DONATE_UPI_URI)),
+                                    context.getString(R.string.scan_qr_pay_upi),
+                                )
+                                runCatching { context.startActivity(chooser) }
+                            },
+                        )
+                        SegmentedItemCard(
+                            title = stringResource(R.string.about_me_razorpay_title),
+                            subtitle = stringResource(R.string.about_me_razorpay_sub),
+                            badgeLabel = "RP",
+                            badgeIcon = Icons.Rounded.CreditCard,
+                            badgeColors = extras.badgeSky,
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RAZORPAY_URL)))
+                                }
+                            },
+                        )
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.about_me_community_header),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp,
+                        color = scheme.primary,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                    SegmentedCardGroup(hazeState = hazeState) {
+                        SegmentedItemCard(
+                            title = stringResource(R.string.about_me_telegram_title),
+                            subtitle = stringResource(R.string.about_me_telegram_sub),
+                            badgeLabel = "TG",
+                            badgeIcon = Icons.AutoMirrored.Rounded.Send,
+                            badgeColors = extras.badgeSky,
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM_COMMUNITY_URL)))
+                                }
+                            },
+                        )
+                        SegmentedItemCard(
+                            title = stringResource(R.string.about_me_reddit_title),
+                            subtitle = stringResource(R.string.about_me_reddit_sub),
+                            badgeLabel = "RD",
+                            badgeIcon = Icons.Rounded.Forum,
+                            badgeColors = extras.badgeAmber,
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REDDIT_COMMUNITY_URL)))
+                                }
+                            },
+                        )
+                    }
+                }
+
                 SegmentedCardGroup(hazeState = hazeState) {
                     SegmentedItemCard(
                         title = stringResource(R.string.about_me_github_title),
                         subtitle = stringResource(R.string.about_me_github_sub),
                         badgeLabel = "GH",
                         badgeIcon = Icons.Rounded.Person,
-                        badgeColors = extras.badgeSky,
+                        badgeColors = extras.badgeLavender,
                         onClick = {
                             runCatching {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_PROFILE_URL)))
@@ -481,8 +597,15 @@ fun AboutMeSheet(
                         badgeIcon = Icons.Rounded.Email,
                         badgeColors = extras.badgeAmber,
                         onClick = {
+                            val cm = context.getSystemService(ClipboardManager::class.java)
+                            cm?.setPrimaryClip(ClipData.newPlainText("QuickDash Email", DEV_EMAIL))
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.scan_qr_copied),
+                                Toast.LENGTH_SHORT,
+                            ).show()
                             runCatching {
-                                context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(DEV_EMAIL_URI)))
+                                context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$DEV_EMAIL")))
                             }
                         },
                     )
