@@ -1,0 +1,461 @@
+package com.balajitechlabs.quickdash.overlay
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.view.HapticFeedbackConstants
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.balajitechlabs.quickdash.R
+import com.balajitechlabs.quickdash.data.QuickDashPrefs
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashEntryRipple
+import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
+import com.balajitechlabs.quickdash.ui.tools.LaunchableApp
+import com.balajitechlabs.quickdash.ui.tools.QrScannerActivity
+import com.balajitechlabs.quickdash.ui.tools.evaluateQuickMath
+import com.balajitechlabs.quickdash.ui.tools.launchPackage
+import com.balajitechlabs.quickdash.ui.tools.loadLaunchableApps
+import com.balajitechlabs.quickdash.ui.tools.openQuickChat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private data class SearchResultPill(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val badgeContainer: Color,
+    val badgeContent: Color,
+    val onClick: () -> Unit,
+)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun QuickSearchOverlayContent(
+    prefs: QuickDashPrefs,
+    onOpenQuickPay: () -> Unit,
+    onOpenQuickChat: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val scheme = MaterialTheme.colorScheme
+    val extras = QuickDashThemeExtras.current
+
+    var query by remember { mutableStateOf("") }
+    var installedApps by remember { mutableStateOf<List<LaunchableApp>>(emptyList()) }
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        installedApps = withContext(Dispatchers.IO) { loadLaunchableApps(context) }
+        runCatching { focusRequester.requestFocus() }
+    }
+
+    val trimmed = query.trim()
+    val mathResult = remember(trimmed) { evaluateQuickMath(trimmed) }
+
+    val results = buildList {
+        if (mathResult != null) {
+            add(
+                SearchResultPill(
+                    id = "math",
+                    title = context.getString(R.string.search_math_title, mathResult),
+                    subtitle = context.getString(R.string.search_math_sub),
+                    icon = Icons.Rounded.Calculate,
+                    badgeContainer = extras.badgeAmber.container,
+                    badgeContent = extras.badgeAmber.content,
+                    onClick = {
+                        val cm = context.getSystemService(ClipboardManager::class.java)
+                        cm?.setPrimaryClip(ClipData.newPlainText("Math", mathResult))
+                        Toast.makeText(context, context.getString(R.string.scan_qr_copied), Toast.LENGTH_SHORT).show()
+                        onDismiss()
+                    },
+                ),
+            )
+        }
+
+        if (trimmed.isBlank()) {
+            if (prefs.quickPayEnabled) {
+                add(
+                    SearchResultPill(
+                        id = "tool_pay",
+                        title = context.getString(R.string.home_quick_pay_title),
+                        subtitle = prefs.quickPayUpiId.ifBlank { context.getString(R.string.home_quick_pay_sub) },
+                        icon = Icons.Rounded.QrCode2,
+                        badgeContainer = extras.badgeMint.container,
+                        badgeContent = extras.badgeMint.content,
+                        onClick = onOpenQuickPay,
+                    ),
+                )
+            }
+            if (prefs.quickChatEnabled) {
+                add(
+                    SearchResultPill(
+                        id = "tool_chat",
+                        title = context.getString(R.string.home_quick_chat_title),
+                        subtitle = "${prefs.quickChatDefaultApp.label} · ${prefs.quickChatCountryCode}",
+                        icon = Icons.AutoMirrored.Rounded.Chat,
+                        badgeContainer = extras.badgeSky.container,
+                        badgeContent = extras.badgeSky.content,
+                        onClick = { onOpenQuickChat("") },
+                    ),
+                )
+            }
+            add(
+                SearchResultPill(
+                    id = "tool_scan",
+                    title = context.getString(R.string.scan_qr_title),
+                    subtitle = context.getString(R.string.scan_qr_subtitle),
+                    icon = Icons.Rounded.QrCodeScanner,
+                    badgeContainer = extras.badgeLavender.container,
+                    badgeContent = extras.badgeLavender.content,
+                    onClick = {
+                        onDismiss()
+                        context.startActivity(
+                            Intent(context, QrScannerActivity::class.java).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            },
+                        )
+                    },
+                ),
+            )
+        } else {
+            val lower = trimmed.lowercase()
+            prefs.quickChatContacts
+                .filter { it.name.lowercase().contains(lower) || it.handle.lowercase().contains(lower) }
+                .take(3)
+                .forEach { contact ->
+                    add(
+                        SearchResultPill(
+                            id = "qc_${contact.id}",
+                            title = contact.name.ifBlank { contact.handle },
+                            subtitle = "${contact.app.label} · ${contact.handle}",
+                            icon = Icons.AutoMirrored.Rounded.Chat,
+                            badgeContainer = extras.badgeSky.container,
+                            badgeContent = extras.badgeSky.content,
+                            onClick = {
+                                if (openQuickChat(context, contact.app, contact.handle, prefs.quickChatCountryCode)) {
+                                    onDismiss()
+                                }
+                            },
+                        ),
+                    )
+                }
+
+            if (trimmed.startsWith("@") || trimmed.count { it.isDigit() } >= 7) {
+                add(
+                    SearchResultPill(
+                        id = "qc_direct",
+                        title = context.getString(R.string.home_quick_chat_title),
+                        subtitle = trimmed,
+                        icon = Icons.AutoMirrored.Rounded.Chat,
+                        badgeContainer = extras.badgeSky.container,
+                        badgeContent = extras.badgeSky.content,
+                        onClick = { onOpenQuickChat(trimmed) },
+                    ),
+                )
+            }
+
+            installedApps
+                .filter { it.label.lowercase().contains(lower) }
+                .take(5)
+                .forEach { app ->
+                    add(
+                        SearchResultPill(
+                            id = "app_${app.packageName}",
+                            title = app.label,
+                            subtitle = context.getString(R.string.search_open_app_sub),
+                            icon = Icons.Rounded.Apps,
+                            badgeContainer = extras.badgeMint.container,
+                            badgeContent = extras.badgeMint.content,
+                            onClick = {
+                                launchPackage(context, app.packageName)
+                                onDismiss()
+                            },
+                        ),
+                    )
+                }
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.42f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss,
+            ),
+    ) {
+        QuickDashEntryRipple(originFromBottom = true)
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .imePadding(),
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                reverseLayout = true,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(results, key = { it.id }) { item ->
+                    Surface(
+                        modifier = Modifier
+                            .widthIn(min = 210.dp, max = 300.dp)
+                            .clip(CircleShape)
+                            .clickable {
+                                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                item.onClick()
+                            },
+                        shape = CircleShape,
+                        color = scheme.surfaceContainerHigh,
+                        shadowElevation = 8.dp,
+                        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.45f)),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(item.badgeContainer),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = null,
+                                    tint = item.badgeContent,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                            Column {
+                                Text(
+                                    text = item.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = scheme.onSurface,
+                                    maxLines = 1,
+                                )
+                                Text(
+                                    text = item.subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = scheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                item(key = "header_pill") {
+                    Surface(
+                        shape = CircleShape,
+                        color = scheme.surfaceContainerHighest.copy(alpha = 0.92f),
+                        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.4f)),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.search_header_pill, installedApps.size),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = scheme.onSurface,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {},
+                    ),
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = scheme.surfaceContainerHigh,
+                shadowElevation = 18.dp,
+                border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.45f)),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(36.dp)
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(scheme.outlineVariant)
+                            .align(Alignment.CenterHorizontally),
+                    )
+
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        if (query.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.search_hint),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = scheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            )
+                        }
+                        BasicTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            singleLine = true,
+                            textStyle = TextStyle(
+                                color = scheme.onSurface,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Medium,
+                            ),
+                            cursorBrush = SolidColor(scheme.primary),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                            keyboardActions = KeyboardActions(
+                                onGo = { results.firstOrNull()?.onClick?.invoke() },
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focusRequester),
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SearchDockChip(
+                                label = stringResource(R.string.search_chip_pay),
+                                onClick = onOpenQuickPay,
+                            )
+                            SearchDockChip(
+                                label = stringResource(R.string.search_chip_chat),
+                                onClick = { onOpenQuickChat(trimmed) },
+                            )
+                            SearchDockChip(
+                                label = stringResource(R.string.search_chip_scan),
+                                onClick = {
+                                    onDismiss()
+                                    context.startActivity(
+                                        Intent(context, QrScannerActivity::class.java).apply {
+                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        },
+                                    )
+                                },
+                            )
+                        }
+                        Button(
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                results.firstOrNull()?.onClick?.invoke()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            enabled = results.isNotEmpty(),
+                        ) {
+                            Text(stringResource(R.string.search_run))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchDockChip(
+    label: String,
+    onClick: () -> Unit,
+) {
+    val view = LocalView.current
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable {
+                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                onClick()
+            },
+        shape = RoundedCornerShape(12.dp),
+        color = scheme.surfaceContainerHighest,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = scheme.onSurface,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        )
+    }
+}
