@@ -12,11 +12,17 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-card
+  cancel-in-progress: false
+
 jobs:
   update-card:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: master
 
       - name: Update card_quickdash_top.svg stats
         env:
@@ -28,24 +34,38 @@ jobs:
           from datetime import datetime, timezone
 
           repo = os.environ["REPO"]
-          req = urllib.request.Request(
-              f"https://api.github.com/repos/{repo}",
-              headers={
-                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
-                  "Accept": "application/vnd.github+json",
-                  "User-Agent": "QuickDash-Card-Updater",
-              },
-          )
-          with urllib.request.urlopen(req) as resp:
-              data = json.loads(resp.read().decode())
+          headers = {
+              "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "QuickDash-Card-Updater",
+          }
 
+          def gh_get(path):
+              req = urllib.request.Request(f"https://api.github.com{path}", headers=headers)
+              with urllib.request.urlopen(req) as resp:
+                  return json.loads(resp.read().decode())
+
+          data = gh_get(f"/repos/{repo}")
           stars = str(data.get("stargazers_count", 0))
           forks = str(data.get("forks_count", 0))
-          pushed_at = datetime.fromisoformat(data["pushed_at"].replace("Z", "+00:00"))
-          delta = datetime.now(timezone.utc) - pushed_at
-          hours = int(delta.total_seconds() // 3600)
+
+          commits = gh_get(f"/repos/{repo}/commits?sha=master&per_page=10")
+          latest_date_str = data["pushed_at"]
+          for c in commits:
+              author = (c.get("author") or {}).get("login", "")
+              committer_name = ((c.get("commit") or {}).get("committer") or {}).get("name", "")
+              if author != "github-actions[bot]" and committer_name != "github-actions[bot]":
+                  latest_date_str = c["commit"]["committer"]["date"]
+                  break
+
+          committed_at = datetime.fromisoformat(latest_date_str.replace("Z", "+00:00"))
+          delta = datetime.now(timezone.utc) - committed_at
+          total_seconds = max(0, int(delta.total_seconds()))
+          minutes = max(1, total_seconds // 60)
+          hours = total_seconds // 3600
+
           if hours < 1:
-              ago = "now"
+              ago = f"{minutes}m ago"
           elif hours < 24:
               ago = f"{hours}h ago"
           else:
@@ -70,5 +90,6 @@ jobs:
           git add assets/card_quickdash_top.svg
           if ! git diff --cached --quiet; then
             git commit -m "chore(readme): update card stats [skip ci]"
-            git push
+            git pull --rebase origin master
+            git push origin master
           fi
