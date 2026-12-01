@@ -2,8 +2,6 @@ package com.balajitechlabs.quickdash.service
 
 import android.accessibilityservice.AccessibilityService
 import android.media.AudioManager
-import android.os.Handler
-import android.os.Looper
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
@@ -20,19 +18,13 @@ import kotlinx.coroutines.launch
  */
 class QuickDashAccessibilityService : AccessibilityService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val handler = Handler(Looper.getMainLooper())
-    private var pendingSingleKeyCode: Int? = null
+    private var lastKeyCode: Int? = null
+    private var lastKeyDownTimeMs: Long = 0L
     private var isVolumeUpDown = false
     private var isVolumeDownDown = false
-    private var chordTriggered = false
+    private var swallowNextUpForKey: Int? = null
     private var doublePressEnabled = false
     private var chordEnabled = false
-
-    private val singleTapRunnable = Runnable {
-        val code = pendingSingleKeyCode ?: return@Runnable
-        pendingSingleKeyCode = null
-        adjustVolumeNormally(code)
-    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -45,7 +37,6 @@ class QuickDashAccessibilityService : AccessibilityService() {
     }
 
     override fun onDestroy() {
-        handler.removeCallbacks(singleTapRunnable)
         serviceScope.cancel()
         super.onDestroy()
     }
@@ -63,74 +54,77 @@ class QuickDashAccessibilityService : AccessibilityService() {
             return super.onKeyEvent(event)
         }
 
+        val now = event.eventTime
         when (event.action) {
             KeyEvent.ACTION_DOWN -> {
                 if (code == KeyEvent.KEYCODE_VOLUME_UP) isVolumeUpDown = true
                 if (code == KeyEvent.KEYCODE_VOLUME_DOWN) isVolumeDownDown = true
 
-                // Volume Up + Volume Down chord (either held together or pressed within window)
-                if (chordEnabled && ((isVolumeUpDown && isVolumeDownDown) || (pendingSingleKeyCode != null && pendingSingleKeyCode != code))) {
-                    handler.removeCallbacks(singleTapRunnable)
-                    pendingSingleKeyCode = null
-                    chordTriggered = true
-                    QuickDashOverlayController.toggleFloatingPills(applicationContext)
-                    return true
-                }
-
-                // Long-press repeat: pass through normal volume adjustment
+                // Ignore auto-repeat events so holding volume up/down works natively
                 if (event.repeatCount > 0) {
-                    handler.removeCallbacks(singleTapRunnable)
-                    pendingSingleKeyCode = null
-                    adjustVolumeNormally(code)
-                    return true
+                    lastKeyCode = null
+                    return false
                 }
 
-                // Double-press Volume within 320ms (cancels pending volume change)
-                if (doublePressEnabled && pendingSingleKeyCode == code) {
-                    handler.removeCallbacks(singleTapRunnable)
-                    pendingSingleKeyCode = null
+                // Both Volume Keys chord (held together or pressed within CHORD_WINDOW_MS)
+                val isChord = chordEnabled && (
+                    (isVolumeUpDown && isVolumeDownDown) ||
+                        (lastKeyCode != null && lastKeyCode != code && now - lastKeyDownTimeMs <= CHORD_WINDOW_MS)
+                    )
+                if (isChord) {
+                    val firstCode = lastKeyCode ?: if (code == KeyEvent.KEYCODE_VOLUME_UP) KeyEvent.KEYCODE_VOLUME_DOWN else KeyEvent.KEYCODE_VOLUME_UP
+                    lastKeyCode = null
+                    lastKeyDownTimeMs = 0L
+                    swallowNextUpForKey = code
+                    revertSingleVolumeStep(firstCode)
                     QuickDashOverlayController.toggleFloatingPills(applicationContext)
                     return true
                 }
 
-                pendingSingleKeyCode = code
-                handler.removeCallbacks(singleTapRunnable)
-                val delayMs = if (doublePressEnabled) DOUBLE_PRESS_WINDOW_MS else CHORD_WINDOW_MS
-                handler.postDelayed(singleTapRunnable, delayMs)
-                return true
+                // Double-Press Volume within DOUBLE_PRESS_WINDOW_MS
+                if (doublePressEnabled && lastKeyCode == code && now - lastKeyDownTimeMs <= DOUBLE_PRESS_WINDOW_MS) {
+                    lastKeyCode = null
+                    lastKeyDownTimeMs = 0L
+                    swallowNextUpForKey = code
+                    revertSingleVolumeStep(code)
+                    QuickDashOverlayController.toggleFloatingPills(applicationContext)
+                    return true
+                }
+
+                // First press: let system handle volume & HUD natively
+                lastKeyCode = code
+                lastKeyDownTimeMs = now
+                return false
             }
 
             KeyEvent.ACTION_UP -> {
                 if (code == KeyEvent.KEYCODE_VOLUME_UP) isVolumeUpDown = false
                 if (code == KeyEvent.KEYCODE_VOLUME_DOWN) isVolumeDownDown = false
-                if (chordTriggered) {
-                    if (!isVolumeUpDown && !isVolumeDownDown) {
-                        chordTriggered = false
-                    }
+                if (swallowNextUpForKey == code) {
+                    swallowNextUpForKey = null
                     return true
                 }
-                return true
+                return false
             }
         }
         return super.onKeyEvent(event)
     }
 
-    private fun adjustVolumeNormally(keyCode: Int) {
+    @Suppress("DEPRECATION")
+    private fun revertSingleVolumeStep(firstKeyCode: Int) {
         val audio = getSystemService(AudioManager::class.java) ?: return
-        val direction = if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
-            AudioManager.ADJUST_RAISE
-        } else {
+        val opposite = if (firstKeyCode == KeyEvent.KEYCODE_VOLUME_UP) {
             AudioManager.ADJUST_LOWER
+        } else {
+            AudioManager.ADJUST_RAISE
         }
-        audio.adjustSuggestedStreamVolume(
-            direction,
-            AudioManager.USE_DEFAULT_STREAM_TYPE,
-            AudioManager.FLAG_SHOW_UI,
-        )
+        runCatching {
+            audio.adjustVolume(opposite, 0)
+        }
     }
 
     companion object {
         private const val DOUBLE_PRESS_WINDOW_MS = 320L
-        private const val CHORD_WINDOW_MS = 180L
+        private const val CHORD_WINDOW_MS = 200L
     }
 }
