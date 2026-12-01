@@ -29,6 +29,9 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,6 +64,8 @@ import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.overlay.QuickDashOverlayController
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
+import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
+import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.components.kit.staggeredRiseIn
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.util.PermissionUtils
@@ -279,6 +284,86 @@ fun HomeScreen(
                         )
                     },
                 )
+            }
+        }
+
+        item {
+            Column(modifier = Modifier.staggeredRiseIn(index = 2)) {
+                Text(
+                    text = stringResource(R.string.home_coming_soon_header),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp,
+                    color = scheme.primary,
+                )
+                Spacer(Modifier.height(8.dp))
+                val soonBadge = stringResource(R.string.home_soon_badge)
+                SegmentedCardGroup(hazeState = hazeState) {
+                    SegmentedItemCard(
+                        title = stringResource(R.string.soon_wifi_title),
+                        subtitle = stringResource(R.string.soon_wifi_sub),
+                        badgeLabel = "WF",
+                        badgeIcon = Icons.Rounded.Wifi,
+                        badgeColors = extras.badgeSky,
+                        trailingText = soonBadge,
+                        onClick = {
+                            edgeFeedback(
+                                context.getString(R.string.soon_wifi_title),
+                                context.getString(R.string.soon_wifi_sub),
+                                "WF",
+                                true,
+                            )
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.soon_hotspot_title),
+                        subtitle = stringResource(R.string.soon_hotspot_sub),
+                        badgeLabel = "HS",
+                        badgeIcon = Icons.Rounded.WifiTethering,
+                        badgeColors = extras.badgeMint,
+                        trailingText = soonBadge,
+                        onClick = {
+                            edgeFeedback(
+                                context.getString(R.string.soon_hotspot_title),
+                                context.getString(R.string.soon_hotspot_sub),
+                                "HS",
+                                true,
+                            )
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.soon_shizuku_title),
+                        subtitle = stringResource(R.string.soon_shizuku_sub),
+                        badgeLabel = "SZ",
+                        badgeIcon = Icons.Rounded.Bolt,
+                        badgeColors = extras.badgeAmber,
+                        trailingText = soonBadge,
+                        onClick = {
+                            edgeFeedback(
+                                context.getString(R.string.soon_shizuku_title),
+                                context.getString(R.string.soon_shizuku_sub),
+                                "SZ",
+                                true,
+                            )
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.soon_raycast_title),
+                        subtitle = stringResource(R.string.soon_raycast_sub),
+                        badgeLabel = "RC",
+                        badgeIcon = Icons.Rounded.Terminal,
+                        badgeColors = extras.badgeLavender,
+                        trailingText = soonBadge,
+                        onClick = {
+                            edgeFeedback(
+                                context.getString(R.string.soon_raycast_title),
+                                context.getString(R.string.soon_raycast_sub),
+                                "RC",
+                                true,
+                            )
+                        },
+                    )
+                }
             }
         }
     }
