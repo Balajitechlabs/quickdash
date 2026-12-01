@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
+import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickChatApp
 
 fun normalizeQuickChatDigits(raw: String, defaultCountryCode: String): String {
@@ -23,11 +24,68 @@ fun normalizeQuickChatDigits(raw: String, defaultCountryCode: String): String {
     }
 }
 
-fun buildQuickChatUri(
+private fun buildSchemeIntent(
     app: QuickChatApp,
     handle: String,
     defaultCountryCode: String,
-    message: String = "",
+    message: String,
+): Intent? {
+    val clean = handle.trim()
+    if (clean.isBlank()) return null
+
+    return when (app) {
+        QuickChatApp.WHATSAPP -> {
+            val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
+            if (digits.isEmpty()) return null
+            val builder = Uri.parse("whatsapp://send").buildUpon()
+                .appendQueryParameter("phone", digits)
+            if (message.isNotBlank()) {
+                builder.appendQueryParameter("text", message.trim())
+            }
+            Intent(Intent.ACTION_VIEW, builder.build())
+        }
+
+        QuickChatApp.TELEGRAM -> {
+            val isUsername = clean.startsWith("@") || clean.any { it.isLetter() }
+            val builder = Uri.parse("tg://resolve").buildUpon()
+            if (isUsername) {
+                val username = clean.removePrefix("@").trim()
+                if (username.isEmpty()) return null
+                builder.appendQueryParameter("domain", username)
+            } else {
+                val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
+                if (digits.isEmpty()) return null
+                builder.appendQueryParameter("phone", "+$digits")
+            }
+            if (message.isNotBlank()) {
+                builder.appendQueryParameter("text", message.trim())
+            }
+            Intent(Intent.ACTION_VIEW, builder.build())
+        }
+
+        QuickChatApp.SIGNAL -> {
+            val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
+            if (digits.isEmpty()) return null
+            Intent(Intent.ACTION_VIEW, Uri.parse("sgnl://signal.me/#p/+$digits"))
+        }
+
+        QuickChatApp.MESSAGES -> {
+            val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
+            val target = if (digits.isNotEmpty()) "+$digits" else clean
+            Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$target")).apply {
+                if (message.isNotBlank()) {
+                    putExtra("sms_body", message.trim())
+                }
+            }
+        }
+    }
+}
+
+private fun buildWebFallbackUri(
+    app: QuickChatApp,
+    handle: String,
+    defaultCountryCode: String,
+    message: String,
 ): Uri? {
     val clean = handle.trim()
     if (clean.isBlank()) return null
@@ -37,41 +95,39 @@ fun buildQuickChatUri(
             val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
             if (digits.isEmpty()) return null
             val builder = Uri.parse("https://wa.me/$digits").buildUpon()
-            if (message.isNotBlank()) {
-                builder.appendQueryParameter("text", message.trim())
-            }
+            if (message.isNotBlank()) builder.appendQueryParameter("text", message.trim())
             builder.build()
         }
-
         QuickChatApp.TELEGRAM -> {
             val isUsername = clean.startsWith("@") || clean.any { it.isLetter() }
             if (isUsername) {
                 val username = clean.removePrefix("@").trim()
                 if (username.isEmpty()) return null
-                val builder = Uri.parse("https://t.me/$username").buildUpon()
-                if (message.isNotBlank()) {
-                    builder.appendQueryParameter("text", message.trim())
-                }
-                builder.build()
+                Uri.parse("https://t.me/$username")
             } else {
                 val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
                 if (digits.isEmpty()) return null
                 Uri.parse("https://t.me/+$digits")
             }
         }
-
         QuickChatApp.SIGNAL -> {
             val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
             if (digits.isEmpty()) return null
             Uri.parse("https://signal.me/#p/+$digits")
         }
-
-        QuickChatApp.MESSENGER -> {
-            val username = clean.removePrefix("@").trim()
-            if (username.isEmpty()) return null
-            Uri.parse("https://m.me/$username")
-        }
+        QuickChatApp.MESSAGES -> null
     }
+}
+
+private fun canResolveIntent(context: Context, intent: Intent): Boolean {
+    val pm = context.packageManager
+    val resolved = runCatching {
+        pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
+    }.getOrElse {
+        @Suppress("DEPRECATION")
+        runCatching { pm.queryIntentActivities(intent, 0) }.getOrDefault(emptyList())
+    }
+    return resolved.isNotEmpty()
 }
 
 fun findInstalledPackage(context: Context, app: QuickChatApp): String? {
@@ -87,8 +143,15 @@ fun findInstalledPackage(context: Context, app: QuickChatApp): String? {
     }
 }
 
-fun isQuickChatAppInstalled(context: Context, app: QuickChatApp): Boolean =
-    findInstalledPackage(context, app) != null
+fun isQuickChatAppInstalled(context: Context, app: QuickChatApp): Boolean {
+    val probeIntent = when (app) {
+        QuickChatApp.WHATSAPP -> Intent(Intent.ACTION_VIEW, Uri.parse("whatsapp://send?phone=0"))
+        QuickChatApp.TELEGRAM -> Intent(Intent.ACTION_VIEW, Uri.parse("tg://resolve?domain=telegram"))
+        QuickChatApp.SIGNAL -> Intent(Intent.ACTION_VIEW, Uri.parse("sgnl://signal.me/#p/+0"))
+        QuickChatApp.MESSAGES -> Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))
+    }
+    return canResolveIntent(context, probeIntent) || findInstalledPackage(context, app) != null
+}
 
 fun openQuickChat(
     context: Context,
@@ -97,31 +160,41 @@ fun openQuickChat(
     defaultCountryCode: String,
     message: String = "",
 ): Boolean {
-    val installedPkg = findInstalledPackage(context, app)
-    if (installedPkg == null) {
+    if (!isQuickChatAppInstalled(context, app)) {
         Toast.makeText(
             context,
-            context.getString(com.balajitechlabs.quickdash.R.string.quick_chat_not_installed, app.label),
+            context.getString(R.string.quick_chat_not_installed, app.label),
             Toast.LENGTH_SHORT,
         ).show()
         return false
     }
 
-    val uri = buildQuickChatUri(app, handle, defaultCountryCode, message)
-    if (uri == null) {
-        Toast.makeText(context, "Enter a valid number or username", Toast.LENGTH_SHORT).show()
+    val schemeIntent = buildSchemeIntent(app, handle, defaultCountryCode, message)
+    if (schemeIntent == null) {
+        Toast.makeText(context, context.getString(R.string.quick_chat_enter_handle), Toast.LENGTH_SHORT).show()
         return false
     }
 
-    val targeted = Intent(Intent.ACTION_VIEW, uri).apply {
-        setPackage(installedPkg)
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    // Prefer custom scheme without setPackage so cloned / dual apps and forks appear in system chooser
+    if (canResolveIntent(context, schemeIntent)) {
+        schemeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(schemeIntent); true }.getOrDefault(false)) {
+            return true
+        }
     }
-    return runCatching {
-        context.startActivity(targeted)
-        true
-    }.getOrElse {
-        Toast.makeText(context, "Could not open ${app.label}", Toast.LENGTH_SHORT).show()
-        false
+
+    val fallbackUri = buildWebFallbackUri(app, handle, defaultCountryCode, message)
+    val installedPkg = findInstalledPackage(context, app)
+    if (fallbackUri != null && installedPkg != null) {
+        val targeted = Intent(Intent.ACTION_VIEW, fallbackUri).apply {
+            setPackage(installedPkg)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (runCatching { context.startActivity(targeted); true }.getOrDefault(false)) {
+            return true
+        }
     }
+
+    Toast.makeText(context, "Could not open ${app.label}", Toast.LENGTH_SHORT).show()
+    return false
 }
