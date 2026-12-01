@@ -42,10 +42,13 @@ enum class QuickChatApp(
     WHATSAPP("whatsapp", "WhatsApp", listOf("com.whatsapp", "com.whatsapp.w4b")),
     TELEGRAM("telegram", "Telegram", listOf("org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram")),
     SIGNAL("signal", "Signal", listOf("org.thoughtcrime.securesms")),
-    MESSENGER("messenger", "Messenger", listOf("com.facebook.orca", "com.facebook.mlite"));
+    MESSAGES("messages", "Messages", emptyList());
 
     companion object {
-        fun fromKey(key: String?): QuickChatApp = entries.firstOrNull { it.key == key } ?: WHATSAPP
+        fun fromKey(key: String?): QuickChatApp = when (key) {
+            "messenger", "messages" -> MESSAGES
+            else -> entries.firstOrNull { it.key == key } ?: WHATSAPP
+        }
     }
 }
 
