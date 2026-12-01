@@ -218,6 +218,18 @@
     <string name="soon_shizuku_sub">Freeze apps &amp; system quick actions</string>
     <string name="soon_raycast_title">Raycast Command Bar</string>
     <string name="soon_raycast_sub">Built-in tools &amp; extensible search actions</string>
+    <string name="soon_url_shortener_title">URL Shortener &amp; Clean</string>
+    <string name="soon_url_shortener_sub">Shorten links &amp; strip tracking tags</string>
+    <string name="soon_downloader_title">Download Anything</string>
+    <string name="soon_downloader_sub">Fast media, APK &amp; file downloader</string>
+    <string name="soon_clipboard_title">Clipboard Vault</string>
+    <string name="soon_clipboard_sub">Encrypted local history &amp; quick paste</string>
+    <string name="soon_applock_title">App Lock &amp; Privacy Guard</string>
+    <string name="soon_applock_sub">Biometric lock for sensitive tools</string>
+    <string name="soon_localdrop_title">Local Share &amp; Drop</string>
+    <string name="soon_localdrop_sub">Instant Wi-Fi file transfer via QR</string>
+    <string name="soon_macros_title">Automation Macros</string>
+    <string name="soon_macros_sub">Chain gestures, intents &amp; quick actions</string>
 
     <!-- About Me -->
     <string name="about_me_label">about me</string>
