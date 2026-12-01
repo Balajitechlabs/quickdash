@@ -11,10 +11,11 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/Balajitechlabs/quickdash/releases/latest"><img src="https://img.shields.io/github/v/release/Balajitechlabs/quickdash?style=for-the-badge&color=6750A4" alt="Latest Release" /></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0" /></a>
-<a href="PRIVACY.md"><img src="https://img.shields.io/badge/100%25-FOSS%20%C2%B7%20Zero%20Trackers-2E7D32?style=for-the-badge" alt="FOSS" /></a>
-<img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
+<a href="https://github.com/Balajitechlabs/quickdash/releases/latest"><img src="https://img.shields.io/github/v/release/Balajitechlabs/quickdash?style=for-the-badge&label=RELEASE&labelColor=0d1117&color=21262d" alt="Latest Release" /></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-GPL--3.0-21262d?style=for-the-badge&labelColor=0d1117" alt="GPL-3.0" /></a>
+<a href="PRIVACY.md"><img src="https://img.shields.io/badge/PRIVACY-ZERO%20TRACKERS%20%C2%B7%20FOSS-21262d?style=for-the-badge&labelColor=0d1117" alt="FOSS" /></a>
+<img src="https://img.shields.io/badge/ANDROID-8.0%2B%20(API%2026)-21262d?style=for-the-badge&labelColor=0d1117&logo=android&logoColor=white" alt="Android 8.0+" />
+<a href="https://github.com/Balajitechlabs"><img src="https://img.shields.io/badge/BY-%7C%7CBTL%7C%7C%E2%84%A2-21262d?style=for-the-badge&labelColor=0d1117" alt="||BTL||™" /></a>
 </p>
 
 <table border="0" cellpadding="0" cellspacing="0" width="480" align="center" style="max-width: 100%; border-collapse: collapse;">
@@ -58,35 +59,35 @@
 
 ---
 
-### &lt;/&gt; CORE FEATURES
+<h3 align="center">&lt;/&gt; CORE FEATURES</h3>
 
-<table border="1" cellpadding="12" style="width: 100%; border-collapse: collapse;">
+<table border="1" cellpadding="12" align="center" style="width: 100%; border-collapse: collapse;">
 <tr>
-<td width="50%" valign="top">
+<td width="50%" align="center" valign="top">
 <b>Floating Pills &amp; Quick Search</b><br /><br />
 Summon QuickDash anywhere over any app via Quick Tile, double-press Volume keys, Shake gesture, Text Selection menu, or the Home Screen widget.
 </td>
-<td width="50%" valign="top">
+<td width="50%" align="center" valign="top">
 <b>Quick Pay (UPI) &amp; Quick Chat</b><br /><br />
 Show your UPI QR code with preset amount chips &amp; auto-brightness, or start chats in WhatsApp, Telegram, Signal, and SMS without saving numbers.
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top">
+<td width="50%" align="center" valign="top">
 <b>QR &amp; Barcode + Text Menu</b><br /><br />
 On-device camera scanner for UPI, links, and Wi-Fi passwords, plus direct actions when highlighting numbers, <code>@usernames</code>, or UPI IDs.
 </td>
-<td width="50%" valign="top">
+<td width="50%" align="center" valign="top">
 <b>Material 3 Expressive &amp; 10 Languages</b><br /><br />
 <code>QuickDashKit</code> frosted glass, <code>LIQUID_RIPPLE_AGSL</code> shaders, OLED Pitch Black, and full support for EN, RU, HI, TA, ES, FR, DE, PT, JA, ZH.
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top">
+<td width="50%" align="center" valign="top">
 <b>In-App GitHub Updater</b><br /><br />
 Stable &amp; Pre-release channels, dev-build warning banner, 4-hour background <code>JobScheduler</code> notifications, and direct APK download + install.
 </td>
-<td width="50%" valign="top">
+<td width="50%" align="center" valign="top">
 <b>Crash Log Reporter &amp; JSON Backup</b><br /><br />
 Captures uncaught crashes locally so you can attach them to GitHub bug reports, plus offline JSON export &amp; restore.
 </td>
@@ -95,38 +96,38 @@ Captures uncaught crashes locally so you can attach them to GitHub bug reports, 
 
 ---
 
-### PERMISSIONS
+<h3 align="center">PERMISSIONS</h3>
 
-<table border="1" cellpadding="10" style="width: 100%; border-collapse: collapse;">
+<table border="1" cellpadding="10" align="center" style="width: 100%; border-collapse: collapse;">
 <tr>
-<th align="left">Permission</th>
-<th align="left">Why QuickDash uses it</th>
+<th align="center">Permission</th>
+<th align="center">Why QuickDash uses it</th>
 </tr>
 <tr>
-<td><strong>Display over other apps</strong></td>
-<td>Shows Floating Pills and Quick Search on top of your current app.</td>
+<td align="center"><strong>Display over other apps</strong></td>
+<td align="center">Shows Floating Pills and Quick Search on top of your current app.</td>
 </tr>
 <tr>
-<td><strong>Notifications</strong></td>
-<td>Shows Quick Tile status and notifies you when a new GitHub release is available.</td>
+<td align="center"><strong>Notifications</strong></td>
+<td align="center">Shows Quick Tile status and notifies you when a new GitHub release is available.</td>
 </tr>
 <tr>
-<td><strong>Camera</strong></td>
-<td>Used only when you open the built-in QR &amp; barcode scanner.</td>
+<td align="center"><strong>Camera</strong></td>
+<td align="center">Used only when you open the built-in QR &amp; barcode scanner.</td>
 </tr>
 <tr>
-<td><strong>Accessibility</strong> <em>(optional)</em></td>
-<td>Hardware triggers (Volume double-press &amp; Shake). Screen content is never read or collected.</td>
+<td align="center"><strong>Accessibility</strong> <em>(optional)</em></td>
+<td align="center">Hardware triggers (Volume double-press &amp; Shake). Screen content is never read or collected.</td>
 </tr>
 <tr>
-<td><strong>Install unknown apps</strong> <em>(optional)</em></td>
-<td>Lets you install APK updates directly from the in-app updater.</td>
+<td align="center"><strong>Install unknown apps</strong> <em>(optional)</em></td>
+<td align="center">Lets you install APK updates directly from the in-app updater.</td>
 </tr>
 </table>
 
 ---
 
-### BUILD FROM SOURCE
+<h3 align="center">BUILD FROM SOURCE</h3>
 
 ```bash
 git clone https://github.com/Balajitechlabs/quickdash.git
@@ -134,7 +135,9 @@ cd quickdash
 ./gradlew assembleFossDebug
 ```
 
-Requires JDK 17+ and Android SDK (`compileSdk 37`, `minSdk 26`). See [CONTRIBUTING.md](CONTRIBUTING.md), [PRIVACY.md](PRIVACY.md), and [CHANGELOG.md](CHANGELOG.md).
+<p align="center">
+Requires JDK 17+ and Android SDK (<code>compileSdk 37</code>, <code>minSdk 26</code>). See <a href="CONTRIBUTING.md">CONTRIBUTING.md</a>, <a href="PRIVACY.md">PRIVACY.md</a>, and <a href="CHANGELOG.md">CHANGELOG.md</a>.
+</p>
 
 ---
 
