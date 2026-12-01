@@ -2,6 +2,7 @@ package com.balajitechlabs.quickdash.service
 
 import android.accessibilityservice.AccessibilityService
 import android.media.AudioManager
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
@@ -54,20 +55,23 @@ class QuickDashAccessibilityService : AccessibilityService() {
             return super.onKeyEvent(event)
         }
 
-        val now = event.eventTime
+        val now = SystemClock.uptimeMillis()
         when (event.action) {
             KeyEvent.ACTION_DOWN -> {
-                if (event.repeatCount > 0) {
+                if (event.repeatCount > 0 || (event.flags and KeyEvent.FLAG_CANCELED) != 0) {
                     lastKeyCode = null
+                    lastKeyDownTimeMs = 0L
                     return false
                 }
 
-                if (lastKeyCode == code && now - lastKeyDownTimeMs <= DOUBLE_PRESS_WINDOW_MS) {
+                if (lastKeyCode == code && now - lastKeyDownTimeMs in 1L..DOUBLE_PRESS_WINDOW_MS) {
                     lastKeyCode = null
                     lastKeyDownTimeMs = 0L
                     swallowNextUpForKey = code
                     revertSingleVolumeStep(code)
-                    QuickDashOverlayController.toggleFloatingPills(applicationContext)
+                    runCatching {
+                        QuickDashOverlayController.toggleFloatingPills(applicationContext)
+                    }
                     return true
                 }
 
@@ -90,6 +94,9 @@ class QuickDashAccessibilityService : AccessibilityService() {
     @Suppress("DEPRECATION")
     private fun revertSingleVolumeStep(keyCode: Int) {
         val audio = getSystemService(AudioManager::class.java) ?: return
+        if (audio.mode == AudioManager.MODE_IN_CALL || audio.mode == AudioManager.MODE_IN_COMMUNICATION) {
+            return
+        }
         val opposite = if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
             AudioManager.ADJUST_LOWER
         } else {
