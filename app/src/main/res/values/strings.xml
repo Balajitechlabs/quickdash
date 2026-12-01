@@ -179,4 +179,12 @@
     <string name="settings_export_done">Backup saved</string>
     <string name="settings_import_done">Backup restored</string>
     <string name="settings_import_failed">Invalid backup file</string>
+
+    <!-- Process Text Sheet -->
+    <string name="process_text_title">Use with QuickDash</string>
+    <string name="process_text_quick_chat_sub">Open in WhatsApp, Telegram, Signal, or SMS</string>
+    <string name="process_text_quick_pay_sub">Pay UPI ID or open Quick Pay</string>
+    <string name="process_text_web_search_sub">Search selected text in browser</string>
+    <string name="process_text_copy_title">Copy Text</string>
+    <string name="process_text_copy_sub">Copy selection to clipboard</string>
 </resources>
