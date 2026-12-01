@@ -190,6 +190,7 @@ fun SettingsScreen(
     var hasAccessibility by remember { mutableStateOf(PermissionUtils.isAccessibilityEnabled(context)) }
     var showTextMenuSheet by remember { mutableStateOf(false) }
     var showAboutMeSheet by remember { mutableStateOf(false) }
+    var feedbackSheetIsBug by remember { mutableStateOf<Boolean?>(null) }
     var aboutMeRevealed by remember { mutableStateOf(false) }
     val density = LocalDensity.current
     val pullThresholdPx = with(density) { 40.dp.toPx() }
@@ -513,6 +514,31 @@ fun SettingsScreen(
 
         item {
             Column(modifier = Modifier.staggeredRiseIn(index = 5)) {
+                SectionLabel(stringResource(R.string.settings_feedback_header))
+                Spacer(Modifier.height(8.dp))
+                SegmentedCardGroup(hazeState = hazeState) {
+                    SegmentedItemCard(
+                        title = stringResource(R.string.feedback_bug_title),
+                        subtitle = stringResource(R.string.feedback_bug_sub),
+                        badgeLabel = "BG",
+                        badgeIcon = Icons.Rounded.BugReport,
+                        badgeColors = extras.badgeAmber,
+                        onClick = { feedbackSheetIsBug = true },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.feedback_feature_title),
+                        subtitle = stringResource(R.string.feedback_feature_sub),
+                        badgeLabel = "FR",
+                        badgeIcon = Icons.Rounded.Lightbulb,
+                        badgeColors = extras.badgeMint,
+                        onClick = { feedbackSheetIsBug = false },
+                    )
+                }
+            }
+        }
+
+        item {
+            Column(modifier = Modifier.staggeredRiseIn(index = 6)) {
                 SectionLabel(stringResource(R.string.settings_backup_header))
                 Spacer(Modifier.height(8.dp))
                 SegmentedCardGroup(hazeState = hazeState) {
@@ -588,6 +614,14 @@ fun SettingsScreen(
                 showAboutMeSheet = false
                 aboutMeRevealed = false
             },
+        )
+    }
+
+    val activeFeedbackBug = feedbackSheetIsBug
+    if (activeFeedbackBug != null) {
+        FeedbackSheet(
+            initialIsBug = activeFeedbackBug,
+            onDismiss = { feedbackSheetIsBug = null },
         )
     }
 }
