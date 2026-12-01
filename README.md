@@ -27,7 +27,7 @@
 </td>
 </tr>
 <tr>
-<td width="33.3%" align="center" style="border: none; padding: 0;"><a href="https://quickdash.balajitechlab.com" title="Live Website"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/tray_qd_web.svg" width="100%" style="display: block;" alt="Live" /></a></td>
+<td width="33.3%" align="center" style="border: none; padding: 0;"><a href="https://quickdash.balajitechlabs.com" title="Live Website"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/tray_qd_web.svg" width="100%" style="display: block;" alt="Live" /></a></td>
 <td width="33.4%" align="center" style="border: none; padding: 0;"><a href="https://play.google.com/store/apps/details?id=com.balajitechlabs.quickdash" title="Google Play Store"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/tray_qd_play.svg" width="100%" style="display: block;" alt="Play" /></a></td>
 <td width="33.3%" align="center" style="border: none; padding: 0;"><a href="https://github.com/Balajitechlabs/quickdash/releases/latest" title="GitHub Releases"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/tray_qd_gh.svg" width="100%" style="display: block;" alt="Releases" /></a></td>
 </tr>
