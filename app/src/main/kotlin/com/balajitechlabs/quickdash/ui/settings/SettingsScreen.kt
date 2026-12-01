@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.NewReleases
@@ -191,6 +192,7 @@ fun SettingsScreen(
     var canInstallUpdates by remember { mutableStateOf(PermissionUtils.canInstallUpdates(context)) }
     var hasAccessibility by remember { mutableStateOf(PermissionUtils.isAccessibilityEnabled(context)) }
     var showTextMenuSheet by remember { mutableStateOf(false) }
+    var showLanguageSheet by remember { mutableStateOf(false) }
     var showAboutMeSheet by remember { mutableStateOf(false) }
     var feedbackSheetIsBug by remember { mutableStateOf<Boolean?>(null) }
     var aboutMeRevealed by remember { mutableStateOf(false) }
@@ -419,6 +421,17 @@ fun SettingsScreen(
                         onClick = onOpenAppearance,
                     )
                     SegmentedItemCard(
+                        title = stringResource(R.string.settings_language_title),
+                        subtitle = com.balajitechlabs.quickdash.data.AppLanguageManager.getCurrentLanguageLabel(
+                            context,
+                            stringResource(R.string.settings_language_system),
+                        ),
+                        badgeLabel = "LN",
+                        badgeColors = extras.badgeMint,
+                        badgeIcon = Icons.Rounded.Language,
+                        onClick = { showLanguageSheet = true },
+                    )
+                    SegmentedItemCard(
                         title = "Quick Tile",
                         subtitle = if (prefs.floatTileAdded) "Float tile added in Control Centre" else "Add Float tile to Control Centre",
                         badgeLabel = "TL",
@@ -624,6 +637,12 @@ fun SettingsScreen(
         FeedbackSheet(
             initialIsBug = activeFeedbackBug,
             onDismiss = { feedbackSheetIsBug = null },
+        )
+    }
+
+    if (showLanguageSheet) {
+        LanguageSheet(
+            onDismiss = { showLanguageSheet = false },
         )
     }
 }

@@ -259,4 +259,11 @@
     <string name="feedback_submit">Submit to GitHub</string>
     <string name="feedback_enter_title">Enter a title first</string>
     <string name="feedback_opening">Opening GitHub Issue…</string>
+
+    <!-- App Language -->
+    <string name="settings_language_title">App Language</string>
+    <string name="settings_language_system">System Default</string>
+    <string name="language_sheet_title">App Language</string>
+    <string name="language_sheet_sub">Choose your preferred language</string>
+    <string name="language_changed">Language updated</string>
 </resources>
