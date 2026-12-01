@@ -1,10 +1,7 @@
 package com.balajitechlabs.quickdash
 
 import android.graphics.Color as AndroidColor
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -46,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
-import com.balajitechlabs.quickdash.overlay.QuickDashOverlayController
 import com.balajitechlabs.quickdash.ui.components.AppRipple
 import com.balajitechlabs.quickdash.ui.components.EdgeEffectStyle
 import com.balajitechlabs.quickdash.ui.components.EdgeNotificationBanner
@@ -68,11 +64,8 @@ import com.balajitechlabs.quickdash.ui.tools.QuickPayScreen
 import kotlin.math.abs
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 private val SmoothEase = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
 
@@ -89,11 +82,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val store = ThemeSettingsStore(applicationContext)
-
-        if (handleProcessTextIntent(intent, store)) {
-            finish()
-            return
-        }
 
         enableEdgeToEdge()
         setContent {
@@ -365,42 +353,5 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-    }
-
-    private fun handleProcessTextIntent(intent: Intent?, store: ThemeSettingsStore): Boolean {
-        if (intent?.action != Intent.ACTION_PROCESS_TEXT) return false
-        val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.trim().orEmpty()
-        if (text.isBlank()) return false
-
-        val prefs = runBlocking(Dispatchers.IO) { store.prefsFlow.first() }
-        val isUpi = text.startsWith("upi://", ignoreCase = true) ||
-            Regex("^[a-zA-Z0-9.\\-_]+@[a-zA-Z0-9]+$").matches(text)
-        if (isUpi && prefs.textMenuShowQuickPay) {
-            val uri = if (text.startsWith("upi://", ignoreCase = true)) {
-                Uri.parse(text)
-            } else {
-                Uri.parse("upi://pay?pa=${Uri.encode(text)}")
-            }
-            val chooser = Intent.createChooser(Intent(Intent.ACTION_VIEW, uri), getString(R.string.scan_qr_pay_upi))
-            runCatching { startActivity(chooser) }
-            return true
-        }
-
-        val isPhoneOrAt = text.startsWith("@") || text.count { it.isDigit() } >= 7
-        if (isPhoneOrAt && prefs.textMenuShowQuickChat && Settings.canDrawOverlays(this)) {
-            QuickDashOverlayController.showQuickChat(this, text)
-            return true
-        }
-
-        if (prefs.textMenuShowWebSearch) {
-            val searchIntent = Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse("https://duckduckgo.com/?q=${Uri.encode(text)}"),
-            )
-            runCatching { startActivity(searchIntent) }
-            return true
-        }
-
-        return false
     }
 }
