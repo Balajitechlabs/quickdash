@@ -8,6 +8,14 @@ import android.widget.Toast
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickChatApp
 
+private val TELEGRAM_USERNAME_REGEX = Regex("^[a-zA-Z0-9_]{3,32}$")
+
+private fun sanitizeUsername(raw: String): String =
+    raw.trim().removePrefix("@").filter { it.isLetterOrDigit() || it == '_' }.take(32)
+
+private fun sanitizeMessage(raw: String): String =
+    raw.trim().replace("\u0000", "").take(500)
+
 fun normalizeQuickChatDigits(raw: String, defaultCountryCode: String): String {
     val trimmed = raw.trim()
     val hasPlus = trimmed.startsWith("+")
@@ -32,15 +40,16 @@ private fun buildSchemeIntent(
 ): Intent? {
     val clean = handle.trim()
     if (clean.isBlank()) return null
+    val safeMessage = sanitizeMessage(message)
 
     return when (app) {
         QuickChatApp.WHATSAPP -> {
             val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
-            if (digits.isEmpty()) return null
+            if (digits.length < 7) return null
             val builder = Uri.parse("whatsapp://send").buildUpon()
                 .appendQueryParameter("phone", digits)
-            if (message.isNotBlank()) {
-                builder.appendQueryParameter("text", message.trim())
+            if (safeMessage.isNotEmpty()) {
+                builder.appendQueryParameter("text", safeMessage)
             }
             Intent(Intent.ACTION_VIEW, builder.build())
         }
@@ -49,32 +58,32 @@ private fun buildSchemeIntent(
             val isUsername = clean.startsWith("@") || clean.any { it.isLetter() }
             val builder = Uri.parse("tg://resolve").buildUpon()
             if (isUsername) {
-                val username = clean.removePrefix("@").trim()
-                if (username.isEmpty()) return null
+                val username = sanitizeUsername(clean)
+                if (!TELEGRAM_USERNAME_REGEX.matches(username)) return null
                 builder.appendQueryParameter("domain", username)
             } else {
                 val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
-                if (digits.isEmpty()) return null
+                if (digits.length < 7) return null
                 builder.appendQueryParameter("phone", "+$digits")
             }
-            if (message.isNotBlank()) {
-                builder.appendQueryParameter("text", message.trim())
+            if (safeMessage.isNotEmpty()) {
+                builder.appendQueryParameter("text", safeMessage)
             }
             Intent(Intent.ACTION_VIEW, builder.build())
         }
 
         QuickChatApp.SIGNAL -> {
             val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
-            if (digits.isEmpty()) return null
+            if (digits.length < 7) return null
             Intent(Intent.ACTION_VIEW, Uri.parse("sgnl://signal.me/#p/+$digits"))
         }
 
         QuickChatApp.MESSAGES -> {
             val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
-            val target = if (digits.isNotEmpty()) "+$digits" else clean
-            Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$target")).apply {
-                if (message.isNotBlank()) {
-                    putExtra("sms_body", message.trim())
+            if (digits.length < 3) return null
+            Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:+$digits")).apply {
+                if (safeMessage.isNotEmpty()) {
+                    putExtra("sms_body", safeMessage)
                 }
             }
         }
