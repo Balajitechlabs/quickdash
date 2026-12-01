@@ -7,38 +7,49 @@ import android.view.HapticFeedbackConstants
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.balajitechlabs.quickdash.BuildConfig
 import com.balajitechlabs.quickdash.R
+import com.balajitechlabs.quickdash.data.CrashLogStore
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.SheetRipple
 import com.balajitechlabs.quickdash.ui.components.rememberRippleOrigin
@@ -61,6 +72,8 @@ fun FeedbackSheet(
     var isBug by remember(initialIsBug) { mutableStateOf(initialIsBug) }
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    var crashLogs by remember { mutableStateOf(CrashLogStore.getLogs(context)) }
+    var selectedCrashIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     val deviceSummary = remember {
         "QuickDash v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · " +
@@ -132,6 +145,96 @@ fun FeedbackSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            if (isBug && crashLogs.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.feedback_crash_logs_header, crashLogs.size),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = scheme.primary,
+                            )
+                            Text(
+                                text = stringResource(R.string.feedback_crash_logs_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                            )
+                        }
+                        TextButton(
+                            onClick = {
+                                CrashLogStore.clearLogs(context)
+                                crashLogs = emptyList()
+                                selectedCrashIds = emptySet()
+                            },
+                        ) {
+                            Text(stringResource(R.string.feedback_crash_logs_clear))
+                        }
+                    }
+
+                    crashLogs.take(4).forEach { entry ->
+                        val selected = entry.id in selectedCrashIds
+                        val (getCrashOrigin, crashOriginTracker) = rememberRippleOrigin()
+                        Surface(
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                SheetRipple.fire(getCrashOrigin())
+                                selectedCrashIds = if (selected) {
+                                    selectedCrashIds - entry.id
+                                } else {
+                                    selectedCrashIds + entry.id
+                                }
+                            },
+                            modifier = crashOriginTracker.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            color = if (selected) scheme.errorContainer else scheme.surfaceContainerLow,
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(
+                                    imageVector = if (selected) {
+                                        Icons.Rounded.CheckCircle
+                                    } else {
+                                        Icons.Rounded.RadioButtonUnchecked
+                                    },
+                                    contentDescription = null,
+                                    tint = if (selected) scheme.onErrorContainer else scheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = entry.summary,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (selected) scheme.onErrorContainer else scheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = entry.formattedTime(),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (selected) {
+                                            scheme.onErrorContainer.copy(alpha = 0.8f)
+                                        } else {
+                                            scheme.onSurfaceVariant
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             Text(
                 text = deviceSummary,
                 style = MaterialTheme.typography.labelSmall,
@@ -152,10 +255,25 @@ fun FeedbackSheet(
                     view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     val label = if (isBug) "bug" else "enhancement"
                     val prefix = if (isBug) "[Bug] " else "[Feature] "
+                    val attachedLogs = if (isBug) {
+                        crashLogs.filter { it.id in selectedCrashIds }
+                    } else {
+                        emptyList()
+                    }
                     val body = buildString {
                         if (description.isNotBlank()) {
                             appendLine(description.trim())
                             appendLine()
+                        }
+                        if (attachedLogs.isNotEmpty()) {
+                            appendLine("### Crash Logs")
+                            attachedLogs.forEach { entry ->
+                                appendLine("**${entry.formattedTime()} — ${entry.summary}**")
+                                appendLine("```")
+                                appendLine(entry.stackTrace.trim())
+                                appendLine("```")
+                                appendLine()
+                            }
                         }
                         appendLine("---")
                         appendLine("**Environment:** $deviceSummary")

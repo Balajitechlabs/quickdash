@@ -293,4 +293,7 @@
     <string name="update_download_failed">Download failed</string>
     <string name="update_dev_build_title">Dev Build Detected</string>
     <string name="update_dev_build_sub">Installed v%1$s is newer than latest public release v%2$s</string>
+    <string name="feedback_crash_logs_header">ATTACH CRASH LOGS (%1$d)</string>
+    <string name="feedback_crash_logs_clear">Clear</string>
+    <string name="feedback_crash_logs_hint">Tap to include in GitHub issue</string>
 </resources>

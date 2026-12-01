@@ -69,6 +69,7 @@ import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.QuickTileScreen
 import com.balajitechlabs.quickdash.data.AppUpdater
+import com.balajitechlabs.quickdash.data.CrashLogStore
 import com.balajitechlabs.quickdash.data.UpdateInfo
 import com.balajitechlabs.quickdash.services.UpdateCheckJobService
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
@@ -110,6 +111,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashLogStore.install(applicationContext)
         if (intent?.getBooleanExtra(UpdateNotificationHelper.EXTRA_SHOW_UPDATE_SHEET, false) == true) {
             pendingUpdateSheetFromIntent = true
         }
