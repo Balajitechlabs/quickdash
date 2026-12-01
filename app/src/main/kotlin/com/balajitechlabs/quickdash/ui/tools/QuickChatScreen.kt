@@ -363,6 +363,14 @@ fun QuickChatScreen(
                             }
                         }
                     }
+                    if (!isQuickChatAppInstalled(context, prefs.quickChatDefaultApp)) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.quick_chat_not_installed, prefs.quickChatDefaultApp.label),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.error,
+                        )
+                    }
                     Spacer(Modifier.height(12.dp))
                     SegmentedCardGroup(hazeState = hazeState) {
                         SegmentedItemCard(
@@ -506,6 +514,26 @@ fun QuickChatScreen(
                     fontWeight = FontWeight.Bold,
                     color = scheme.onSurface,
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf("+91", "+1", "+44", "+61", "+971").forEach { preset ->
+                        FilterChip(
+                            selected = countryInput.trim() == preset,
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                countryInput = preset
+                            },
+                            shape = CircleShape,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = scheme.primary,
+                                selectedLabelColor = scheme.onPrimary,
+                            ),
+                            label = { Text(preset) },
+                        )
+                    }
+                }
                 OutlinedTextField(
                     value = countryInput,
                     onValueChange = { countryInput = it },
