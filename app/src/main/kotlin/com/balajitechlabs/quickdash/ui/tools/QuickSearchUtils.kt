@@ -1,8 +1,11 @@
 package com.balajitechlabs.quickdash.ui.tools
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
@@ -68,6 +71,39 @@ fun launchPackage(context: Context, packageName: String): Boolean {
         context.startActivity(intent)
         true
     }.getOrDefault(false)
+}
+
+fun searchInApp(context: Context, packageName: String, rawQuery: String): Boolean {
+    val q = rawQuery.trim()
+    if (q.isEmpty()) return launchPackage(context, packageName)
+
+    val encoded = Uri.encode(q)
+    val searchUri = when {
+        packageName.contains("youtube", ignoreCase = true) ||
+            packageName.contains("newpipe", ignoreCase = true) ->
+            Uri.parse("https://www.youtube.com/results?search_query=$encoded")
+        packageName.contains("maps", ignoreCase = true) ->
+            Uri.parse("geo:0,0?q=$encoded")
+        packageName.contains("spotify", ignoreCase = true) ->
+            Uri.parse("spotify:search:$encoded")
+        packageName == "com.android.vending" || packageName.contains("fdroid", ignoreCase = true) ->
+            Uri.parse("market://search?q=$encoded")
+        else -> null
+    }
+
+    if (searchUri != null) {
+        val targeted = Intent(Intent.ACTION_VIEW, searchUri).apply {
+            setPackage(packageName)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (runCatching { context.startActivity(targeted); true }.getOrDefault(false)) {
+            return true
+        }
+    }
+
+    context.getSystemService(ClipboardManager::class.java)
+        ?.setPrimaryClip(ClipData.newPlainText("QuickDash Search", q))
+    return launchPackage(context, packageName)
 }
 
 fun evaluateQuickMath(raw: String): String? {
