@@ -646,19 +646,21 @@ private fun QuickChatFloatCard(
                 }
             }
 
-            if (prefs.quickChatContacts.isNotEmpty()) {
+            val appContacts = remember(prefs.quickChatContacts, selectedApp) {
+                prefs.quickChatContacts.filter { it.app == selectedApp }
+            }
+            if (appContacts.isNotEmpty()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    prefs.quickChatContacts.forEach { contact ->
+                    appContacts.forEach { contact ->
                         FilterChip(
-                            selected = handleText == contact.handle && selectedApp == contact.app,
+                            selected = handleText == contact.handle,
                             onClick = {
                                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                selectedApp = contact.app
                                 handleText = contact.handle
                             },
                             shape = CircleShape,
