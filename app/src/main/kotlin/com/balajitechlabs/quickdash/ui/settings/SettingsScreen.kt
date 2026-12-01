@@ -110,6 +110,7 @@ import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.util.PermissionUtils
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -220,6 +221,10 @@ fun SettingsScreen(
                             context.getString(R.string.about_me_monogram),
                             true,
                         )
+                        scope.launch {
+                            delay(420)
+                            showAboutMeSheet = true
+                        }
                     } else {
                         showAboutMeSheet = true
                     }
