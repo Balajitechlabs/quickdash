@@ -47,6 +47,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.QrCode2
@@ -82,6 +83,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -98,12 +100,15 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.balajitechlabs.quickdash.MainActivity
+import com.balajitechlabs.quickdash.R
+import com.balajitechlabs.quickdash.data.QuickChatApp
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashAuroraVeil
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.tools.buildUpiUri
 import com.balajitechlabs.quickdash.ui.tools.generateQrBitmap
+import com.balajitechlabs.quickdash.ui.tools.openQuickChat
 import com.balajitechlabs.quickdash.ui.tools.shareQuickPayQr
 import com.balajitechlabs.quickdash.util.PermissionUtils
 import kotlinx.coroutines.CoroutineScope
@@ -325,6 +330,7 @@ class QuickDashOverlayService : Service() {
 private enum class FloatTab {
     PILLS,
     QUICK_PAY,
+    QUICK_CHAT,
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -367,7 +373,7 @@ private fun FloatingPillsOverlayContent(
             AnimatedContent(
                 targetState = currentTab,
                 transitionSpec = {
-                    if (targetState == FloatTab.QUICK_PAY) {
+                    if (targetState != FloatTab.PILLS) {
                         (slideInHorizontally(tween(260)) { it / 4 } + fadeIn(tween(220)))
                             .togetherWith(slideOutHorizontally(tween(200)) { -it / 4 } + fadeOut(tween(150)))
                     } else {
@@ -433,7 +439,61 @@ private fun FloatingPillsOverlayContent(
                                     }
                                 }
                             }
-                        } else {
+                        }
+
+                        if (prefs.quickChatEnabled) {
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(28.dp))
+                                    .clickable {
+                                        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                        currentTab = FloatTab.QUICK_CHAT
+                                    },
+                                shape = RoundedCornerShape(28.dp),
+                                color = scheme.surfaceContainerHigh,
+                                shadowElevation = 12.dp,
+                                border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(scheme.secondary),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Rounded.Chat,
+                                            contentDescription = null,
+                                            tint = scheme.onSecondary,
+                                            modifier = Modifier.size(22.dp),
+                                        )
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = stringResource(R.string.quick_chat_float_title),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = scheme.onSurface,
+                                        )
+                                        Text(
+                                            text = "${prefs.quickChatDefaultApp.label} · ${prefs.quickChatCountryCode}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = scheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (!prefs.quickPayEnabled && !prefs.quickChatEnabled) {
                             Surface(
                                 shape = RoundedCornerShape(24.dp),
                                 color = scheme.surfaceContainerHigh,
@@ -490,7 +550,177 @@ private fun FloatingPillsOverlayContent(
                         onOpenSetup = onOpenSetup,
                         onDismiss = onDismiss,
                     )
+
+                    FloatTab.QUICK_CHAT -> QuickChatFloatCard(
+                        prefs = prefs,
+                        onBack = { currentTab = FloatTab.PILLS },
+                        onDismiss = onDismiss,
+                    )
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun QuickChatFloatCard(
+    prefs: QuickDashPrefs,
+    onBack: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val scheme = MaterialTheme.colorScheme
+
+    var selectedApp by remember(prefs.quickChatDefaultApp) { mutableStateOf(prefs.quickChatDefaultApp) }
+    var handleText by remember { mutableStateOf("") }
+    var messageText by remember { mutableStateOf("") }
+
+    Surface(
+        modifier = Modifier.widthIn(min = 276.dp, max = 356.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = scheme.surfaceContainerHigh,
+        shadowElevation = 14.dp,
+        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    IconButton(onClick = onBack, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back",
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.quick_chat_float_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = scheme.onSurface,
+                    )
+                }
+                IconButton(onClick = onDismiss, modifier = Modifier.size(34.dp)) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "Close",
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                QuickChatApp.entries.forEach { app ->
+                    FilterChip(
+                        selected = selectedApp == app,
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            selectedApp = app
+                        },
+                        shape = CircleShape,
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = scheme.primary,
+                            selectedLabelColor = scheme.onPrimary,
+                        ),
+                        label = { Text(app.label) },
+                    )
+                }
+            }
+
+            if (prefs.quickChatContacts.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    prefs.quickChatContacts.forEach { contact ->
+                        FilterChip(
+                            selected = handleText == contact.handle && selectedApp == contact.app,
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                selectedApp = contact.app
+                                handleText = contact.handle
+                            },
+                            shape = CircleShape,
+                            label = { Text(contact.name.ifBlank { contact.handle }) },
+                        )
+                    }
+                }
+            }
+
+            val handleLabel = when (selectedApp) {
+                QuickChatApp.WHATSAPP, QuickChatApp.SIGNAL -> stringResource(R.string.quick_chat_float_hint_phone)
+                QuickChatApp.TELEGRAM -> stringResource(R.string.quick_chat_float_hint_telegram)
+                QuickChatApp.MESSENGER -> stringResource(R.string.quick_chat_float_hint_messenger)
+            }
+            OutlinedTextField(
+                value = handleText,
+                onValueChange = { handleText = it },
+                label = { Text(handleLabel) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = if (selectedApp == QuickChatApp.WHATSAPP || selectedApp == QuickChatApp.SIGNAL) {
+                        KeyboardType.Phone
+                    } else {
+                        KeyboardType.Text
+                    },
+                ),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            if (selectedApp == QuickChatApp.WHATSAPP || selectedApp == QuickChatApp.TELEGRAM) {
+                OutlinedTextField(
+                    value = messageText,
+                    onValueChange = { messageText = it },
+                    label = { Text(stringResource(R.string.quick_chat_float_message_hint)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            Button(
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    val opened = openQuickChat(
+                        context = context,
+                        app = selectedApp,
+                        handle = handleText,
+                        defaultCountryCode = prefs.quickChatCountryCode,
+                        message = messageText,
+                    )
+                    if (opened) {
+                        onDismiss()
+                    }
+                },
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.Chat,
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                )
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text(stringResource(R.string.quick_chat_float_open, selectedApp.label))
             }
         }
     }
