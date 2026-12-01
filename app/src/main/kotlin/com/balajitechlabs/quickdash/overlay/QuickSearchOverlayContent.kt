@@ -15,6 +15,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,9 +57,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,7 +73,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -91,7 +96,9 @@ import com.balajitechlabs.quickdash.ui.tools.loadLaunchableApps
 import com.balajitechlabs.quickdash.ui.tools.normalizeLikelyUrl
 import com.balajitechlabs.quickdash.ui.tools.openQuickChat
 import com.balajitechlabs.quickdash.ui.tools.parseQuickPayAmount
+import com.balajitechlabs.quickdash.ui.tools.searchInApp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private data class SearchResultPill(
@@ -102,6 +109,7 @@ private data class SearchResultPill(
     val badgeContainer: Color,
     val badgeContent: Color,
     val appPackageName: String? = null,
+    val onSwipeSearch: (() -> Unit)? = null,
     val onClick: () -> Unit,
 )
 
@@ -282,21 +290,40 @@ fun QuickSearchOverlayContent(
                 )
             }
 
-            installedApps
-                .filter { it.label.lowercase().contains(lower) }
-                .take(5)
-                .forEach { app ->
+            val matchedApps = installedApps.filter { it.label.lowercase().contains(lower) }.take(4)
+            val quickSearchApps = if (matchedApps.isEmpty()) {
+                installedApps.filter { app ->
+                    val pkg = app.packageName.lowercase()
+                    pkg.contains("youtube") || pkg.contains("maps") || pkg.contains("spotify")
+                }.take(3)
+            } else {
+                matchedApps
+            }
+
+            quickSearchApps.forEach { app ->
                     add(
                         SearchResultPill(
                             id = "app_${app.packageName}",
                             title = app.label,
-                            subtitle = context.getString(R.string.search_open_app_sub),
+                            subtitle = if (matchedApps.isEmpty()) {
+                                "Swipe to search \"$trimmed\""
+                            } else {
+                                context.getString(R.string.search_open_app_sub)
+                            },
                             icon = Icons.Rounded.Apps,
                             badgeContainer = extras.badgeMint.container,
                             badgeContent = extras.badgeMint.content,
                             appPackageName = app.packageName,
+                            onSwipeSearch = {
+                                searchInApp(context, app.packageName, trimmed)
+                                onDismiss()
+                            },
                             onClick = {
-                                launchPackage(context, app.packageName)
+                                if (matchedApps.isEmpty()) {
+                                    searchInApp(context, app.packageName, trimmed)
+                                } else {
+                                    launchPackage(context, app.packageName)
+                                }
                                 onDismiss()
                             },
                         ),
@@ -376,6 +403,11 @@ fun QuickSearchOverlayContent(
                             withContext(Dispatchers.IO) { loadAppIconBitmap(context, pkg) }
                         }
                     }
+                    val density = LocalDensity.current
+                    val swipeThresholdPx = with(density) { 64.dp.toPx() }
+                    val dragX = remember(item.id) { Animatable(0f) }
+                    val dragScope = rememberCoroutineScope()
+                    val swipeAction = item.onSwipeSearch
                     Surface(
                         modifier = Modifier
                             .animateItem(
@@ -387,6 +419,40 @@ fun QuickSearchOverlayContent(
                                 fadeOutSpec = tween(130),
                             )
                             .widthIn(min = 210.dp, max = 300.dp)
+                            .graphicsLayer {
+                                translationX = dragX.value
+                            }
+                            .then(
+                                if (swipeAction != null) {
+                                    Modifier.pointerInput(item.id, swipeAction) {
+                                        detectHorizontalDragGestures(
+                                            onDragEnd = {
+                                                if (kotlin.math.abs(dragX.value) >= swipeThresholdPx) {
+                                                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                                    swipeAction()
+                                                } else {
+                                                    dragScope.launch {
+                                                        dragX.animateTo(0f, spring(stiffness = Spring.StiffnessMedium))
+                                                    }
+                                                }
+                                            },
+                                            onDragCancel = {
+                                                dragScope.launch {
+                                                    dragX.animateTo(0f, spring(stiffness = Spring.StiffnessMedium))
+                                                }
+                                            },
+                                            onHorizontalDrag = { _, delta ->
+                                                dragScope.launch {
+                                                    val next = (dragX.value + delta).coerceIn(-swipeThresholdPx * 1.4f, swipeThresholdPx * 1.4f)
+                                                    dragX.snapTo(next)
+                                                }
+                                            },
+                                        )
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .clip(CircleShape)
                             .clickable {
                                 view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
