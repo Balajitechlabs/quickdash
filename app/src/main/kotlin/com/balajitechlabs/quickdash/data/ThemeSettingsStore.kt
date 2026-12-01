@@ -88,6 +88,9 @@ data class QuickDashPrefs(
     val quickChatDefaultApp: QuickChatApp = QuickChatApp.WHATSAPP,
     val quickChatCountryCode: String = "+91",
     val quickChatContacts: List<QuickChatContact> = emptyList(),
+    val textMenuShowQuickChat: Boolean = true,
+    val textMenuShowQuickPay: Boolean = true,
+    val textMenuShowWebSearch: Boolean = true,
 ) {
     val presetAmountList: List<String>
         get() = quickPayPresetAmounts
@@ -132,6 +135,9 @@ class ThemeSettingsStore(private val context: Context) {
         val QUICK_CHAT_DEFAULT_APP = stringPreferencesKey("quick_chat_default_app")
         val QUICK_CHAT_COUNTRY_CODE = stringPreferencesKey("quick_chat_country_code")
         val QUICK_CHAT_CONTACTS = stringPreferencesKey("quick_chat_contacts_json")
+        val TEXT_MENU_QUICK_CHAT = booleanPreferencesKey("text_menu_quick_chat")
+        val TEXT_MENU_QUICK_PAY = booleanPreferencesKey("text_menu_quick_pay")
+        val TEXT_MENU_WEB_SEARCH = booleanPreferencesKey("text_menu_web_search")
     }
 
     val prefsFlow: Flow<QuickDashPrefs> = context.dataStore.data.map { prefs ->
@@ -184,6 +190,9 @@ class ThemeSettingsStore(private val context: Context) {
             quickChatDefaultApp = QuickChatApp.fromKey(prefs[Keys.QUICK_CHAT_DEFAULT_APP]),
             quickChatCountryCode = prefs[Keys.QUICK_CHAT_COUNTRY_CODE] ?: "+91",
             quickChatContacts = decodeQuickChatContacts(prefs[Keys.QUICK_CHAT_CONTACTS]),
+            textMenuShowQuickChat = prefs[Keys.TEXT_MENU_QUICK_CHAT] ?: true,
+            textMenuShowQuickPay = prefs[Keys.TEXT_MENU_QUICK_PAY] ?: true,
+            textMenuShowWebSearch = prefs[Keys.TEXT_MENU_WEB_SEARCH] ?: true,
         )
     }
 
@@ -329,6 +338,18 @@ class ThemeSettingsStore(private val context: Context) {
             val current = decodeQuickChatContacts(prefs[Keys.QUICK_CHAT_CONTACTS]).filterNot { it.id == id }
             prefs[Keys.QUICK_CHAT_CONTACTS] = encodeQuickChatContacts(current)
         }
+    }
+
+    suspend fun setTextMenuShowQuickChat(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.TEXT_MENU_QUICK_CHAT] = enabled }
+    }
+
+    suspend fun setTextMenuShowQuickPay(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.TEXT_MENU_QUICK_PAY] = enabled }
+    }
+
+    suspend fun setTextMenuShowWebSearch(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.TEXT_MENU_WEB_SEARCH] = enabled }
     }
 
     suspend fun resetToDefaults() {
