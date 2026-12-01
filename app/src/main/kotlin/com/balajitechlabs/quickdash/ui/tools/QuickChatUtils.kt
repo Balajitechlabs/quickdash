@@ -16,6 +16,17 @@ private fun sanitizeUsername(raw: String): String =
 private fun sanitizeMessage(raw: String): String =
     raw.trim().replace("\u0000", "").take(500)
 
+fun filterQuickChatHandleInput(app: QuickChatApp, raw: String): String = when (app) {
+    QuickChatApp.TELEGRAM -> {
+        val hasAt = raw.startsWith("@")
+        val body = raw.removePrefix("@").filter { it.isLetterOrDigit() || it == '_' }.take(32)
+        if (hasAt) "@$body" else body
+    }
+    QuickChatApp.WHATSAPP, QuickChatApp.SIGNAL, QuickChatApp.MESSAGES -> {
+        raw.filterIndexed { index, ch -> ch.isDigit() || (ch == '+' && index == 0) }.take(16)
+    }
+}
+
 fun normalizeQuickChatDigits(raw: String, defaultCountryCode: String): String {
     val trimmed = raw.trim()
     val hasPlus = trimmed.startsWith("+")
@@ -55,17 +66,10 @@ private fun buildSchemeIntent(
         }
 
         QuickChatApp.TELEGRAM -> {
-            val isUsername = clean.startsWith("@") || clean.any { it.isLetter() }
+            val username = sanitizeUsername(clean)
+            if (!TELEGRAM_USERNAME_REGEX.matches(username)) return null
             val builder = Uri.parse("tg://resolve").buildUpon()
-            if (isUsername) {
-                val username = sanitizeUsername(clean)
-                if (!TELEGRAM_USERNAME_REGEX.matches(username)) return null
-                builder.appendQueryParameter("domain", username)
-            } else {
-                val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
-                if (digits.length < 7) return null
-                builder.appendQueryParameter("phone", "+$digits")
-            }
+                .appendQueryParameter("domain", username)
             if (safeMessage.isNotEmpty()) {
                 builder.appendQueryParameter("text", safeMessage)
             }
@@ -108,16 +112,9 @@ private fun buildWebFallbackUri(
             builder.build()
         }
         QuickChatApp.TELEGRAM -> {
-            val isUsername = clean.startsWith("@") || clean.any { it.isLetter() }
-            if (isUsername) {
-                val username = clean.removePrefix("@").trim()
-                if (username.isEmpty()) return null
-                Uri.parse("https://t.me/$username")
-            } else {
-                val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
-                if (digits.isEmpty()) return null
-                Uri.parse("https://t.me/+$digits")
-            }
+            val username = sanitizeUsername(clean)
+            if (!TELEGRAM_USERNAME_REGEX.matches(username)) return null
+            Uri.parse("https://t.me/$username")
         }
         QuickChatApp.SIGNAL -> {
             val digits = normalizeQuickChatDigits(clean, defaultCountryCode)
