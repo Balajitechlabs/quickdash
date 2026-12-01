@@ -3,4 +3,7 @@
     <cache-path
         name="shared_qr"
         path="shared/" />
+    <cache-path
+        name="apk_updates"
+        path="updates/" />
 </paths>
