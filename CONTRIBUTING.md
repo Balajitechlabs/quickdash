@@ -1,14 +1,24 @@
 # Contributing to QuickDash
 
-Thank you for helping improve **QuickDash**!
+Thank you for helping improve **QuickDash** (`||BTL||™`)!
 
-## Ways to Contribute
-- **Report bugs** or **suggest features** via GitHub Issues (or directly inside the app under **Settings → Feedback**).
-- **Add or improve translations** in `app/src/main/res/values-<lang>/strings.xml` and register the locale in `app/src/main/res/xml/locales_config.xml` and `AppLanguageManager.kt`.
-- **Submit pull requests** for bug fixes or UI/tool improvements.
+## Contribution Rules (Please Follow These)
+1. **100% FOSS & Zero Trackers** — Never add analytics, crashlytics, ad SDKs, telemetry, or closed-source binaries.
+2. **No Plaintext Secrets** — Never commit API keys, tokens, keystores, or `.env*` files.
+3. **No Hardcoded UI Strings** — Every user-facing string must live in `app/src/main/res/values/strings.xml` so all 10+ languages stay supported.
+4. **Follow `QuickDashKit` & Material 3 Expressive** — Reuse existing `QuickDashKit` components, `MaterialTheme.colorScheme`, `HapticFeedbackConstants`, and `SheetRipple` / `AppRipple` rather than duplicating custom styles.
+5. **Keep PRs Focused & Clean** — Use small, atomic commits and test that `./gradlew assembleFossDebug` builds cleanly before opening a PR.
+6. **GPL-3.0 Compliance** — All contributions are licensed under **GNU GPL-3.0** (see [LICENSE](LICENSE)).
 
-## Local Setup
-1. Clone the repository and open it in Android Studio (or build from terminal with `./gradlew assembleFossDebug`).
-2. Keep all user-facing strings in `strings.xml` (no hardcoded UI text).
-3. Keep QuickDash **100% FOSS and tracker-free** — do not add proprietary SDKs, analytics, or plaintext API keys.
-4. Test your changes with `./gradlew assembleFossDebug` before opening a PR.
+## How to Contribute
+1. Fork the repository and create a branch from `master`.
+2. Build locally:
+   ```bash
+   ./gradlew assembleFossDebug
+   ```
+3. To add or fix a translation, edit `app/src/main/res/values-<lang>/strings.xml` (and register new locales in `app/src/main/res/xml/locales_config.xml` + `AppLanguageManager.kt`).
+4. Open a Pull Request using the PR template and link any related issue.
+
+## Support Development
+- **Razorpay:** [rzp.io/rzp/btl-donation](https://rzp.io/rzp/btl-donation)
+- **GitHub Sponsors:** [github.com/sponsors/balajitechlabs](https://github.com/sponsors/balajitechlabs)
