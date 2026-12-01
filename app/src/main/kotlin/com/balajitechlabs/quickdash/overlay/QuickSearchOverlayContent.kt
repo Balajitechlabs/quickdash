@@ -511,13 +511,15 @@ fun QuickSearchOverlayContent(
                 }
 
                 item(key = "header_pill") {
+                    val toolCount = (if (prefs.quickPayEnabled) 1 else 0) +
+                        (if (prefs.quickChatEnabled) 1 else 0) + 1
                     Surface(
                         shape = CircleShape,
                         color = scheme.surfaceContainerHighest.copy(alpha = 0.92f),
                         border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.4f)),
                     ) {
                         Text(
-                            text = stringResource(R.string.search_header_pill, installedApps.size),
+                            text = stringResource(R.string.search_header_pill, toolCount, installedApps.size),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = scheme.onSurface,
