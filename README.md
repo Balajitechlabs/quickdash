@@ -12,6 +12,7 @@
 
 <p align="center">
 <a href="https://github.com/Balajitechlabs/quickdash/releases/latest"><img src="https://img.shields.io/github/v/release/Balajitechlabs/quickdash?style=for-the-badge&label=RELEASE&labelColor=0d1117&color=21262d" alt="Latest Release" /></a>
+<a href="https://github.com/Balajitechlabs/quickdash/releases"><img src="https://img.shields.io/github/downloads/Balajitechlabs/quickdash/total?style=for-the-badge&label=DOWNLOADS&labelColor=0d1117&color=21262d" alt="Total Downloads" /></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-GPL--3.0-21262d?style=for-the-badge&labelColor=0d1117" alt="GPL-3.0" /></a>
 <a href="PRIVACY.md"><img src="https://img.shields.io/badge/PRIVACY-ZERO%20TRACKERS%20%C2%B7%20FOSS-21262d?style=for-the-badge&labelColor=0d1117" alt="FOSS" /></a>
 <img src="https://img.shields.io/badge/ANDROID-8.0%2B%20(API%2026)-21262d?style=for-the-badge&labelColor=0d1117&logo=android&logoColor=white" alt="Android 8.0+" />
