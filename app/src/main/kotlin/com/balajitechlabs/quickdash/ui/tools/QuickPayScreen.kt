@@ -153,8 +153,9 @@ fun QuickPayScreen(
             }
         }
 
-        item {
-            Column(modifier = Modifier.staggeredRiseIn(index = 1)) {
+        if (prefs.quickPayEnabled) {
+            item {
+                Column(modifier = Modifier.staggeredRiseIn(index = 1)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -431,6 +432,7 @@ fun QuickPayScreen(
                     }
                 }
             }
+        }
         }
     }
 
