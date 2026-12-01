@@ -108,6 +108,7 @@ import com.balajitechlabs.quickdash.data.QuickChatApp
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashAuroraVeil
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashEntryRipple
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.tools.QrScannerActivity
 import com.balajitechlabs.quickdash.ui.tools.buildUpiUri
@@ -256,22 +257,15 @@ class QuickDashOverlayService : Service() {
                 ThemeSettingsStore(applicationContext).prefsFlow.first()
             }
             val isFloatMode = "Float" in prefs.selectedTriggers && "Search" !in prefs.selectedTriggers
-            if (!isFloatMode && initialTab == FloatTab.PILLS) {
-                Toast.makeText(
-                    applicationContext,
-                    "Quick Search coming soon — switch to Floating Pills in Settings",
-                    Toast.LENGTH_SHORT,
-                ).show()
-                stopSelf()
-                return@launch
-            }
-            showOverlay(initialTab, prefillText)
+            val useSearchMode = !isFloatMode && initialTab == FloatTab.PILLS
+            showOverlay(initialTab, prefillText, useSearchMode)
         }
     }
 
     private fun showOverlay(
         initialTab: FloatTab = FloatTab.PILLS,
         prefillText: String = "",
+        useSearchMode: Boolean = false,
     ) {
         if (rootView != null || !Settings.canDrawOverlays(this)) return
         val wm = getSystemService(WindowManager::class.java) ?: return
@@ -303,6 +297,7 @@ class QuickDashOverlayService : Service() {
                         prefs = prefs,
                         initialTab = initialTab,
                         initialChatText = prefillText,
+                        useSearchMode = useSearchMode,
                         onSelectProfile = { id ->
                             scope.launch { store.setActiveQuickPayProfile(id) }
                         },
@@ -383,6 +378,7 @@ private fun FloatingPillsOverlayContent(
     prefs: QuickDashPrefs,
     initialTab: FloatTab = FloatTab.PILLS,
     initialChatText: String = "",
+    useSearchMode: Boolean = false,
     onSelectProfile: (String) -> Unit,
     onSetMaxBrightness: (Boolean) -> Unit,
     onOpenSetup: () -> Unit,
@@ -391,6 +387,20 @@ private fun FloatingPillsOverlayContent(
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     var currentTab by remember(initialTab) { mutableStateOf(initialTab) }
+    var activeChatPrefill by remember(initialChatText) { mutableStateOf(initialChatText) }
+
+    if (useSearchMode && currentTab == FloatTab.PILLS) {
+        QuickSearchOverlayContent(
+            prefs = prefs,
+            onOpenQuickPay = { currentTab = FloatTab.QUICK_PAY },
+            onOpenQuickChat = { text ->
+                activeChatPrefill = text
+                currentTab = FloatTab.QUICK_CHAT
+            },
+            onDismiss = onDismiss,
+        )
+        return
+    }
 
     Box(
         modifier = Modifier
@@ -404,6 +414,7 @@ private fun FloatingPillsOverlayContent(
             ),
         contentAlignment = Alignment.Center,
     ) {
+        QuickDashEntryRipple(originFromBottom = false)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -655,7 +666,7 @@ private fun FloatingPillsOverlayContent(
 
                     FloatTab.QUICK_CHAT -> QuickChatFloatCard(
                         prefs = prefs,
-                        initialHandle = initialChatText,
+                        initialHandle = activeChatPrefill,
                         onBack = { currentTab = FloatTab.PILLS },
                         onDismiss = onDismiss,
                     )
