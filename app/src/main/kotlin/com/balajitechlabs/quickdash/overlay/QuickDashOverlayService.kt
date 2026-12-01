@@ -388,11 +388,15 @@ private fun FloatingPillsOverlayContent(
     val scheme = MaterialTheme.colorScheme
     var currentTab by remember(initialTab) { mutableStateOf(initialTab) }
     var activeChatPrefill by remember(initialChatText) { mutableStateOf(initialChatText) }
+    var activePayPrefill by remember { mutableStateOf("") }
 
     if (useSearchMode && currentTab == FloatTab.PILLS) {
         QuickSearchOverlayContent(
             prefs = prefs,
-            onOpenQuickPay = { currentTab = FloatTab.QUICK_PAY },
+            onOpenQuickPay = { amt ->
+                activePayPrefill = amt
+                currentTab = FloatTab.QUICK_PAY
+            },
             onOpenQuickChat = { text ->
                 activeChatPrefill = text
                 currentTab = FloatTab.QUICK_CHAT
@@ -654,6 +658,7 @@ private fun FloatingPillsOverlayContent(
 
                     FloatTab.QUICK_PAY -> QuickPayFloatCard(
                         prefs = prefs,
+                        initialAmount = activePayPrefill,
                         onSelectProfile = onSelectProfile,
                         onSetMaxBrightness = onSetMaxBrightness,
                         onBack = {
@@ -909,6 +914,7 @@ private fun QuickChatFloatCard(
 @Composable
 private fun QuickPayFloatCard(
     prefs: QuickDashPrefs,
+    initialAmount: String = "",
     onSelectProfile: (String) -> Unit,
     onSetMaxBrightness: (Boolean) -> Unit,
     onBack: () -> Unit,
@@ -919,8 +925,8 @@ private fun QuickPayFloatCard(
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val activeProfile = prefs.activeQuickPayProfile
-    var amountText by remember(activeProfile?.id) {
-        mutableStateOf(activeProfile?.defaultAmount.orEmpty())
+    var amountText by remember(activeProfile?.id, initialAmount) {
+        mutableStateOf(initialAmount.ifBlank { activeProfile?.defaultAmount.orEmpty() })
     }
     var qrRevealed by remember { mutableStateOf(false) }
     var needsAmountWarning by remember { mutableStateOf(false) }
