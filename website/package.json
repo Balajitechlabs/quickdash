@@ -3,7 +3,7 @@
   "version": "6.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "rm -rf .next && next dev",
     "build": "next build",
     "start": "next start"
   },
