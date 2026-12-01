@@ -2,6 +2,8 @@
 
 <div align="center">
 
+<a href="https://github.com/Balajitechlabs"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/capsule.svg" width="320" style="max-width: 100%; display: block; margin: 0 auto 8px auto;" alt="||BTL||™" /></a>
+
 <h1>quickdash</h1>
 <p><strong>||BTL||<sup>™</sup></strong> · Unified utility dashboard for Android — instant UPI QR, direct chat without saving numbers, QR scanner, and rapid shortcuts.</p>
 
