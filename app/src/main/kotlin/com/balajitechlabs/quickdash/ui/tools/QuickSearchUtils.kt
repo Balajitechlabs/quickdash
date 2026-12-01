@@ -3,6 +3,9 @@ package com.balajitechlabs.quickdash.ui.tools
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.drawable.toBitmap
 import kotlin.math.abs
 
 data class LaunchableApp(
@@ -28,6 +31,33 @@ fun loadLaunchableApps(context: Context): List<LaunchableApp> {
         }
         .distinctBy { it.packageName }
         .sortedBy { it.label.lowercase() }
+}
+
+fun loadAppIconBitmap(context: Context, packageName: String): ImageBitmap? = runCatching {
+    context.packageManager.getApplicationIcon(packageName)
+        .toBitmap(width = 96, height = 96)
+        .asImageBitmap()
+}.getOrNull()
+
+fun parseQuickPayAmount(raw: String): String? {
+    val clean = raw.trim()
+    val candidate = when {
+        clean.startsWith("₹") -> clean.removePrefix("₹").trim()
+        clean.startsWith("pay ", ignoreCase = true) -> clean.substring(4).trim()
+        else -> return null
+    }
+    val value = candidate.toDoubleOrNull() ?: return null
+    return if (value > 0.0) candidate else null
+}
+
+fun normalizeLikelyUrl(raw: String): String? {
+    val clean = raw.trim()
+    if (clean.contains(' ') || clean.length < 4) return null
+    if (clean.startsWith("https://", ignoreCase = true) || clean.startsWith("http://", ignoreCase = true)) {
+        return clean
+    }
+    val domainRegex = Regex("^[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}(/.*)?$")
+    return if (domainRegex.matches(clean)) "https://$clean" else null
 }
 
 fun launchPackage(context: Context, packageName: String): Boolean {
