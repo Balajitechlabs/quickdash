@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**QuickDash** is built by **||BTL||<sup>™</sup>** (`Balajitechlabs`) with a simple rule: **your data belongs on your phone.**
+**QuickDash** is built by **||BTL||<sup>™</sup>** with a simple rule: **your data belongs on your phone.**
 
 ## What QuickDash Does Not Do
 - **No analytics or telemetry** — QuickDash does not include Google Analytics, Firebase, Crashlytics, or any third-party tracking SDK.

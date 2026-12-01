@@ -4,7 +4,7 @@
 
 **One gesture. Every useful tool — right on top of whatever you're doing.**
 
-Built by **||BTL||<sup>™</sup>** (`@Balajitechlabs`)
+Built by **||BTL||<sup>™</sup>**
 
 [![Release](https://img.shields.io/github/v/release/Balajitechlabs/quickdash?style=for-the-badge&color=6750A4)](https://github.com/Balajitechlabs/quickdash/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/Balajitechlabs/quickdash/build.yml?branch=master&style=for-the-badge)](https://github.com/Balajitechlabs/quickdash/actions/workflows/build.yml)
@@ -61,4 +61,4 @@ Requirements: JDK 17+, Android SDK (compileSdk 37, minSdk 26).
 
 QuickDash is free software licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](LICENSE).
 
-Copyright © 2026 **||BTL||<sup>™</sup>** (`Balajitechlabs`).
+Copyright © 2026 **||BTL||<sup>™</sup>**.
