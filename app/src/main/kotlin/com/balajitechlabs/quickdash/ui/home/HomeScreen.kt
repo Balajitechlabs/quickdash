@@ -24,9 +24,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,6 +58,8 @@ import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.overlay.QuickDashOverlayController
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
+import com.balajitechlabs.quickdash.ui.components.QuickDashSwitchItemCard
+import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.kit.staggeredRiseIn
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.util.PermissionUtils
@@ -71,6 +75,8 @@ fun HomeScreen(
     hazeState: HazeState,
     onOpenQuickPay: () -> Unit,
     onToggleQuickPay: (Boolean) -> Unit,
+    onToggleDoublePressVolume: (Boolean) -> Unit,
+    onToggleVolumeChord: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -79,6 +85,7 @@ fun HomeScreen(
     val edgeFeedback = LocalEdgeFeedback.current
     val isFloatMode = "Float" in prefs.selectedTriggers && "Search" !in prefs.selectedTriggers
     var showOverlaySheet by remember { mutableStateOf(false) }
+    var showAccessibilitySheet by remember { mutableStateOf(false) }
 
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -181,6 +188,47 @@ fun HomeScreen(
 
         item {
             Column(modifier = Modifier.staggeredRiseIn(index = 1)) {
+                Text(
+                    text = "SHORTCUT TRIGGERS",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp,
+                    color = scheme.primary,
+                )
+                Spacer(Modifier.height(8.dp))
+                SegmentedCardGroup(hazeState = hazeState) {
+                    QuickDashSwitchItemCard(
+                        title = "Double-Press Volume",
+                        subtitle = "Press Vol Up or Down twice quickly · won't change volume",
+                        badgeIcon = Icons.AutoMirrored.Rounded.VolumeUp,
+                        badgeColors = extras.badgeSky,
+                        checked = prefs.volumeDoublePressEnabled,
+                        onCheckedChange = { enabled ->
+                            onToggleDoublePressVolume(enabled)
+                            if (enabled && !PermissionUtils.isAccessibilityEnabled(context)) {
+                                showAccessibilitySheet = true
+                            }
+                        },
+                    )
+                    QuickDashSwitchItemCard(
+                        title = "Both Volume Keys",
+                        subtitle = "Press Vol Up + Down together · won't change volume",
+                        badgeIcon = Icons.Rounded.Tune,
+                        badgeColors = extras.badgeAmber,
+                        checked = prefs.volumeChordEnabled,
+                        onCheckedChange = { enabled ->
+                            onToggleVolumeChord(enabled)
+                            if (enabled && !PermissionUtils.isAccessibilityEnabled(context)) {
+                                showAccessibilitySheet = true
+                            }
+                        },
+                    )
+                }
+            }
+        }
+
+        item {
+            Column(modifier = Modifier.staggeredRiseIn(index = 2)) {
                 Text(
                     text = "TOOLS",
                     fontSize = 11.sp,
@@ -306,6 +354,43 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Grant Overlay Permission")
+                }
+            }
+        }
+    }
+
+    if (showAccessibilitySheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showAccessibilitySheet = false },
+            containerColor = scheme.surfaceContainerHigh,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "Enable Accessibility Service",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = scheme.onSurface,
+                )
+                Text(
+                    text = "QuickDash needs its Accessibility Service enabled to listen for Volume button shortcuts without changing your volume.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = {
+                        showAccessibilitySheet = false
+                        PermissionUtils.openAccessibilitySettings(context)
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Open Accessibility Settings")
                 }
             }
         }

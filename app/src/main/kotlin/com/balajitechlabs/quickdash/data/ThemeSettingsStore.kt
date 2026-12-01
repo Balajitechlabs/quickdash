@@ -50,6 +50,8 @@ data class QuickDashPrefs(
     val quickPayRequireAmount: Boolean = true,
     val quickPayAutoBrightness: Boolean = true,
     val floatTileAdded: Boolean = false,
+    val volumeDoublePressEnabled: Boolean = false,
+    val volumeChordEnabled: Boolean = false,
 ) {
     val presetAmountList: List<String>
         get() = quickPayPresetAmounts
@@ -84,6 +86,8 @@ class ThemeSettingsStore(private val context: Context) {
         val QUICK_PAY_REQUIRE_AMOUNT = booleanPreferencesKey("quick_pay_require_amount")
         val QUICK_PAY_AUTO_BRIGHTNESS = booleanPreferencesKey("quick_pay_auto_brightness")
         val FLOAT_TILE_ADDED = booleanPreferencesKey("float_tile_added")
+        val VOLUME_DOUBLE_PRESS = booleanPreferencesKey("volume_double_press_enabled")
+        val VOLUME_CHORD = booleanPreferencesKey("volume_chord_enabled")
     }
 
     val prefsFlow: Flow<QuickDashPrefs> = context.dataStore.data.map { prefs ->
@@ -126,6 +130,8 @@ class ThemeSettingsStore(private val context: Context) {
             quickPayRequireAmount = prefs[Keys.QUICK_PAY_REQUIRE_AMOUNT] ?: true,
             quickPayAutoBrightness = prefs[Keys.QUICK_PAY_AUTO_BRIGHTNESS] ?: true,
             floatTileAdded = prefs[Keys.FLOAT_TILE_ADDED] ?: false,
+            volumeDoublePressEnabled = prefs[Keys.VOLUME_DOUBLE_PRESS] ?: false,
+            volumeChordEnabled = prefs[Keys.VOLUME_CHORD] ?: false,
         )
     }
 
@@ -203,6 +209,14 @@ class ThemeSettingsStore(private val context: Context) {
 
     suspend fun setFloatTileAdded(added: Boolean) {
         context.dataStore.edit { it[Keys.FLOAT_TILE_ADDED] = added }
+    }
+
+    suspend fun setVolumeDoublePressEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.VOLUME_DOUBLE_PRESS] = enabled }
+    }
+
+    suspend fun setVolumeChordEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.VOLUME_CHORD] = enabled }
     }
 
     suspend fun resetToDefaults() {

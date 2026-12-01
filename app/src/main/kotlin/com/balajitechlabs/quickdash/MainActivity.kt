@@ -229,6 +229,12 @@ class MainActivity : ComponentActivity() {
                                                         onToggleQuickPay = { enabled ->
                                                             scope.launch { store.setQuickPayEnabled(enabled) }
                                                         },
+                                                        onToggleDoublePressVolume = { enabled ->
+                                                            scope.launch { store.setVolumeDoublePressEnabled(enabled) }
+                                                        },
+                                                        onToggleVolumeChord = { enabled ->
+                                                            scope.launch { store.setVolumeChordEnabled(enabled) }
+                                                        },
                                                     )
                                                     else -> SettingsScreen(
                                                         prefs = prefs,

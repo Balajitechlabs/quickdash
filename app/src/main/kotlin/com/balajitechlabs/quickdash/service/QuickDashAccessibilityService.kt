@@ -6,23 +6,48 @@ import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
+import com.balajitechlabs.quickdash.data.ThemeSettingsStore
 import com.balajitechlabs.quickdash.overlay.QuickDashOverlayController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * Lightweight accessibility service used by QuickDash for Volume key triggers
- * (Double-Press Volume or Volume Up + Down chord) without affecting single volume taps.
+ * (Double-Press Volume or Volume Up + Down chord) without affecting system volume on triggers.
  */
 class QuickDashAccessibilityService : AccessibilityService() {
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
     private var pendingSingleKeyCode: Int? = null
     private var isVolumeUpDown = false
     private var isVolumeDownDown = false
     private var chordTriggered = false
+    private var doublePressEnabled = false
+    private var chordEnabled = false
 
     private val singleTapRunnable = Runnable {
         val code = pendingSingleKeyCode ?: return@Runnable
         pendingSingleKeyCode = null
         adjustVolumeNormally(code)
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        serviceScope.launch {
+            ThemeSettingsStore(applicationContext).prefsFlow.collect { prefs ->
+                doublePressEnabled = prefs.volumeDoublePressEnabled
+                chordEnabled = prefs.volumeChordEnabled
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(singleTapRunnable)
+        serviceScope.cancel()
+        super.onDestroy()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
@@ -34,6 +59,9 @@ class QuickDashAccessibilityService : AccessibilityService() {
         if (code != KeyEvent.KEYCODE_VOLUME_UP && code != KeyEvent.KEYCODE_VOLUME_DOWN) {
             return super.onKeyEvent(event)
         }
+        if (!doublePressEnabled && !chordEnabled) {
+            return super.onKeyEvent(event)
+        }
 
         when (event.action) {
             KeyEvent.ACTION_DOWN -> {
@@ -41,7 +69,7 @@ class QuickDashAccessibilityService : AccessibilityService() {
                 if (code == KeyEvent.KEYCODE_VOLUME_DOWN) isVolumeDownDown = true
 
                 // Volume Up + Volume Down chord
-                if (isVolumeUpDown && isVolumeDownDown) {
+                if (chordEnabled && isVolumeUpDown && isVolumeDownDown) {
                     handler.removeCallbacks(singleTapRunnable)
                     pendingSingleKeyCode = null
                     chordTriggered = true
@@ -57,8 +85,8 @@ class QuickDashAccessibilityService : AccessibilityService() {
                     return true
                 }
 
-                // Double-press Volume within 240ms
-                if (pendingSingleKeyCode == code) {
+                // Double-press Volume within 320ms (cancels pending volume change)
+                if (doublePressEnabled && pendingSingleKeyCode == code) {
                     handler.removeCallbacks(singleTapRunnable)
                     pendingSingleKeyCode = null
                     QuickDashOverlayController.toggleFloatingPills(applicationContext)
@@ -67,15 +95,19 @@ class QuickDashAccessibilityService : AccessibilityService() {
 
                 pendingSingleKeyCode = code
                 handler.removeCallbacks(singleTapRunnable)
-                handler.postDelayed(singleTapRunnable, DOUBLE_PRESS_WINDOW_MS)
+                val delayMs = if (doublePressEnabled) DOUBLE_PRESS_WINDOW_MS else CHORD_WINDOW_MS
+                handler.postDelayed(singleTapRunnable, delayMs)
                 return true
             }
 
             KeyEvent.ACTION_UP -> {
                 if (code == KeyEvent.KEYCODE_VOLUME_UP) isVolumeUpDown = false
                 if (code == KeyEvent.KEYCODE_VOLUME_DOWN) isVolumeDownDown = false
-                if (!isVolumeUpDown && !isVolumeDownDown) {
-                    chordTriggered = false
+                if (chordTriggered) {
+                    if (!isVolumeUpDown && !isVolumeDownDown) {
+                        chordTriggered = false
+                    }
+                    return true
                 }
                 return true
             }
@@ -94,6 +126,7 @@ class QuickDashAccessibilityService : AccessibilityService() {
     }
 
     companion object {
-        private const val DOUBLE_PRESS_WINDOW_MS = 240L
+        private const val DOUBLE_PRESS_WINDOW_MS = 320L
+        private const val CHORD_WINDOW_MS = 90L
     }
 }
