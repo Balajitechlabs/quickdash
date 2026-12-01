@@ -178,6 +178,7 @@ fun SettingsScreen(
     var hasNotifications by remember { mutableStateOf(PermissionUtils.hasNotificationPermission(context)) }
     var canInstallUpdates by remember { mutableStateOf(PermissionUtils.canInstallUpdates(context)) }
     var hasAccessibility by remember { mutableStateOf(PermissionUtils.isAccessibilityEnabled(context)) }
+    var showTextMenuSheet by remember { mutableStateOf(false) }
 
     val notificationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -362,6 +363,16 @@ fun SettingsScreen(
                         checked = "Native" in prefs.selectedTriggers,
                         onCheckedChange = { onToggleTrigger("Native") },
                     )
+                    if ("Native" in prefs.selectedTriggers) {
+                        SegmentedItemCard(
+                            title = stringResource(R.string.text_menu_row_title),
+                            subtitle = stringResource(R.string.text_menu_row_sub),
+                            badgeLabel = "TX",
+                            badgeColors = extras.badgeAmber,
+                            badgeIcon = Icons.Rounded.TextFields,
+                            onClick = { showTextMenuSheet = true },
+                        )
+                    }
                 }
             }
         }
@@ -477,6 +488,17 @@ fun SettingsScreen(
                 )
             }
         }
+    }
+
+    if (showTextMenuSheet) {
+        TextMenuSettingsSheet(
+            prefs = prefs,
+            hazeState = hazeState,
+            onDismiss = { showTextMenuSheet = false },
+            onToggleQuickChat = { enabled -> scope.launch { store.setTextMenuShowQuickChat(enabled) } },
+            onToggleQuickPay = { enabled -> scope.launch { store.setTextMenuShowQuickPay(enabled) } },
+            onToggleWebSearch = { enabled -> scope.launch { store.setTextMenuShowWebSearch(enabled) } },
+        )
     }
 }
 
