@@ -1,6 +1,7 @@
 package com.balajitechlabs.quickdash
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -58,7 +59,11 @@ import com.balajitechlabs.quickdash.ui.home.HomeScreen
 import com.balajitechlabs.quickdash.ui.onboarding.OnboardingFlow
 import com.balajitechlabs.quickdash.ui.settings.AppearanceScreen
 import com.balajitechlabs.quickdash.ui.settings.QuickTileScreen
+import com.balajitechlabs.quickdash.data.AppUpdater
+import com.balajitechlabs.quickdash.data.UpdateInfo
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
+import com.balajitechlabs.quickdash.ui.settings.UpdateSheet
+import com.balajitechlabs.quickdash.utils.UpdateNotificationHelper
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
 import com.balajitechlabs.quickdash.ui.tools.QuickChatScreen
 import com.balajitechlabs.quickdash.ui.tools.QuickPayScreen
@@ -79,11 +84,25 @@ private enum class AppDestination {
 }
 
 class MainActivity : ComponentActivity() {
+    private var pendingUpdateSheetFromIntent by mutableStateOf(false)
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(com.balajitechlabs.quickdash.data.AppLanguageManager.wrapContext(newBase))
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(UpdateNotificationHelper.EXTRA_SHOW_UPDATE_SHEET, false)) {
+            pendingUpdateSheetFromIntent = true
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (intent?.getBooleanExtra(UpdateNotificationHelper.EXTRA_SHOW_UPDATE_SHEET, false) == true) {
+            pendingUpdateSheetFromIntent = true
+        }
         super.onCreate(savedInstanceState)
 
         val store = ThemeSettingsStore(applicationContext)
@@ -93,6 +112,42 @@ class MainActivity : ComponentActivity() {
             val prefs by store.prefsFlow.collectAsStateWithLifecycle(initialValue = QuickDashPrefs())
             val scope = rememberCoroutineScope()
             var destination by remember { mutableStateOf(AppDestination.MAIN) }
+            var showUpdateSheet by remember { mutableStateOf(false) }
+            var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
+            var isCheckingUpdate by remember { mutableStateOf(false) }
+            var preReleaseEnabled by remember {
+                mutableStateOf(AppUpdater.isPreReleaseEnabled(this@MainActivity))
+            }
+
+            fun runUpdateCheck(manual: Boolean, includePre: Boolean = preReleaseEnabled) {
+                if (isCheckingUpdate) return
+                isCheckingUpdate = true
+                scope.launch {
+                    val result = AppUpdater.checkForUpdates(includePreReleases = includePre)
+                    updateInfo = result
+                    isCheckingUpdate = false
+                    if (!manual && result?.isUpdateAvailable == true &&
+                        AppUpdater.shouldNotifyForVersion(this@MainActivity, result.versionName)
+                    ) {
+                        AppUpdater.markVersionNotified(this@MainActivity, result.versionName)
+                        UpdateNotificationHelper.showUpdateNotification(this@MainActivity, result.versionName)
+                    }
+                }
+            }
+
+            LaunchedEffect(prefs.onboardingCompleted) {
+                if (prefs.onboardingCompleted) {
+                    runUpdateCheck(manual = false)
+                }
+            }
+
+            LaunchedEffect(pendingUpdateSheetFromIntent) {
+                if (pendingUpdateSheetFromIntent) {
+                    pendingUpdateSheetFromIntent = false
+                    showUpdateSheet = true
+                    runUpdateCheck(manual = true)
+                }
+            }
 
             QuickDashTheme(prefs = prefs) {
                 val isDark = com.balajitechlabs.quickdash.ui.theme.isQuickDashDarkTheme()
@@ -260,6 +315,11 @@ class MainActivity : ComponentActivity() {
                                                         onChangeShakeIntensity = { intensity ->
                                                             scope.launch { store.setShakeIntensity(intensity) }
                                                         },
+                                                        hasUpdateAvailable = updateInfo?.isUpdateAvailable == true,
+                                                        onOpenUpdateSheet = {
+                                                            showUpdateSheet = true
+                                                            runUpdateCheck(manual = true)
+                                                        },
                                                     )
                                                     else -> SettingsScreen(
                                                         prefs = prefs,
@@ -332,6 +392,21 @@ class MainActivity : ComponentActivity() {
                                     hazeState = navHazeState,
                                     modifier = Modifier.align(Alignment.TopCenter),
                                 )
+
+                                if (showUpdateSheet) {
+                                    UpdateSheet(
+                                        updateInfo = updateInfo,
+                                        isChecking = isCheckingUpdate,
+                                        preReleaseEnabled = preReleaseEnabled,
+                                        onTogglePreRelease = { enabled ->
+                                            preReleaseEnabled = enabled
+                                            AppUpdater.setPreReleaseEnabled(this@MainActivity, enabled)
+                                            runUpdateCheck(manual = true, includePre = enabled)
+                                        },
+                                        onCheckAgain = { runUpdateCheck(manual = true) },
+                                        onDismiss = { showUpdateSheet = false },
+                                    )
+                                }
 
                                 QuickDashTopTabBar(
                                     pageOffset = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f),

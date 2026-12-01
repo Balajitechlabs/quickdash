@@ -266,4 +266,29 @@
     <string name="language_sheet_title">App Language</string>
     <string name="language_sheet_sub">Choose your preferred language</string>
     <string name="language_changed">Language updated</string>
+
+    <!-- In-App Updates -->
+    <string name="update_channel_name">App Updates</string>
+    <string name="update_channel_desc">Notifications when a new QuickDash release is available</string>
+    <string name="update_notif_title">QuickDash Update Available</string>
+    <string name="update_notif_body">Version %1$s is ready to download and install</string>
+    <string name="update_downloading_title">Downloading QuickDash v%1$s</string>
+    <string name="update_button_cd">Check for app updates</string>
+    <string name="update_sheet_title">App Updates</string>
+    <string name="update_sheet_current">Current: v%1$s</string>
+    <string name="update_channel_label">RELEASE MODE</string>
+    <string name="update_channel_stable">Stable</string>
+    <string name="update_channel_prerelease">Pre-release</string>
+    <string name="update_checking">Checking GitHub releases…</string>
+    <string name="update_available_title">Update Available: v%1$s</string>
+    <string name="update_uptodate_title">You\'re Up to Date</string>
+    <string name="update_uptodate_sub">QuickDash v%1$s is the latest release</string>
+    <string name="update_check_failed">Couldn\'t check for updates right now</string>
+    <string name="update_release_notes">WHAT\'S NEW</string>
+    <string name="update_download_install">Download &amp; Install</string>
+    <string name="update_downloading_pct">Downloading… %1$d%%</string>
+    <string name="update_check_again">Check Again</string>
+    <string name="update_view_github">View on GitHub</string>
+    <string name="update_install_perm_needed">Allow \"Install unknown apps\" to continue</string>
+    <string name="update_download_failed">Download failed</string>
 </resources>

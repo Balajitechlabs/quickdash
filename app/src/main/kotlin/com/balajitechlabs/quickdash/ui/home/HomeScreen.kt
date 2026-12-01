@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiTethering
@@ -89,6 +90,8 @@ fun HomeScreen(
     onSelectVolumeDoublePressWindow: (Int) -> Unit,
     onToggleShakeTrigger: (Boolean) -> Unit,
     onChangeShakeIntensity: (Float) -> Unit,
+    hasUpdateAvailable: Boolean = false,
+    onOpenUpdateSheet: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -161,6 +164,24 @@ fun HomeScreen(
                                 text = stringResource(R.string.home_subtitle_format, modeLabel),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = scheme.onSurfaceVariant,
+                            )
+                        }
+                        FilledTonalIconButton(
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                onOpenUpdateSheet()
+                            },
+                            shape = CircleShape,
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = if (hasUpdateAvailable) scheme.primary else scheme.surfaceContainerHighest,
+                                contentColor = if (hasUpdateAvailable) scheme.onPrimary else scheme.onSurfaceVariant,
+                            ),
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.SystemUpdate,
+                                contentDescription = stringResource(R.string.update_button_cd),
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                     }
