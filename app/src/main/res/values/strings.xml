@@ -137,7 +137,7 @@
     <string name="quick_chat_float_title">Quick Chat</string>
     <string name="quick_chat_float_hint_phone">Phone number (e.g. 9876543210)</string>
     <string name="quick_chat_float_hint_telegram">Phone or @username</string>
-    <string name="quick_chat_float_hint_messenger">Messenger username</string>
+    <string name="quick_chat_float_hint_messages">Phone number (SMS)</string>
     <string name="quick_chat_float_message_hint">Message (optional)</string>
     <string name="quick_chat_float_open">Open in %1$s</string>
     <string name="quick_chat_not_installed">%1$s is not installed</string>
