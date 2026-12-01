@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,25 +25,28 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.BrightnessHigh
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CurrencyRupee
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,7 +71,11 @@ import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalLayoutApi::class,
+)
 @Composable
 fun QuickPayScreen(
     prefs: QuickDashPrefs,
@@ -85,21 +94,15 @@ fun QuickPayScreen(
     val extras = QuickDashThemeExtras.current
     val edgeFeedback = LocalEdgeFeedback.current
 
-    val active = prefs.activeQuickPayProfile
-    var editingId by remember(active?.id) { mutableStateOf(active?.id ?: UUID.randomUUID().toString()) }
-    var upiId by remember(active?.id, active?.upiId) { mutableStateOf(active?.upiId.orEmpty()) }
-    var payeeName by remember(active?.id, active?.name) { mutableStateOf(active?.name.orEmpty()) }
-    var defaultNote by remember(active?.id, active?.note) { mutableStateOf(active?.note.orEmpty()) }
-    var defaultAmount by remember(active?.id, active?.defaultAmount) { mutableStateOf(active?.defaultAmount.orEmpty()) }
+    var editingId by remember { mutableStateOf(UUID.randomUUID().toString()) }
+    var isNewProfile by remember { mutableStateOf(true) }
+    var upiId by remember { mutableStateOf("") }
+    var payeeName by remember { mutableStateOf("") }
+    var defaultNote by remember { mutableStateOf("") }
+    var defaultAmount by remember { mutableStateOf("") }
+    var showProfileSheet by remember { mutableStateOf(false) }
     var presetsInput by remember(prefs.quickPayPresetAmounts) { mutableStateOf(prefs.quickPayPresetAmounts) }
-    var showSavedState by remember { mutableStateOf(false) }
-
-    LaunchedEffect(showSavedState) {
-        if (showSavedState) {
-            delay(2000)
-            showSavedState = false
-        }
-    }
+    var showPresetsSheet by remember { mutableStateOf(false) }
 
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -145,56 +148,103 @@ fun QuickPayScreen(
             }
         }
 
-        if (prefs.quickPayProfiles.isNotEmpty()) {
-            item {
-                Column(modifier = Modifier.staggeredRiseIn(index = 1)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+        item {
+            Column(modifier = Modifier.staggeredRiseIn(index = 1)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "SAVED UPI PROFILES (${prefs.quickPayProfiles.size})",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp,
+                        color = scheme.primary,
+                    )
+                    Surface(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                isNewProfile = true
+                                editingId = UUID.randomUUID().toString()
+                                upiId = ""
+                                payeeName = ""
+                                defaultNote = ""
+                                defaultAmount = ""
+                                showProfileSheet = true
+                            },
+                        shape = CircleShape,
+                        color = scheme.primaryContainer,
                     ) {
-                        Text(
-                            text = "SAVED UPI PROFILES (${prefs.quickPayProfiles.size})",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp,
-                            color = scheme.primary,
-                        )
-                        Surface(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .clickable {
-                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                    editingId = UUID.randomUUID().toString()
-                                    upiId = ""
-                                    payeeName = ""
-                                    defaultNote = ""
-                                    defaultAmount = ""
-                                },
-                            shape = CircleShape,
-                            color = scheme.primaryContainer,
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Add,
-                                    contentDescription = null,
-                                    tint = scheme.onPrimaryContainer,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                                Text(
-                                    text = "Add New",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = scheme.onPrimaryContainer,
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = null,
+                                tint = scheme.onPrimaryContainer,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Text(
+                                text = "Add New",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = scheme.onPrimaryContainer,
+                            )
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
+                }
+                Spacer(Modifier.height(8.dp))
+                if (prefs.quickPayProfiles.isEmpty()) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .clickable {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                isNewProfile = true
+                                editingId = UUID.randomUUID().toString()
+                                upiId = ""
+                                payeeName = ""
+                                defaultNote = ""
+                                defaultAmount = ""
+                                showProfileSheet = true
+                            },
+                        shape = RoundedCornerShape(20.dp),
+                        color = scheme.surfaceContainerHigh,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "No UPI profiles yet",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = scheme.onSurface,
+                                )
+                                Text(
+                                    text = "Tap to add your first UPI ID",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = scheme.onSurfaceVariant,
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = "Add UPI",
+                                tint = scheme.primary,
+                            )
+                        }
+                    }
+                } else {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         prefs.quickPayProfiles.forEach { profile ->
                             val isSelected = profile.id == prefs.activeQuickPayId
@@ -204,11 +254,6 @@ fun QuickPayScreen(
                                     .clip(RoundedCornerShape(20.dp))
                                     .clickable {
                                         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                        editingId = profile.id
-                                        upiId = profile.upiId
-                                        payeeName = profile.name
-                                        defaultNote = profile.note
-                                        defaultAmount = profile.defaultAmount
                                         onSelectProfile(profile.id)
                                     },
                                 shape = RoundedCornerShape(20.dp),
@@ -264,6 +309,26 @@ fun QuickPayScreen(
                                     IconButton(
                                         onClick = {
                                             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                            isNewProfile = false
+                                            editingId = profile.id
+                                            upiId = profile.upiId
+                                            payeeName = profile.name
+                                            defaultNote = profile.note
+                                            defaultAmount = profile.defaultAmount
+                                            showProfileSheet = true
+                                        },
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Edit,
+                                            contentDescription = "Edit",
+                                            tint = if (isSelected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                             onDeleteProfile(profile.id)
                                         },
                                         modifier = Modifier.size(32.dp),
@@ -285,104 +350,6 @@ fun QuickPayScreen(
 
         item {
             Column(modifier = Modifier.staggeredRiseIn(index = 2)) {
-                Text(
-                    text = "UPI & CUSTOM AMOUNT",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp,
-                    color = scheme.primary,
-                )
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    color = scheme.surfaceContainerHigh,
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        OutlinedTextField(
-                            value = upiId,
-                            onValueChange = { upiId = it },
-                            label = { Text("UPI ID (e.g. name@bank)") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        OutlinedTextField(
-                            value = payeeName,
-                            onValueChange = { payeeName = it },
-                            label = { Text("Display Name") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        OutlinedTextField(
-                            value = defaultAmount,
-                            onValueChange = { input ->
-                                val filtered = input.filter { it.isDigit() || it == '.' }
-                                if (filtered.count { it == '.' } <= 1) {
-                                    defaultAmount = filtered
-                                }
-                            },
-                            label = { Text("Custom Default Amount (optional)") },
-                            prefix = { Text("₹ ") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        OutlinedTextField(
-                            value = defaultNote,
-                            onValueChange = { defaultNote = it },
-                            label = { Text("Default Note (optional)") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Button(
-                            onClick = {
-                                if (upiId.isBlank()) {
-                                    Toast.makeText(context, "Enter a UPI ID first", Toast.LENGTH_SHORT).show()
-                                    return@Button
-                                }
-                                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                                onSaveProfile(
-                                    QuickPayProfile(
-                                        id = editingId,
-                                        upiId = upiId,
-                                        name = payeeName,
-                                        note = defaultNote,
-                                        defaultAmount = defaultAmount,
-                                    ),
-                                )
-                                showSavedState = true
-                                Toast.makeText(context, "Saved ${upiId.trim()}", Toast.LENGTH_SHORT).show()
-                                edgeFeedback("Quick Pay Saved", upiId.trim(), "QP", true)
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            if (showSavedState) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize),
-                                )
-                                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                                Text("Saved!")
-                            } else {
-                                Text("Save UPI Profile")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            Column(modifier = Modifier.staggeredRiseIn(index = 3)) {
                 Text(
                     text = "CUSTOMIZATION",
                     fontSize = 11.sp,
@@ -410,38 +377,207 @@ fun QuickPayScreen(
                     )
                 }
                 Spacer(Modifier.height(10.dp))
+                val chipSummary = prefs.quickPayPresetAmounts
+                    .split(",")
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .joinToString(" · ") { "₹$it" }
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .clickable {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            presetsInput = prefs.quickPayPresetAmounts
+                            showPresetsSheet = true
+                        },
                     shape = RoundedCornerShape(24.dp),
                     color = scheme.surfaceContainerHigh,
                 ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        OutlinedTextField(
-                            value = presetsInput,
-                            onValueChange = { presetsInput = it },
-                            label = { Text("Quick Amount Chips (comma separated)") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        OutlinedButton(
-                            onClick = {
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                onSavePresets(presetsInput)
-                                edgeFeedback("Presets Saved", presetsInput.trim(), "₹", true)
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                            modifier = Modifier.fillMaxWidth(),
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            Text("Save Quick Chips")
+                            Text(
+                                text = "Quick Amount Chips",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = scheme.onSurface,
+                            )
+                            Text(
+                                text = chipSummary.ifBlank { "Tap to set preset amounts" },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                            )
                         }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                            contentDescription = "Edit Quick Amount Chips",
+                            tint = scheme.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp),
+                        )
                     }
                 }
             }
         }
+    }
 
+    if (showProfileSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showProfileSheet = false },
+            containerColor = scheme.surfaceContainerHigh,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = if (isNewProfile) "Add UPI Profile" else "Edit UPI Profile",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = scheme.onSurface,
+                )
+                OutlinedTextField(
+                    value = upiId,
+                    onValueChange = { upiId = it },
+                    label = { Text("UPI ID (e.g. name@bank)") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = payeeName,
+                    onValueChange = { payeeName = it },
+                    label = { Text("Display Name") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = defaultAmount,
+                    onValueChange = { input ->
+                        val filtered = input.filter { it.isDigit() || it == '.' }
+                        if (filtered.count { it == '.' } <= 1) {
+                            defaultAmount = filtered
+                        }
+                    },
+                    label = { Text("Custom Default Amount (optional)") },
+                    prefix = { Text("₹ ") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = defaultNote,
+                    onValueChange = { defaultNote = it },
+                    label = { Text("Default Note (optional)") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Button(
+                    onClick = {
+                        if (upiId.isBlank()) {
+                            Toast.makeText(context, "Enter a UPI ID first", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                        onSaveProfile(
+                            QuickPayProfile(
+                                id = editingId,
+                                upiId = upiId,
+                                name = payeeName,
+                                note = defaultNote,
+                                defaultAmount = defaultAmount,
+                            ),
+                        )
+                        showProfileSheet = false
+                        Toast.makeText(context, "Saved ${upiId.trim()}", Toast.LENGTH_SHORT).show()
+                        edgeFeedback("Quick Pay Saved", upiId.trim(), "QP", true)
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(if (isNewProfile) "Save UPI Profile" else "Update UPI Profile")
+                }
+            }
+        }
+    }
+
+    if (showPresetsSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showPresetsSheet = false },
+            containerColor = scheme.surfaceContainerHigh,
+        ) {
+            val previewChips = presetsInput
+                .split(",")
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "Quick Amount Chips",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = scheme.onSurface,
+                )
+                if (previewChips.isNotEmpty()) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        previewChips.forEach { amt ->
+                            FilterChip(
+                                selected = true,
+                                onClick = {},
+                                shape = CircleShape,
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = scheme.primaryContainer,
+                                    selectedLabelColor = scheme.onPrimaryContainer,
+                                ),
+                                label = { Text("₹$amt") },
+                            )
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = presetsInput,
+                    onValueChange = { presetsInput = it },
+                    label = { Text("Amounts (comma separated, e.g. 10, 20, 50, 100)") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Button(
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onSavePresets(presetsInput)
+                        showPresetsSheet = false
+                        edgeFeedback("Presets Saved", presetsInput.trim(), "₹", true)
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Save Quick Chips")
+                }
+            }
+        }
     }
 }

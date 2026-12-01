@@ -125,8 +125,8 @@ import com.balajitechlabs.quickdash.ui.components.QuickDashAnimatedBackground
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashPermissionsList
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashPrimaryModeSelector
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTopStatusFade
-import com.balajitechlabs.quickdash.ui.components.kit.QuickDashTriggerChipGroup
 import com.balajitechlabs.quickdash.ui.components.kit.topEdgeFadeMask
 import com.balajitechlabs.quickdash.ui.settings.ColorPaletteSwatchesCard
 import com.balajitechlabs.quickdash.ui.settings.ThemeModePickerCard
@@ -392,7 +392,7 @@ private fun SetupStepScaffold(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 20.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 40.dp, bottom = 20.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(
@@ -1031,9 +1031,9 @@ private fun SetupLooksAndTriggersStep(
             letterSpacing = 0.8.sp,
             color = scheme.primary,
         )
-        QuickDashTriggerChipGroup(
+        QuickDashPrimaryModeSelector(
             selectedTriggers = selectedTriggers.toSet(),
-            onToggleTrigger = onToggleTrigger,
+            onSelectMode = onToggleTrigger,
         )
     }
 }
