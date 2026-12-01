@@ -3,9 +3,11 @@ package com.balajitechlabs.quickdash.overlay
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.net.Uri
 import android.view.HapticFeedbackConstants
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,10 +35,12 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -48,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,6 +61,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -74,8 +80,11 @@ import com.balajitechlabs.quickdash.ui.tools.LaunchableApp
 import com.balajitechlabs.quickdash.ui.tools.QrScannerActivity
 import com.balajitechlabs.quickdash.ui.tools.evaluateQuickMath
 import com.balajitechlabs.quickdash.ui.tools.launchPackage
+import com.balajitechlabs.quickdash.ui.tools.loadAppIconBitmap
 import com.balajitechlabs.quickdash.ui.tools.loadLaunchableApps
+import com.balajitechlabs.quickdash.ui.tools.normalizeLikelyUrl
 import com.balajitechlabs.quickdash.ui.tools.openQuickChat
+import com.balajitechlabs.quickdash.ui.tools.parseQuickPayAmount
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -86,6 +95,7 @@ private data class SearchResultPill(
     val icon: ImageVector,
     val badgeContainer: Color,
     val badgeContent: Color,
+    val appPackageName: String? = null,
     val onClick: () -> Unit,
 )
 
@@ -93,7 +103,7 @@ private data class SearchResultPill(
 @Composable
 fun QuickSearchOverlayContent(
     prefs: QuickDashPrefs,
-    onOpenQuickPay: () -> Unit,
+    onOpenQuickPay: (String) -> Unit,
     onOpenQuickChat: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -113,8 +123,47 @@ fun QuickSearchOverlayContent(
 
     val trimmed = query.trim()
     val mathResult = remember(trimmed) { evaluateQuickMath(trimmed) }
+    val payAmount = remember(trimmed) { parseQuickPayAmount(trimmed) }
+    val likelyUrl = remember(trimmed) { normalizeLikelyUrl(trimmed) }
 
     val results = buildList {
+        if (payAmount != null && prefs.quickPayEnabled) {
+            add(
+                SearchResultPill(
+                    id = "pay_amount",
+                    title = context.getString(R.string.search_pay_amount_title, payAmount),
+                    subtitle = prefs.quickPayUpiId.ifBlank { context.getString(R.string.home_quick_pay_sub) },
+                    icon = Icons.Rounded.QrCode2,
+                    badgeContainer = extras.badgeMint.container,
+                    badgeContent = extras.badgeMint.content,
+                    onClick = { onOpenQuickPay(payAmount) },
+                ),
+            )
+        }
+
+        if (likelyUrl != null) {
+            add(
+                SearchResultPill(
+                    id = "open_url",
+                    title = context.getString(R.string.search_open_url_title, trimmed),
+                    subtitle = likelyUrl,
+                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    badgeContainer = extras.badgeLavender.container,
+                    badgeContent = extras.badgeLavender.content,
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(likelyUrl)).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                },
+                            )
+                        }
+                        onDismiss()
+                    },
+                ),
+            )
+        }
+
         if (mathResult != null) {
             add(
                 SearchResultPill(
@@ -144,7 +193,7 @@ fun QuickSearchOverlayContent(
                         icon = Icons.Rounded.QrCode2,
                         badgeContainer = extras.badgeMint.container,
                         badgeContent = extras.badgeMint.content,
-                        onClick = onOpenQuickPay,
+                        onClick = { onOpenQuickPay("") },
                     ),
                 )
             }
@@ -228,6 +277,7 @@ fun QuickSearchOverlayContent(
                             icon = Icons.Rounded.Apps,
                             badgeContainer = extras.badgeMint.container,
                             badgeContent = extras.badgeMint.content,
+                            appPackageName = app.packageName,
                             onClick = {
                                 launchPackage(context, app.packageName)
                                 onDismiss()
@@ -235,6 +285,30 @@ fun QuickSearchOverlayContent(
                         ),
                     )
                 }
+
+            add(
+                SearchResultPill(
+                    id = "web_search",
+                    title = context.getString(R.string.search_web_query_title, trimmed),
+                    subtitle = context.getString(R.string.search_web_query_sub),
+                    icon = Icons.Rounded.Search,
+                    badgeContainer = extras.badgeAmber.container,
+                    badgeContent = extras.badgeAmber.content,
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://duckduckgo.com/?q=${Uri.encode(trimmed)}"),
+                                ).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                },
+                            )
+                        }
+                        onDismiss()
+                    },
+                ),
+            )
         }
     }
 
@@ -266,8 +340,14 @@ fun QuickSearchOverlayContent(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(results, key = { it.id }) { item ->
+                    val appIcon by produceState<ImageBitmap?>(initialValue = null, item.appPackageName) {
+                        value = item.appPackageName?.let { pkg ->
+                            withContext(Dispatchers.IO) { loadAppIconBitmap(context, pkg) }
+                        }
+                    }
                     Surface(
                         modifier = Modifier
+                            .animateItem()
                             .widthIn(min = 210.dp, max = 300.dp)
                             .clip(CircleShape)
                             .clickable {
@@ -288,15 +368,24 @@ fun QuickSearchOverlayContent(
                                 modifier = Modifier
                                     .size(38.dp)
                                     .clip(CircleShape)
-                                    .background(item.badgeContainer),
+                                    .background(if (appIcon != null) Color.Transparent else item.badgeContainer),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(
-                                    imageVector = item.icon,
-                                    contentDescription = null,
-                                    tint = item.badgeContent,
-                                    modifier = Modifier.size(20.dp),
-                                )
+                                val bmp = appIcon
+                                if (bmp != null) {
+                                    Image(
+                                        bitmap = bmp,
+                                        contentDescription = item.title,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = item.icon,
+                                        contentDescription = null,
+                                        tint = item.badgeContent,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
                             }
                             Column {
                                 Text(
@@ -399,7 +488,7 @@ fun QuickSearchOverlayContent(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SearchDockChip(
                                 label = stringResource(R.string.search_chip_pay),
-                                onClick = onOpenQuickPay,
+                                onClick = { onOpenQuickPay(payAmount.orEmpty()) },
                             )
                             SearchDockChip(
                                 label = stringResource(R.string.search_chip_chat),
