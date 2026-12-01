@@ -5,25 +5,26 @@
     android:layout_height="wrap_content"
     android:background="@drawable/widget_search_bg"
     android:gravity="center_vertical"
-    android:minHeight="54dp"
+    android:minHeight="58dp"
     android:orientation="horizontal"
     android:paddingStart="10dp"
     android:paddingTop="8dp"
-    android:paddingEnd="14dp"
+    android:paddingEnd="10dp"
     android:paddingBottom="8dp">
 
     <ImageView
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:background="@drawable/widget_search_badge"
         android:contentDescription="@string/app_name"
-        android:padding="4dp"
+        android:padding="5dp"
         android:src="@drawable/ic_launcher_foreground" />
 
     <TextView
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp"
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"
@@ -31,9 +32,27 @@
         android:textColor="@color/widget_text_secondary"
         android:textSize="14sp" />
 
-    <ImageView
-        android:layout_width="22dp"
-        android:layout_height="22dp"
-        android:contentDescription="@string/scan_qr_title"
-        android:src="@drawable/ic_widget_search" />
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="38dp"
+        android:background="@drawable/widget_action_pill_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <ImageView
+            android:id="@+id/widget_scan_qr_btn"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="10dp"
+            android:contentDescription="@string/scan_qr_title"
+            android:src="@drawable/ic_widget_qr" />
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@string/search_run"
+            android:src="@drawable/ic_widget_search" />
+    </LinearLayout>
 </LinearLayout>
