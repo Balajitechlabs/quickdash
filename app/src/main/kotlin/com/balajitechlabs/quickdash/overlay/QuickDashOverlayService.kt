@@ -939,6 +939,36 @@ private fun QuickPayFloatCard(
                         Button(
                             onClick = {
                                 view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                if (canReveal) {
+                                    needsAmountWarning = false
+                                    qrRevealed = true
+                                    onSetMaxBrightness(prefs.quickPayAutoBrightness)
+                                } else {
+                                    needsAmountWarning = true
+                                    amountFocusRequester.requestFocus()
+                                }
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.QrCode2,
+                                contentDescription = null,
+                                modifier = Modifier.size(ButtonDefaults.IconSize),
+                            )
+                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                            Text(
+                                if (hasValidAmount) {
+                                    "Generate QR · ₹${amountText.trim()}"
+                                } else {
+                                    "Generate QR"
+                                },
+                            )
+                        }
+
+                        Button(
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                                 onDismiss()
                                 shareQuickPayQr(
                                     context = context,

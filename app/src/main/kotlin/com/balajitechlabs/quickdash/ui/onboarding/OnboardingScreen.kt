@@ -756,7 +756,7 @@ private fun SetupWelcomeStep(
             modifier = Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 20.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 40.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(
