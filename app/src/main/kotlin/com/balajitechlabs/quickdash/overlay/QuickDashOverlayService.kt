@@ -52,6 +52,7 @@ import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -108,6 +109,7 @@ import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
 import com.balajitechlabs.quickdash.ui.components.kit.QuickDashAuroraVeil
 import com.balajitechlabs.quickdash.ui.theme.QuickDashTheme
+import com.balajitechlabs.quickdash.ui.tools.QrScannerActivity
 import com.balajitechlabs.quickdash.ui.tools.buildUpiUri
 import com.balajitechlabs.quickdash.ui.tools.filterQuickChatHandleInput
 import com.balajitechlabs.quickdash.ui.tools.generateQrBitmap
@@ -533,6 +535,62 @@ private fun FloatingPillsOverlayContent(
                                             color = scheme.onSurfaceVariant,
                                         )
                                     }
+                                }
+                            }
+                        }
+
+                        val context = LocalContext.current
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(28.dp))
+                                .clickable {
+                                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                    onDismiss()
+                                    context.startActivity(
+                                        Intent(context, QrScannerActivity::class.java).apply {
+                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        },
+                                    )
+                                },
+                            shape = RoundedCornerShape(28.dp),
+                            color = scheme.surfaceContainerHigh,
+                            shadowElevation = 12.dp,
+                            border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(scheme.tertiary),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.QrCodeScanner,
+                                        contentDescription = null,
+                                        tint = scheme.onTertiary,
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.scan_qr_title),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = scheme.onSurface,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.scan_qr_subtitle),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = scheme.onSurfaceVariant,
+                                    )
                                 }
                             }
                         }
