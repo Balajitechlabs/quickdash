@@ -103,7 +103,6 @@ class MainActivity : ComponentActivity() {
         if (intent?.getBooleanExtra(UpdateNotificationHelper.EXTRA_SHOW_UPDATE_SHEET, false) == true) {
             pendingUpdateSheetFromIntent = true
         }
-        super.onCreate(savedInstanceState)
 
         val store = ThemeSettingsStore(applicationContext)
 
