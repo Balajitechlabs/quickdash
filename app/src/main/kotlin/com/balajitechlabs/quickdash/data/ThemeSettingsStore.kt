@@ -34,6 +34,28 @@ data class QuickPayProfile(
     val defaultAmount: String = "",
 )
 
+enum class QuickChatApp(
+    val key: String,
+    val label: String,
+    val packageNames: List<String>,
+) {
+    WHATSAPP("whatsapp", "WhatsApp", listOf("com.whatsapp", "com.whatsapp.w4b")),
+    TELEGRAM("telegram", "Telegram", listOf("org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram")),
+    SIGNAL("signal", "Signal", listOf("org.thoughtcrime.securesms")),
+    MESSENGER("messenger", "Messenger", listOf("com.facebook.orca", "com.facebook.mlite"));
+
+    companion object {
+        fun fromKey(key: String?): QuickChatApp = entries.firstOrNull { it.key == key } ?: WHATSAPP
+    }
+}
+
+data class QuickChatContact(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String,
+    val handle: String,
+    val app: QuickChatApp = QuickChatApp.WHATSAPP,
+)
+
 data class QuickDashPrefs(
     val themeMode: ThemeMode = ThemeMode.AUTO,
     val amoledMode: Boolean = true,
@@ -58,6 +80,10 @@ data class QuickDashPrefs(
     val volumeKeepNativeUi: Boolean = true,
     val shakeTriggerEnabled: Boolean = false,
     val shakeIntensity: Float = 0.5f,
+    val quickChatEnabled: Boolean = true,
+    val quickChatDefaultApp: QuickChatApp = QuickChatApp.WHATSAPP,
+    val quickChatCountryCode: String = "+91",
+    val quickChatContacts: List<QuickChatContact> = emptyList(),
 ) {
     val presetAmountList: List<String>
         get() = quickPayPresetAmounts
@@ -98,6 +124,10 @@ class ThemeSettingsStore(private val context: Context) {
         val VOLUME_KEEP_NATIVE_UI = booleanPreferencesKey("volume_keep_native_ui")
         val SHAKE_TRIGGER_ENABLED = booleanPreferencesKey("shake_trigger_enabled")
         val SHAKE_INTENSITY = floatPreferencesKey("shake_intensity")
+        val QUICK_CHAT_ENABLED = booleanPreferencesKey("quick_chat_enabled")
+        val QUICK_CHAT_DEFAULT_APP = stringPreferencesKey("quick_chat_default_app")
+        val QUICK_CHAT_COUNTRY_CODE = stringPreferencesKey("quick_chat_country_code")
+        val QUICK_CHAT_CONTACTS = stringPreferencesKey("quick_chat_contacts_json")
     }
 
     val prefsFlow: Flow<QuickDashPrefs> = context.dataStore.data.map { prefs ->
@@ -146,6 +176,10 @@ class ThemeSettingsStore(private val context: Context) {
             volumeKeepNativeUi = prefs[Keys.VOLUME_KEEP_NATIVE_UI] ?: true,
             shakeTriggerEnabled = prefs[Keys.SHAKE_TRIGGER_ENABLED] ?: false,
             shakeIntensity = prefs[Keys.SHAKE_INTENSITY] ?: 0.5f,
+            quickChatEnabled = prefs[Keys.QUICK_CHAT_ENABLED] ?: true,
+            quickChatDefaultApp = QuickChatApp.fromKey(prefs[Keys.QUICK_CHAT_DEFAULT_APP]),
+            quickChatCountryCode = prefs[Keys.QUICK_CHAT_COUNTRY_CODE] ?: "+91",
+            quickChatContacts = decodeQuickChatContacts(prefs[Keys.QUICK_CHAT_CONTACTS]),
         )
     }
 
@@ -249,6 +283,39 @@ class ThemeSettingsStore(private val context: Context) {
         context.dataStore.edit { it[Keys.SHAKE_INTENSITY] = intensity.coerceIn(0f, 1f) }
     }
 
+    suspend fun setQuickChatEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.QUICK_CHAT_ENABLED] = enabled }
+    }
+
+    suspend fun setQuickChatDefaultApp(app: QuickChatApp) {
+        context.dataStore.edit { it[Keys.QUICK_CHAT_DEFAULT_APP] = app.key }
+    }
+
+    suspend fun setQuickChatCountryCode(code: String) {
+        val clean = code.trim().let { if (it.startsWith("+")) it else "+$it" }
+        context.dataStore.edit { it[Keys.QUICK_CHAT_COUNTRY_CODE] = clean.ifBlank { "+91" } }
+    }
+
+    suspend fun upsertQuickChatContact(contact: QuickChatContact) {
+        context.dataStore.edit { prefs ->
+            val current = decodeQuickChatContacts(prefs[Keys.QUICK_CHAT_CONTACTS]).toMutableList()
+            val clean = contact.copy(
+                name = contact.name.trim(),
+                handle = contact.handle.trim(),
+            )
+            val idx = current.indexOfFirst { it.id == clean.id }
+            if (idx >= 0) current[idx] = clean else current.add(clean)
+            prefs[Keys.QUICK_CHAT_CONTACTS] = encodeQuickChatContacts(current)
+        }
+    }
+
+    suspend fun deleteQuickChatContact(id: String) {
+        context.dataStore.edit { prefs ->
+            val current = decodeQuickChatContacts(prefs[Keys.QUICK_CHAT_CONTACTS]).filterNot { it.id == id }
+            prefs[Keys.QUICK_CHAT_CONTACTS] = encodeQuickChatContacts(current)
+        }
+    }
+
     suspend fun resetToDefaults() {
         context.dataStore.edit { it.clear() }
     }
@@ -285,6 +352,44 @@ class ThemeSettingsStore(private val context: Context) {
                                 name = obj.optString("name"),
                                 note = obj.optString("note"),
                                 defaultAmount = obj.optString("defaultAmount"),
+                            ),
+                        )
+                    }
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun encodeQuickChatContacts(list: List<QuickChatContact>): String {
+        val arr = JSONArray()
+        list.forEach { c ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", c.id)
+                    put("name", c.name)
+                    put("handle", c.handle)
+                    put("app", c.app.key)
+                },
+            )
+        }
+        return arr.toString()
+    }
+
+    private fun decodeQuickChatContacts(raw: String?): List<QuickChatContact> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.getJSONObject(i)
+                    val handle = obj.optString("handle")
+                    if (handle.isNotBlank()) {
+                        add(
+                            QuickChatContact(
+                                id = obj.optString("id").ifBlank { UUID.randomUUID().toString() },
+                                name = obj.optString("name"),
+                                handle = handle,
+                                app = QuickChatApp.fromKey(obj.optString("app")),
                             ),
                         )
                     }
