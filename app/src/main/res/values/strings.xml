@@ -1,27 +1,299 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">QuickDash</string>
-    <string name="quick_tile_title">QuickDash</string>
-    <string name="quick_tile_subtitle">Tap to open tools</string>
-    <string name="shortcut_long_label">Show QR Code</string>
-    
-    <string name="shortcut_quick_upi_short">Quick Collect</string>
-    <string name="shortcut_quick_upi_long">Open Quick Collect QR Generator</string>
-    
-    <string name="shortcut_quick_chat_short">Quick Chat</string>
-    <string name="shortcut_quick_chat_long">Direct WhatsApp Chat</string>
-    
-    <string name="shortcut_quick_insta_short">Quick Insta</string>
-    <string name="shortcut_quick_insta_long">Instant Profile Search</string>
 
-    <string name="shortcut_quick_calc_short">Calculator</string>
-    <string name="shortcut_quick_calc_long">Quick Calculator</string>
+    <!-- Onboarding: Common -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_back">← Back</string>
+    <string name="onboarding_get_started">Get Started →</string>
+    <string name="onboarding_next_looks">Next: Looks &amp; Triggers →</string>
+    <string name="onboarding_finish">Finish Setup ✓</string>
 
-    <string name="shortcut_quick_timer_short">Timer</string>
-    <string name="shortcut_quick_timer_long">Stopwatch &amp; Countdown</string>
+    <!-- Onboarding: Step 1 (Welcome) -->
+    <string name="onboarding_step1_badge">WELCOME TO QUICKDASH</string>
+    <string name="onboarding_step1_title">One Gesture.\nEvery Useful Tool.</string>
+    <string name="onboarding_step1_message">Open QuickDash on top of any app to scan QR codes, pay with UPI, clean links, or control phone apps without leaving your screen.</string>
+    <string name="onboarding_step1_preview_header">TAP A TOOL TO PREVIEW HOW IT FLOATS</string>
+    <string name="onboarding_tool_pw_code">PW</string>
+    <string name="onboarding_tool_pw_label">Power Tools · Freeze or stop apps</string>
+    <string name="onboarding_tool_pw_cmd">Freeze background apps · Free up RAM</string>
+    <string name="onboarding_tool_pw_action">Run</string>
+    <string name="onboarding_tool_tx_code">TX</string>
+    <string name="onboarding_tool_tx_label">Text Helper · Clean links &amp; decode</string>
+    <string name="onboarding_tool_tx_cmd">Clean link · Tracking tags removed</string>
+    <string name="onboarding_tool_tx_action">Copy</string>
+    <string name="onboarding_tool_qr_code">QR</string>
+    <string name="onboarding_tool_qr_label">Quick Collect · Show your UPI QR</string>
+    <string name="onboarding_tool_qr_cmd">upi://pay?pa=quickdash@upi</string>
+    <string name="onboarding_tool_qr_action">Show QR</string>
 
-    <string name="pref_customize_bubble_title">Customize Bubble Tools</string>
-    <string name="pref_customize_bubble_subtitle">Choose your 4 shortcut tools for the radial wheel</string>
-    <string name="pref_customize_bubble_desc">Tap any cardinal slot below to assign your favorite shortcut tool to the floating radial bubble.</string>
-    <string name="widget_toggle_bubble">Toggle Floating Bubble</string>
+    <!-- Accessibility Service -->
+    <string name="accessibility_service_description">Allows QuickDash to respond to gesture triggers and float reliably over other apps. Screen content is never read or collected.</string>
+
+    <!-- Onboarding: Step 2 (Permissions) -->
+    <string name="onboarding_step2_badge">STEP 2 OF 3 · PERMISSIONS</string>
+    <string name="onboarding_step2_title">Allow\nPermissions</string>
+    <string name="onboarding_step2_message">QuickDash only asks for what it needs to float, notify, and update. Everything stays strictly on your phone.</string>
+    <string name="onboarding_perm_overlay_title">Display Over Other Apps</string>
+    <string name="onboarding_perm_overlay_sub">Show QuickDash floating tools over any app</string>
+    <string name="onboarding_perm_overlay_badge">OV</string>
+    <string name="onboarding_perm_allowed">Allowed</string>
+    <string name="onboarding_perm_allow">Allow</string>
+    <string name="onboarding_perm_notif_title">Notifications</string>
+    <string name="onboarding_perm_notif_sub">Show quick-tile status and update alerts</string>
+    <string name="onboarding_perm_notif_badge">NT</string>
+    <string name="onboarding_perm_install_title">Install Updates</string>
+    <string name="onboarding_perm_install_sub">Allow in-app update installation</string>
+    <string name="onboarding_perm_install_badge">UP</string>
+    <string name="onboarding_perm_access_title">Accessibility</string>
+    <string name="onboarding_perm_access_sub">Optional — enables tilt and gesture triggers</string>
+    <string name="onboarding_perm_access_badge">AC</string>
+    <string name="onboarding_perm_enabled">Enabled</string>
+    <string name="onboarding_perm_enable">Enable</string>
+
+    <!-- Onboarding: Step 3 (Looks & Triggers) -->
+    <string name="onboarding_step3_badge">STEP 3 OF 3 · LOOKS &amp; TRIGGERS</string>
+    <string name="onboarding_step3_title">Pick Style &amp;\nTriggers</string>
+    <string name="onboarding_step3_message">After setup, tapping the QuickDash app icon opens only Settings. Summon tools anytime using your triggers.</string>
+    <string name="onboarding_theme_mode_header">THEME MODE</string>
+    <string name="onboarding_oled_black">OLED Pitch Black</string>
+    <string name="onboarding_triggers_header">OPEN QUICKDASH BY</string>
+    <string name="onboarding_trigger_search">Quick Search</string>
+    <string name="onboarding_trigger_float">Floating Pills</string>
+    <string name="onboarding_trigger_tile">Quick Tile</string>
+    <string name="onboarding_trigger_native">Text Menu</string>
+    <string name="onboarding_pills_header">QUICK PILLS (%1$d/5)</string>
+    <string name="onboarding_pill_quick_collect">Quick Collect</string>
+    <string name="onboarding_pill_power_tools">Power Tools</string>
+    <string name="onboarding_pill_freeze_apps">Freeze Apps</string>
+    <string name="onboarding_pill_scan_qr">Scan QR</string>
+    <string name="onboarding_pill_text_tools">Text Tools</string>
+    <string name="onboarding_pill_network_check">Network Check</string>
+    <string name="onboarding_pill_selected">✓ %1$s</string>
+    <string name="onboarding_pill_unselected">+ %1$s</string>
+
+    <!-- Home & Shortcut Triggers Sheet -->
+    <string name="home_mode_float">Floating Pills</string>
+    <string name="home_mode_search">Quick Search</string>
+    <string name="home_subtitle_format">%1$s · Swipe for Settings</string>
+    <string name="home_open_float">Open Float Overlay</string>
+    <string name="home_open_search_soon">Open Quick Search</string>
+    <string name="home_tools_header">TOOLS</string>
+    <string name="home_quick_pay_title">Quick Pay</string>
+    <string name="home_quick_pay_sub">Instant UPI QR code for people around you</string>
+    <string name="home_quick_pay_manage">Manage UPIs (%1$d), amounts &amp; chips</string>
+    <string name="home_quick_pay_configure">Configure UPIs, amounts &amp; chips</string>
+    <string name="home_overlay_sheet_title">Allow Display Over Other Apps</string>
+    <string name="home_overlay_sheet_msg">QuickDash needs permission to draw over other apps before opening the Float overlay.</string>
+    <string name="home_overlay_grant">Grant Overlay Permission</string>
+    <string name="home_triggers_cd">Configure shortcut triggers</string>
+    <string name="triggers_sheet_title">Shortcut Triggers</string>
+    <string name="triggers_sheet_subtitle">Summon QuickDash anywhere</string>
+    <string name="triggers_accessibility_required">Accessibility off</string>
+    <string name="triggers_accessibility_required_sub">Required for hardware triggers</string>
+    <string name="triggers_accessibility_enable">Enable</string>
+    <string name="triggers_accessibility_active">Accessibility active</string>
+    <string name="triggers_section_volume">VOLUME</string>
+    <string name="triggers_vol_up_title">Volume Up</string>
+    <string name="triggers_vol_up_sub">Double-press</string>
+    <string name="triggers_vol_down_title">Volume Down</string>
+    <string name="triggers_vol_down_sub">Double-press</string>
+    <string name="triggers_vol_native_ui_title">Keep Native Volume UI</string>
+    <string name="triggers_vol_native_ui_sub">Off for silent double-press</string>
+    <string name="triggers_vol_speed_label">Double-Press Speed</string>
+    <string name="triggers_vol_speed_fast">Fast</string>
+    <string name="triggers_vol_speed_normal">Normal</string>
+    <string name="triggers_vol_speed_relaxed">Relaxed</string>
+    <string name="triggers_section_motion">MOTION</string>
+    <string name="triggers_shake_title">Shake to Open</string>
+    <string name="triggers_shake_sub">Toggle QuickDash by shaking</string>
+    <string name="triggers_shake_intensity">Shake Intensity</string>
+    <string name="triggers_shake_light">Light</string>
+    <string name="triggers_shake_medium">Medium</string>
+    <string name="triggers_shake_firm">Firm</string>
+
+    <!-- Quick Chat -->
+    <string name="home_quick_chat_title">Quick Chat</string>
+    <string name="home_quick_chat_sub">Start chats without saving contacts</string>
+    <string name="home_quick_chat_manage">Manage contacts (%1$d) &amp; default app</string>
+    <string name="home_quick_chat_configure">Configure country code &amp; default app</string>
+    <string name="quick_chat_control_header">FLOAT &amp; SEARCH CONTROL</string>
+    <string name="quick_chat_enable_title">Enable Quick Chat</string>
+    <string name="quick_chat_enable_sub">Show Quick Chat in Floating Pills &amp; Quick Search</string>
+    <string name="quick_chat_contacts_header">QUICK CONTACTS (%1$d)</string>
+    <string name="quick_chat_add_new">Add New</string>
+    <string name="quick_chat_empty_title">No quick contacts yet</string>
+    <string name="quick_chat_empty_sub">Tap to save frequent numbers or @usernames</string>
+    <string name="quick_chat_defaults_header">DEFAULTS</string>
+    <string name="quick_chat_default_app">Default Chat App</string>
+    <string name="quick_chat_country_code">Default Country Code</string>
+    <string name="quick_chat_sheet_add">Add Quick Contact</string>
+    <string name="quick_chat_sheet_edit">Edit Quick Contact</string>
+    <string name="quick_chat_name_label">Display Name</string>
+    <string name="quick_chat_handle_label">Phone Number or @username</string>
+    <string name="quick_chat_save_contact">Save Contact</string>
+    <string name="quick_chat_update_contact">Update Contact</string>
+    <string name="quick_chat_save_country_code">Save Country Code</string>
+    <string name="quick_chat_enter_handle">Enter a number or @username first</string>
+    <string name="quick_chat_float_title">Quick Chat</string>
+    <string name="quick_chat_float_hint_phone">Phone number (e.g. 9876543210)</string>
+    <string name="quick_chat_float_hint_telegram">Username (e.g. @username)</string>
+    <string name="quick_chat_float_hint_messages">Phone number (SMS)</string>
+    <string name="quick_chat_float_message_hint">Message (optional)</string>
+    <string name="quick_chat_float_open">Open in %1$s</string>
+    <string name="quick_chat_not_installed">%1$s is not installed</string>
+    <string name="quick_chat_paste">Paste</string>
+
+    <!-- QR Scanner -->
+    <string name="scan_qr_title">Scan QR &amp; Barcode</string>
+    <string name="scan_qr_subtitle">UPI, links, Wi-Fi &amp; barcodes</string>
+    <string name="scan_qr_hint">Point at any QR code or barcode</string>
+    <string name="scan_qr_camera_needed">Camera permission is needed to scan QR codes</string>
+    <string name="scan_qr_allow_camera">Allow Camera</string>
+    <string name="scan_qr_pay_upi">Pay with UPI App</string>
+    <string name="scan_qr_open_link">Open Link</string>
+    <string name="scan_qr_call">Call Number</string>
+    <string name="scan_qr_copy_wifi">Copy Wi-Fi Password</string>
+    <string name="scan_qr_search_web">Search Web</string>
+    <string name="scan_qr_copy">Copy</string>
+    <string name="scan_qr_copied">Copied to clipboard</string>
+    <string name="scan_qr_again">Scan Again</string>
+
+    <!-- Text Menu Settings -->
+    <string name="text_menu_sheet_title">Text Menu Controls</string>
+    <string name="text_menu_sheet_sub">Choose what QuickDash handles from selected text</string>
+    <string name="text_menu_row_title">Text Menu Actions</string>
+    <string name="text_menu_row_sub">Choose Quick Chat, UPI, or Web actions</string>
+    <string name="text_menu_quick_chat_title">Quick Chat</string>
+    <string name="text_menu_quick_chat_sub">Open selected numbers &amp; @usernames in chat</string>
+    <string name="text_menu_quick_pay_title">Quick Pay (UPI)</string>
+    <string name="text_menu_quick_pay_sub">Pay selected UPI IDs directly</string>
+    <string name="text_menu_web_search_title">Web Search</string>
+    <string name="text_menu_web_search_sub">Search other selected text in browser</string>
+
+    <!-- Backup & Restore -->
+    <string name="settings_backup_header">BACKUP &amp; RESTORE</string>
+    <string name="settings_export_title">Export Settings</string>
+    <string name="settings_export_sub">Save profiles, contacts &amp; preferences as JSON</string>
+    <string name="settings_import_title">Restore Settings</string>
+    <string name="settings_import_sub">Load settings from a QuickDash JSON backup</string>
+    <string name="settings_export_done">Backup saved</string>
+    <string name="settings_import_done">Backup restored</string>
+    <string name="settings_import_failed">Invalid backup file</string>
+
+    <!-- Process Text Sheet -->
+    <string name="process_text_title">Use with QuickDash</string>
+    <string name="process_text_quick_chat_sub">Open in WhatsApp, Telegram, Signal, or SMS</string>
+    <string name="process_text_quick_pay_sub">Pay UPI ID or open Quick Pay</string>
+    <string name="process_text_web_search_sub">Search selected text in browser</string>
+    <string name="process_text_copy_title">Copy Text</string>
+    <string name="process_text_copy_sub">Copy selection to clipboard</string>
+
+    <!-- Quick Search -->
+    <string name="search_hint">Search apps, ₹amount, @chat, or 24*7…</string>
+    <string name="search_run">Run</string>
+    <string name="search_chip_pay">Pay</string>
+    <string name="search_chip_chat">Chat</string>
+    <string name="search_chip_scan">Scan</string>
+    <string name="search_math_title">= %1$s</string>
+    <string name="search_math_sub">Tap to copy result</string>
+    <string name="search_open_app_sub">Tap to open app</string>
+    <string name="search_header_pill">QuickDash · %1$d Tools · %2$d Apps</string>
+    <string name="search_pay_amount_title">Quick Pay ₹%1$s</string>
+    <string name="search_open_url_title">Open %1$s</string>
+    <string name="search_web_query_title">Search \"%1$s\"</string>
+    <string name="search_web_query_sub">DuckDuckGo web search</string>
+
+    <!-- Search Bar Widget -->
+    <string name="widget_search_description">Summon QuickDash Search or Float from your home screen</string>
+    <string name="widget_search_hint">Search apps, ₹pay, @chat…</string>
+
+    <!-- Coming Soon Tools -->
+    <string name="home_coming_soon_header">COMING SOON</string>
+    <string name="home_soon_badge">Soon</string>
+    <string name="soon_wifi_title">Wi-Fi List</string>
+    <string name="soon_wifi_sub">Quick switch saved Wi-Fi networks</string>
+    <string name="soon_hotspot_title">Hotspot &amp; QR</string>
+    <string name="soon_hotspot_sub">Toggle hotspot &amp; show instant Wi-Fi QR</string>
+    <string name="soon_shizuku_title">Shizuku Power Tools</string>
+    <string name="soon_shizuku_sub">Freeze apps &amp; system quick actions</string>
+    <string name="soon_raycast_title">Raycast Command Bar</string>
+    <string name="soon_raycast_sub">Built-in tools &amp; extensible search actions</string>
+
+    <!-- About Me -->
+    <string name="about_me_label">about me</string>
+    <string name="about_me_hint">Swipe up or tap to open</string>
+    <string name="about_me_dev_name">Balajitechlabs</string>
+    <string name="about_me_dev_handle">\@Balajitechlabs</string>
+    <string name="about_me_dev_bio">Building fast, tracker-free Android &amp; FOSS utilities.</string>
+    <string name="about_me_monogram">BTL</string>
+    <string name="about_me_github_title">GitHub Profile</string>
+    <string name="about_me_github_sub">github.com/Balajitechlabs</string>
+    <string name="about_me_email_title">Contact Developer</string>
+    <string name="about_me_email_sub">quickdash@balajitechlabs.com · Tap to mail &amp; copy</string>
+    <string name="about_me_repo_title">QuickDash Source</string>
+    <string name="about_me_repo_sub">FOSS · Zero Trackers · Open Source</string>
+    <string name="about_me_support_header">SUPPORT DEVELOPMENT</string>
+    <string name="about_me_upi_title">Donate via UPI</string>
+    <string name="about_me_upi_sub">balaji07@kotakbank · Open with UPI app</string>
+    <string name="about_me_razorpay_title">Donate via Razorpay</string>
+    <string name="about_me_razorpay_sub">razorpay.me/\@balajitechlabs</string>
+    <string name="about_me_community_header">COMMUNITY</string>
+    <string name="about_me_telegram_title">Telegram Community</string>
+    <string name="about_me_telegram_sub">Updates, tips &amp; feedback</string>
+    <string name="about_me_reddit_title">Reddit Community</string>
+    <string name="about_me_reddit_sub">r/balajitechlabs</string>
+    <string name="about_me_privacy_badge">Zero Trackers · 100% FOSS</string>
+
+    <!-- Feedback & Bug Report -->
+    <string name="settings_feedback_header">FEEDBACK</string>
+    <string name="feedback_bug_title">Report a Bug</string>
+    <string name="feedback_bug_sub">Send issue details to GitHub</string>
+    <string name="feedback_feature_title">Request a Feature</string>
+    <string name="feedback_feature_sub">Suggest a new tool or improvement</string>
+    <string name="feedback_sheet_bug">Report a Bug</string>
+    <string name="feedback_sheet_feature">Request a Feature</string>
+    <string name="feedback_type_bug">Bug Report</string>
+    <string name="feedback_type_feature">Feature Request</string>
+    <string name="feedback_title_label">Title</string>
+    <string name="feedback_desc_label">Describe what happened or your idea</string>
+    <string name="feedback_submit">Submit to GitHub</string>
+    <string name="feedback_enter_title">Enter a title first</string>
+    <string name="feedback_opening">Opening GitHub Issue…</string>
+
+    <!-- App Language -->
+    <string name="settings_language_title">App Language</string>
+    <string name="settings_language_system">System Default</string>
+    <string name="language_sheet_title">App Language</string>
+    <string name="language_sheet_sub">Choose your preferred language</string>
+    <string name="language_changed">Language updated</string>
+
+    <!-- In-App Updates -->
+    <string name="update_channel_name">App Updates</string>
+    <string name="update_channel_desc">Notifications when a new QuickDash release is available</string>
+    <string name="update_notif_title">QuickDash Update Available</string>
+    <string name="update_notif_body">Version %1$s is ready to download and install</string>
+    <string name="update_downloading_title">Downloading QuickDash v%1$s</string>
+    <string name="update_button_cd">Check for app updates</string>
+    <string name="update_sheet_title">App Updates</string>
+    <string name="update_sheet_current">Current: v%1$s</string>
+    <string name="update_channel_label">RELEASE MODE</string>
+    <string name="update_channel_stable">Stable</string>
+    <string name="update_channel_prerelease">Pre-release</string>
+    <string name="update_checking">Checking GitHub releases…</string>
+    <string name="update_available_title">Update Available: v%1$s</string>
+    <string name="update_uptodate_title">You\'re Up to Date</string>
+    <string name="update_uptodate_sub">QuickDash v%1$s is the latest release</string>
+    <string name="update_check_failed">Couldn\'t check for updates right now</string>
+    <string name="update_release_notes">WHAT\'S NEW</string>
+    <string name="update_download_install">Download &amp; Install</string>
+    <string name="update_downloading_pct">Downloading… %1$d%%</string>
+    <string name="update_check_again">Check Again</string>
+    <string name="update_view_github">View on GitHub</string>
+    <string name="update_install_perm_needed">Allow \"Install unknown apps\" to continue</string>
+    <string name="update_download_failed">Download failed</string>
+    <string name="update_dev_build_title">Dev Build Detected</string>
+    <string name="update_dev_build_sub">Installed v%1$s is newer than latest public release v%2$s</string>
+    <string name="feedback_crash_logs_header">ATTACH CRASH LOGS (%1$d)</string>
+    <string name="feedback_crash_logs_clear">Clear</string>
+    <string name="feedback_crash_logs_hint">Tap to include in GitHub issue</string>
 </resources>

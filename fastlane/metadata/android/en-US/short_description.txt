@@ -1,1 +1,1 @@
-12 floating tools, customizable radial gestures & Material You widgets.
+Instant floating UPI QR, Quick Chat, and FOSS QR scanner summoned anywhere.

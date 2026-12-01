@@ -1,22 +1,7 @@
 ## Summary
-
-<!-- One sentence: what does this PR change? -->
-
-## Related issues
-
-<!-- Link any issues: Fixes #123, Closes #456 -->
-
-## Type of change
-
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Refactor / performance
-- [ ] Documentation / CI
+Describe what this PR changes and why.
 
 ## Checklist
-
-- [ ] Code builds: `./gradlew assembleDebug`
-- [ ] Tests pass: `./gradlew testDebugUnitTest`
-- [ ] Lint passes: `./gradlew lint`
-- [ ] No hardcoded secrets or tokens
-- [ ] Changes are limited to the intended scope
+- [ ] Built and tested with `./gradlew assembleFossDebug`
+- [ ] All user-facing strings are in `strings.xml` (no hardcoded UI text)
+- [ ] No trackers, analytics, or plaintext secrets added

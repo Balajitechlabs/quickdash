@@ -1,10 +1,7 @@
-<p>QuickDash is an open-source, system-wide floating productivity overlay for Android.</p>
+QuickDash is a fast, tracker-free Android utility that lets you summon everyday tools over any app via Quick Settings Tile, Volume Double-Press, Shake, or the Text Selection menu.
 
-<p><b>Key Features:</b></p>
-<ul>
-  <li><b>Customizable Radial Bubble Wheel:</b> Long-press or flick in any direction to access your favorite 4 shortcuts with RenderThread spring physics.</li>
-  <li><b>1-Tap Control Center Quick Tile &amp; Glance Widgets:</b> Toggle the floating bubble or launch tools instantly with Material You dynamic color theming.</li>
-  <li><b>12 Built-in Floating Tools:</b> Floating Calculator, Quick Notes, Offline Translator, OCR Text Extractor, Wi-Fi QR Share, Stopwatch, and universal UPI &amp; PayPal payment QR collector.</li>
-  <li><b>100% On-Device Offline Privacy:</b> No accounts, no servers, zero telemetry.</li>
-  <li><b>AES-256-GCM Encrypted Local Backups:</b> Export and restore your notes and settings securely (.qdbackup).</li>
-</ul>
+Features:
+- Quick Pay: Instant UPI QR codes with custom amounts, multi-UPI profiles, aurora privacy veil, and auto-brightness.
+- Quick Chat: Start WhatsApp, Telegram (@username), Signal, or SMS Messages chats without saving contacts.
+- FOSS QR Scanner: Fast CameraX + ZXing QR scanner for UPI payments, links, and text with zero trackers.
+- Backup & Restore: Export and restore all profiles, contacts, and settings as JSON.

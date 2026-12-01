@@ -1,4 +1,2 @@
-# These are supported funding model platforms
-
-github: Balajitechlabs
-custom: ['https://www.paypal.com/paypalme/balajitechlabs']
+github: [balajitechlabs]
+custom: ['https://rzp.io/rzp/btl-donation']
