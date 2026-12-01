@@ -3,6 +3,8 @@ package com.balajitechlabs.quickdash.ui.settings
 import android.content.Intent
 import android.net.Uri
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -12,7 +14,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -21,19 +26,27 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -44,6 +57,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -57,9 +71,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -68,6 +84,7 @@ import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
+import com.balajitechlabs.quickdash.ui.components.kit.QuickDashEntryRipple
 import com.balajitechlabs.quickdash.ui.components.liquidTapGlow
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import dev.chrisbanes.haze.HazeState
@@ -89,32 +106,37 @@ fun AboutMeSettingsFooter(
     val edgeFeedback = LocalEdgeFeedback.current
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val pullThresholdPx = with(density) { 42.dp.toPx() }
+    val pullThresholdPx = with(density) { 36.dp.toPx() }
 
     val pullOffset = remember { Animatable(0f) }
     var ripplePulse by remember { mutableLongStateOf(0L) }
+    var revealed by remember { mutableStateOf(false) }
 
     val spinTransition = rememberInfiniteTransition(label = "recordSpin")
     val recordRotation by spinTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 12000, easing = LinearEasing),
+            animation = tween(durationMillis = 16000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "recordAngle",
     )
 
-    val triggerOpen = {
+    val triggerRevealOrOpen = {
         ripplePulse = System.nanoTime()
         view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-        edgeFeedback(
-            context.getString(R.string.about_me_dev_name),
-            context.getString(R.string.about_me_label),
-            context.getString(R.string.about_me_monogram),
-            true,
-        )
-        onOpenAboutMe()
+        if (!revealed) {
+            revealed = true
+            edgeFeedback(
+                context.getString(R.string.about_me_dev_name),
+                context.getString(R.string.about_me_label),
+                context.getString(R.string.about_me_monogram),
+                true,
+            )
+        } else {
+            onOpenAboutMe()
+        }
     }
 
     Column(
@@ -124,7 +146,7 @@ fun AboutMeSettingsFooter(
                 detectVerticalDragGestures(
                     onDragEnd = {
                         if (pullOffset.value <= -pullThresholdPx) {
-                            triggerOpen()
+                            triggerRevealOrOpen()
                         }
                         scope.launch {
                             pullOffset.animateTo(
@@ -191,55 +213,95 @@ fun AboutMeSettingsFooter(
         Spacer(Modifier.height(14.dp))
 
         val cookieShape = MaterialShapes.Cookie12Sided.toShape()
-        Box(
+        Row(
             modifier = Modifier
-                .size(92.dp)
-                .liquidTapGlow(pulseTrigger = ripplePulse, shape = cookieShape, glowColor = scheme.primary)
-                .clip(cookieShape)
-                .clickable(onClick = triggerOpen),
-            contentAlignment = Alignment.Center,
+                .fillMaxWidth()
+                .animateContentSize(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessMediumLow,
+                    ),
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = if (revealed) Arrangement.spacedBy(14.dp) else Arrangement.Center,
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        rotationZ = recordRotation + (pullOffset.value * -0.9f)
-                    }
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                scheme.primaryContainer,
-                                scheme.primary,
-                            ),
-                        ),
-                    ),
+                    .size(92.dp)
+                    .liquidTapGlow(pulseTrigger = ripplePulse, shape = cookieShape, glowColor = scheme.primary)
+                    .clip(cookieShape)
+                    .background(scheme.primaryContainer)
+                    .clickable(onClick = triggerRevealOrOpen),
+                contentAlignment = Alignment.Center,
             ) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    drawCircle(
-                        color = scheme.onPrimary.copy(alpha = 0.16f),
-                        radius = size.minDimension * 0.36f,
-                        style = Stroke(width = 1.5.dp.toPx()),
-                    )
-                    drawCircle(
-                        color = scheme.onPrimary.copy(alpha = 0.12f),
-                        radius = size.minDimension * 0.25f,
-                        style = Stroke(width = 1.dp.toPx()),
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(4.dp)
+                        .graphicsLayer {
+                            rotationZ = if (revealed) 0f else recordRotation * 0.25f + (pullOffset.value * -0.5f)
+                        }
+                        .clip(cookieShape),
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.dev_avatar),
+                        contentDescription = stringResource(R.string.about_me_dev_name),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
 
-            Surface(
-                shape = CircleShape,
-                color = scheme.surfaceContainerHigh,
-                modifier = Modifier.size(42.dp),
+            AnimatedVisibility(
+                visible = revealed,
+                enter = slideInHorizontally(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessMediumLow,
+                    ),
+                ) { it / 2 } + fadeIn(tween(220)),
+                modifier = Modifier.weight(1f, fill = false),
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = stringResource(R.string.about_me_monogram),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = scheme.primary,
-                    )
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(22.dp))
+                        .clickable {
+                            ripplePulse = System.nanoTime()
+                            onOpenAboutMe()
+                        },
+                    shape = RoundedCornerShape(22.dp),
+                    color = scheme.surfaceContainerHigh,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.about_me_dev_name),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = scheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(R.string.about_me_dev_bio),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                                maxLines = 2,
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                            contentDescription = null,
+                            tint = scheme.primary,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
                 }
             }
         }
@@ -266,126 +328,124 @@ fun AboutMeSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val cookieShape = MaterialShapes.Cookie12Sided.toShape()
 
-    val spinTransition = rememberInfiniteTransition(label = "sheetRecordSpin")
-    val recordRotation by spinTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 14000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "sheetRecordAngle",
-    )
-
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = scheme.surfaceContainerLow,
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+                .fillMaxHeight(0.8f),
         ) {
-            Row(
+            QuickDashEntryRipple(originFromBottom = false)
+
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                Box(
+                Column(
                     modifier = Modifier
-                        .size(64.dp)
-                        .clip(cookieShape),
-                    contentAlignment = Alignment.Center,
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer { rotationZ = recordRotation }
-                            .background(
-                                Brush.radialGradient(
-                                    colors = listOf(scheme.primaryContainer, scheme.primary),
-                                ),
-                            ),
-                    )
-                    Surface(
-                        shape = CircleShape,
-                        color = scheme.surfaceContainerHigh,
-                        modifier = Modifier.size(30.dp),
+                            .size(116.dp)
+                            .clip(cookieShape)
+                            .background(scheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = stringResource(R.string.about_me_monogram),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = scheme.primary,
-                            )
-                        }
+                        Image(
+                            painter = painterResource(R.drawable.dev_avatar),
+                            contentDescription = stringResource(R.string.about_me_dev_name),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(5.dp)
+                                .clip(cookieShape),
+                        )
                     }
-                }
-                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.about_me_dev_name),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = scheme.onSurface,
                     )
-                    Text(
-                        text = stringResource(R.string.about_me_dev_handle),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = scheme.primary,
-                    )
-                    Spacer(Modifier.height(2.dp))
+                    Surface(
+                        shape = CircleShape,
+                        color = scheme.primaryContainer,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.about_me_dev_handle),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = scheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        )
+                    }
                     Text(
                         text = stringResource(R.string.about_me_dev_bio),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
                 }
-            }
 
-            SegmentedCardGroup(hazeState = hazeState) {
-                SegmentedItemCard(
-                    title = stringResource(R.string.about_me_github_title),
-                    subtitle = stringResource(R.string.about_me_github_sub),
-                    badgeLabel = "GH",
-                    badgeIcon = Icons.Rounded.Person,
-                    badgeColors = extras.badgeSky,
-                    onClick = {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_PROFILE_URL)))
-                        }
-                    },
-                )
-                SegmentedItemCard(
-                    title = stringResource(R.string.about_me_repo_title),
-                    subtitle = stringResource(R.string.about_me_repo_sub),
-                    badgeLabel = "QD",
-                    badgeIcon = Icons.Rounded.Code,
-                    badgeColors = extras.badgeMint,
-                    onClick = {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_QUICKDASH_URL)))
-                        }
-                    },
-                )
-                SegmentedItemCard(
-                    title = stringResource(R.string.about_me_email_title),
-                    subtitle = stringResource(R.string.about_me_email_sub),
-                    badgeLabel = "EM",
-                    badgeIcon = Icons.Rounded.Email,
-                    badgeColors = extras.badgeAmber,
-                    onClick = {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(DEV_EMAIL_URI)))
-                        }
-                    },
-                )
+                SegmentedCardGroup(hazeState = hazeState) {
+                    SegmentedItemCard(
+                        title = stringResource(R.string.about_me_github_title),
+                        subtitle = stringResource(R.string.about_me_github_sub),
+                        badgeLabel = "GH",
+                        badgeIcon = Icons.Rounded.Person,
+                        badgeColors = extras.badgeSky,
+                        onClick = {
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_PROFILE_URL)))
+                            }
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.about_me_repo_title),
+                        subtitle = stringResource(R.string.about_me_repo_sub),
+                        badgeLabel = "QD",
+                        badgeIcon = Icons.Rounded.Code,
+                        badgeColors = extras.badgeMint,
+                        onClick = {
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_QUICKDASH_URL)))
+                            }
+                        },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.about_me_email_title),
+                        subtitle = stringResource(R.string.about_me_email_sub),
+                        badgeLabel = "EM",
+                        badgeIcon = Icons.Rounded.Email,
+                        badgeColors = extras.badgeAmber,
+                        onClick = {
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(DEV_EMAIL_URI)))
+                            }
+                        },
+                    )
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                Button(
+                    onClick = onDismiss,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Close")
+                }
             }
         }
     }
