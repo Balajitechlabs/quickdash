@@ -168,14 +168,7 @@ fun HomeScreen(
                         Button(
                             onClick = {
                                 view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                                if (!isFloatMode) {
-                                    edgeFeedback(
-                                        "Quick Search Soon",
-                                        "Switch to Floating Pills in Settings to use Float",
-                                        "SR",
-                                        false,
-                                    )
-                                } else if (!PermissionUtils.hasOverlayPermission(context)) {
+                                if (!PermissionUtils.hasOverlayPermission(context)) {
                                     showOverlaySheet = true
                                 } else {
                                     QuickDashOverlayController.showFloatingPills(context)
