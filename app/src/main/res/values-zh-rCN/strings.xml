@@ -1,0 +1,269 @@
+<resources>
+    <string name="app_name">QuickDash</string>
+
+    <!-- Onboarding: Common -->
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_back">← 返回</string>
+    <string name="onboarding_get_started">开始使用 →</string>
+    <string name="onboarding_next_looks">下一步：外观与触发器 →</string>
+    <string name="onboarding_finish">完成设置 ✓</string>
+
+    <!-- Onboarding: Step 1 (Welcome) -->
+    <string name="onboarding_step1_badge">欢迎使用 QUICKDASH</string>
+    <string name="onboarding_step1_title">一个手势。\n所有实用工具。</string>
+    <string name="onboarding_step1_message">在任何应用上方打开 QuickDash，即可扫描二维码、UPI 付款、清理链接或控制应用，无需离开当前屏幕。</string>
+    <string name="onboarding_step1_preview_header">点击工具预览悬浮效果</string>
+    <string name="onboarding_tool_pw_code">PW</string>
+    <string name="onboarding_tool_pw_label">Power Tools · 冻结或停止应用</string>
+    <string name="onboarding_tool_pw_cmd">冻结后台应用 · 释放内存</string>
+    <string name="onboarding_tool_pw_action">运行</string>
+    <string name="onboarding_tool_tx_code">TX</string>
+    <string name="onboarding_tool_tx_label">文本助手 · 清理链接与解码</string>
+    <string name="onboarding_tool_tx_cmd">清理链接 · 已移除追踪参数</string>
+    <string name="onboarding_tool_tx_action">复制</string>
+    <string name="onboarding_tool_qr_code">QR</string>
+    <string name="onboarding_tool_qr_label">快捷收款 · 显示 UPI 二维码</string>
+    <string name="onboarding_tool_qr_cmd">upi://pay?pa=quickdash@upi</string>
+    <string name="onboarding_tool_qr_action">显示二维码</string>
+
+    <!-- Accessibility Service -->
+    <string name="accessibility_service_description">允许 QuickDash 响应手势触发并在其他应用上方稳定悬浮。绝不读取或收集屏幕内容。</string>
+
+    <!-- Onboarding: Step 2 (Permissions) -->
+    <string name="onboarding_step2_badge">第 2 步（共 3 步）· 权限</string>
+    <string name="onboarding_step2_title">授予\n权限</string>
+    <string name="onboarding_step2_message">QuickDash 仅请求悬浮显示、通知与更新所需的权限。所有数据严格保留在本地设备。</string>
+    <string name="onboarding_perm_overlay_title">显示在其他应用上层</string>
+    <string name="onboarding_perm_overlay_sub">在任何应用上方显示 QuickDash 悬浮工具</string>
+    <string name="onboarding_perm_overlay_badge">OV</string>
+    <string name="onboarding_perm_allowed">已允许</string>
+    <string name="onboarding_perm_allow">允许</string>
+    <string name="onboarding_perm_notif_title">通知</string>
+    <string name="onboarding_perm_notif_sub">显示快捷磁贴状态和更新提醒</string>
+    <string name="onboarding_perm_notif_badge">NT</string>
+    <string name="onboarding_perm_install_title">安装更新</string>
+    <string name="onboarding_perm_install_sub">允许在应用内安装更新</string>
+    <string name="onboarding_perm_install_badge">UP</string>
+    <string name="onboarding_perm_access_title">无障碍服务</string>
+    <string name="onboarding_perm_access_sub">可选 — 启用手势与按键触发</string>
+    <string name="onboarding_perm_access_badge">AC</string>
+    <string name="onboarding_perm_enabled">已启用</string>
+    <string name="onboarding_perm_enable">启用</string>
+
+    <!-- Onboarding: Step 3 (Looks & Triggers) -->
+    <string name="onboarding_step3_badge">第 3 步（共 3 步）· 外观与触发器</string>
+    <string name="onboarding_step3_title">选择样式与\n触发器</string>
+    <string name="onboarding_step3_message">完成设置后，点击应用图标仅打开设置界面。随时通过触发器呼出工具。</string>
+    <string name="onboarding_theme_mode_header">主题模式</string>
+    <string name="onboarding_oled_black">OLED 纯黑</string>
+    <string name="onboarding_triggers_header">打开 QUICKDASH 方式</string>
+    <string name="onboarding_trigger_search">快速搜索</string>
+    <string name="onboarding_trigger_float">悬浮胶囊</string>
+    <string name="onboarding_trigger_tile">快捷磁贴</string>
+    <string name="onboarding_trigger_native">文本菜单</string>
+    <string name="onboarding_pills_header">快捷胶囊 (%1$d/5)</string>
+    <string name="onboarding_pill_quick_collect">快捷收款</string>
+    <string name="onboarding_pill_power_tools">Power Tools</string>
+    <string name="onboarding_pill_freeze_apps">冻结应用</string>
+    <string name="onboarding_pill_scan_qr">扫一扫</string>
+    <string name="onboarding_pill_text_tools">文本工具</string>
+    <string name="onboarding_pill_network_check">网络检测</string>
+    <string name="onboarding_pill_selected">✓ %1$s</string>
+    <string name="onboarding_pill_unselected">+ %1$s</string>
+
+    <!-- Home & Shortcut Triggers Sheet -->
+    <string name="home_mode_float">悬浮胶囊</string>
+    <string name="home_mode_search">快速搜索</string>
+    <string name="home_subtitle_format">%1$s · 滑动进入设置</string>
+    <string name="home_open_float">打开悬浮面板</string>
+    <string name="home_open_search_soon">打开快速搜索</string>
+    <string name="home_tools_header">工具</string>
+    <string name="home_quick_pay_title">Quick Pay</string>
+    <string name="home_quick_pay_sub">即时生成 UPI 收款二维码</string>
+    <string name="home_quick_pay_manage">管理 UPI (%1$d)、金额与快捷标签</string>
+    <string name="home_quick_pay_configure">配置 UPI、金额与快捷标签</string>
+    <string name="home_overlay_sheet_title">允许显示在其他应用上层</string>
+    <string name="home_overlay_sheet_msg">QuickDash 需要悬浮窗权限才能打开悬浮面板。</string>
+    <string name="home_overlay_grant">授予权限</string>
+    <string name="home_triggers_cd">配置快捷触发器</string>
+    <string name="triggers_sheet_title">快捷触发器</string>
+    <string name="triggers_sheet_subtitle">随时随地呼出 QuickDash</string>
+    <string name="triggers_accessibility_required">无障碍服务未开启</string>
+    <string name="triggers_accessibility_required_sub">硬件按键触发需要此权限</string>
+    <string name="triggers_accessibility_enable">启用</string>
+    <string name="triggers_accessibility_active">无障碍服务已开启</string>
+    <string name="triggers_section_volume">音量键</string>
+    <string name="triggers_vol_up_title">音量 +</string>
+    <string name="triggers_vol_up_sub">双击</string>
+    <string name="triggers_vol_down_title">音量 -</string>
+    <string name="triggers_vol_down_sub">双击</string>
+    <string name="triggers_vol_native_ui_title">保留系统音量条</string>
+    <string name="triggers_vol_native_ui_sub">关闭即可静默双击触发</string>
+    <string name="triggers_vol_speed_label">双击速度</string>
+    <string name="triggers_vol_speed_fast">快</string>
+    <string name="triggers_vol_speed_normal">标准</string>
+    <string name="triggers_vol_speed_relaxed">慢</string>
+    <string name="triggers_section_motion">动作</string>
+    <string name="triggers_shake_title">摇一摇打开</string>
+    <string name="triggers_shake_sub">摇动手机开关 QuickDash</string>
+    <string name="triggers_shake_intensity">摇晃灵敏度</string>
+    <string name="triggers_shake_light">轻度</string>
+    <string name="triggers_shake_medium">中度</string>
+    <string name="triggers_shake_firm">较强</string>
+
+    <!-- Quick Chat -->
+    <string name="home_quick_chat_title">Quick Chat</string>
+    <string name="home_quick_chat_sub">无需保存联系人即可发起聊天</string>
+    <string name="home_quick_chat_manage">管理联系人 (%1$d) 与默认应用</string>
+    <string name="home_quick_chat_configure">配置国家区号与默认应用</string>
+    <string name="quick_chat_control_header">悬浮与搜索控制</string>
+    <string name="quick_chat_enable_title">启用 Quick Chat</string>
+    <string name="quick_chat_enable_sub">在悬浮胶囊和快速搜索中显示</string>
+    <string name="quick_chat_contacts_header">快捷联系人 (%1$d)</string>
+    <string name="quick_chat_add_new">新增</string>
+    <string name="quick_chat_empty_title">暂无快捷联系人</string>
+    <string name="quick_chat_empty_sub">点击保存常用号码或 @用户名</string>
+    <string name="quick_chat_defaults_header">默认设置</string>
+    <string name="quick_chat_default_app">默认聊天应用</string>
+    <string name="quick_chat_country_code">默认国家区号</string>
+    <string name="quick_chat_sheet_add">添加快捷联系人</string>
+    <string name="quick_chat_sheet_edit">编辑联系人</string>
+    <string name="quick_chat_name_label">显示名称</string>
+    <string name="quick_chat_handle_label">手机号或 @用户名</string>
+    <string name="quick_chat_save_contact">保存联系人</string>
+    <string name="quick_chat_update_contact">更新</string>
+    <string name="quick_chat_save_country_code">保存区号</string>
+    <string name="quick_chat_enter_handle">请先输入号码或 @用户名</string>
+    <string name="quick_chat_float_title">Quick Chat</string>
+    <string name="quick_chat_float_hint_phone">手机号码</string>
+    <string name="quick_chat_float_hint_telegram">用户名 (例如 @username)</string>
+    <string name="quick_chat_float_hint_messages">手机号码 (短信)</string>
+    <string name="quick_chat_float_message_hint">消息内容 (可选)</string>
+    <string name="quick_chat_float_open">在 %1$s 中打开</string>
+    <string name="quick_chat_not_installed">未安装 %1$s</string>
+    <string name="quick_chat_paste">粘贴</string>
+
+    <!-- QR Scanner -->
+    <string name="scan_qr_title">二维码与条码扫描</string>
+    <string name="scan_qr_subtitle">UPI、链接、Wi-Fi 与条形码</string>
+    <string name="scan_qr_hint">对准任意二维码或条形码</string>
+    <string name="scan_qr_camera_needed">扫描二维码需要相机权限</string>
+    <string name="scan_qr_allow_camera">允许相机</string>
+    <string name="scan_qr_pay_upi">使用 UPI 应用付款</string>
+    <string name="scan_qr_open_link">打开链接</string>
+    <string name="scan_qr_call">拨打电话</string>
+    <string name="scan_qr_copy_wifi">复制 Wi-Fi 密码</string>
+    <string name="scan_qr_search_web">网页搜索</string>
+    <string name="scan_qr_copy">复制</string>
+    <string name="scan_qr_copied">已复制到剪贴板</string>
+    <string name="scan_qr_again">重新扫描</string>
+
+    <!-- Text Menu Settings -->
+    <string name="text_menu_sheet_title">文本菜单控制</string>
+    <string name="text_menu_sheet_sub">选择 QuickDash 处理选中文本的方式</string>
+    <string name="text_menu_row_title">文本菜单操作</string>
+    <string name="text_menu_row_sub">选择 Quick Chat、UPI 或网页搜索</string>
+    <string name="text_menu_quick_chat_title">Quick Chat</string>
+    <string name="text_menu_quick_chat_sub">在聊天中打开选中的号码和 @用户名</string>
+    <string name="text_menu_quick_pay_title">Quick Pay (UPI)</string>
+    <string name="text_menu_quick_pay_sub">直接向选中的 UPI ID 付款</string>
+    <string name="text_menu_web_search_title">网页搜索</string>
+    <string name="text_menu_web_search_sub">在浏览器中搜索其他选中文本</string>
+
+    <!-- Backup & Restore -->
+    <string name="settings_backup_header">备份与恢复</string>
+    <string name="settings_export_title">导出设置</string>
+    <string name="settings_export_sub">将配置、联系人保存为 JSON</string>
+    <string name="settings_import_title">恢复设置</string>
+    <string name="settings_import_sub">从 QuickDash JSON 备份加载</string>
+    <string name="settings_export_done">备份已保存</string>
+    <string name="settings_import_done">备份已恢复</string>
+    <string name="settings_import_failed">无效的备份文件</string>
+
+    <!-- Process Text Sheet -->
+    <string name="process_text_title">使用 QuickDash</string>
+    <string name="process_text_quick_chat_sub">在 WhatsApp、Telegram、Signal 或短信中打开</string>
+    <string name="process_text_quick_pay_sub">向 UPI ID 付款或打开 Quick Pay</string>
+    <string name="process_text_web_search_sub">在浏览器中搜索选中文本</string>
+    <string name="process_text_copy_title">复制文本</string>
+    <string name="process_text_copy_sub">复制到剪贴板</string>
+
+    <!-- Quick Search -->
+    <string name="search_hint">搜索应用、₹金额、@聊天或 24*7…</string>
+    <string name="search_run">运行</string>
+    <string name="search_chip_pay">付款</string>
+    <string name="search_chip_chat">聊天</string>
+    <string name="search_chip_scan">扫码</string>
+    <string name="search_math_title">= %1$s</string>
+    <string name="search_math_sub">点击复制结果</string>
+    <string name="search_open_app_sub">点击打开应用</string>
+    <string name="search_header_pill">QuickDash · %1$d 工具 · %2$d 应用</string>
+    <string name="search_pay_amount_title">Quick Pay ₹%1$s</string>
+    <string name="search_open_url_title">打开 %1$s</string>
+    <string name="search_web_query_title">搜索“%1$s”</string>
+    <string name="search_web_query_sub">DuckDuckGo 网页搜索</string>
+
+    <!-- Search Bar Widget -->
+    <string name="widget_search_description">从主屏幕快速启动 QuickDash 搜索或悬浮窗</string>
+    <string name="widget_search_hint">搜索应用、₹付款、@聊天…</string>
+
+    <!-- Coming Soon Tools -->
+    <string name="home_coming_soon_header">即将推出</string>
+    <string name="home_soon_badge">即将</string>
+    <string name="soon_wifi_title">Wi-Fi 列表</string>
+    <string name="soon_wifi_sub">快速切换已保存的 Wi-Fi 网络</string>
+    <string name="soon_hotspot_title">热点与二维码</string>
+    <string name="soon_hotspot_sub">开关热点并生成即时 Wi-Fi 二维码</string>
+    <string name="soon_shizuku_title">Shizuku Power Tools</string>
+    <string name="soon_shizuku_sub">冻结应用与系统快捷操作</string>
+    <string name="soon_raycast_title">Raycast 命令栏</string>
+    <string name="soon_raycast_sub">内置工具与可扩展搜索操作</string>
+
+    <!-- About Me -->
+    <string name="about_me_label">关于我</string>
+    <string name="about_me_hint">上滑或点击打开</string>
+    <string name="about_me_dev_name">Balajitechlabs</string>
+    <string name="about_me_dev_handle">\@Balajitechlabs</string>
+    <string name="about_me_dev_bio">打造快速、无追踪的 Android 与开源工具。</string>
+    <string name="about_me_monogram">BTL</string>
+    <string name="about_me_github_title">GitHub 主页</string>
+    <string name="about_me_github_sub">github.com/Balajitechlabs</string>
+    <string name="about_me_email_title">联系开发者</string>
+    <string name="about_me_email_sub">quickdash@balajitechlabs.com · 邮件与复制</string>
+    <string name="about_me_repo_title">QuickDash 源码</string>
+    <string name="about_me_repo_sub">FOSS · 零追踪 · 开源</string>
+    <string name="about_me_support_header">支持开发</string>
+    <string name="about_me_upi_title">通过 UPI 捐赠</string>
+    <string name="about_me_upi_sub">balaji07@kotakbank · 使用 UPI 应用打开</string>
+    <string name="about_me_razorpay_title">通过 Razorpay 捐赠</string>
+    <string name="about_me_razorpay_sub">razorpay.me/\@balajitechlabs</string>
+    <string name="about_me_community_header">社区</string>
+    <string name="about_me_telegram_title">Telegram 社区</string>
+    <string name="about_me_telegram_sub">更新、技巧与反馈</string>
+    <string name="about_me_reddit_title">Reddit 社区</string>
+    <string name="about_me_reddit_sub">r/balajitechlabs</string>
+    <string name="about_me_privacy_badge">零追踪 · 100% 开源</string>
+
+    <!-- Feedback & Bug Report -->
+    <string name="settings_feedback_header">反馈</string>
+    <string name="feedback_bug_title">报告错误</string>
+    <string name="feedback_bug_sub">向 GitHub 发送问题详情</string>
+    <string name="feedback_feature_title">请求新功能</string>
+    <string name="feedback_feature_sub">建议新工具或改进</string>
+    <string name="feedback_sheet_bug">报告错误</string>
+    <string name="feedback_sheet_feature">请求新功能</string>
+    <string name="feedback_type_bug">错误报告</string>
+    <string name="feedback_type_feature">功能建议</string>
+    <string name="feedback_title_label">标题</string>
+    <string name="feedback_desc_label">描述遇到的问题或您的想法</string>
+    <string name="feedback_submit">提交到 GitHub</string>
+    <string name="feedback_enter_title">请先输入标题</string>
+    <string name="feedback_opening">正在打开 GitHub Issue…</string>
+
+    <!-- App Language -->
+    <string name="settings_language_title">应用语言</string>
+    <string name="settings_language_system">跟随系统</string>
+    <string name="language_sheet_title">应用语言</string>
+    <string name="language_sheet_sub">选择您偏好的语言</string>
+    <string name="language_changed">语言已更新</string>
+</resources>

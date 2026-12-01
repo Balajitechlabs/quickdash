@@ -1,0 +1,269 @@
+<resources>
+    <string name="app_name">QuickDash</string>
+
+    <!-- Onboarding: Common -->
+    <string name="onboarding_skip">スキップ</string>
+    <string name="onboarding_back">← 戻る</string>
+    <string name="onboarding_get_started">はじめる →</string>
+    <string name="onboarding_next_looks">次へ：外観とトリガー →</string>
+    <string name="onboarding_finish">設定を完了 ✓</string>
+
+    <!-- Onboarding: Step 1 (Welcome) -->
+    <string name="onboarding_step1_badge">QUICKDASH へようこそ</string>
+    <string name="onboarding_step1_title">ひとつの操作で。\n便利なツールをすべて。</string>
+    <string name="onboarding_step1_message">どのアプリの上からでも QuickDash を開いて、QR スキャン、UPI 決済、リンク浄化、アプリ操作をすぐに行えます。</string>
+    <string name="onboarding_step1_preview_header">ツールをタップして動作をプレビュー</string>
+    <string name="onboarding_tool_pw_code">PW</string>
+    <string name="onboarding_tool_pw_label">Power Tools · アプリの凍結・停止</string>
+    <string name="onboarding_tool_pw_cmd">バックグラウンドアプリを凍結 · RAM 解放</string>
+    <string name="onboarding_tool_pw_action">実行</string>
+    <string name="onboarding_tool_tx_code">TX</string>
+    <string name="onboarding_tool_tx_label">テキスト支援 · リンク浄化とデコード</string>
+    <string name="onboarding_tool_tx_cmd">リンク浄化 · トラッキングタグ削除済み</string>
+    <string name="onboarding_tool_tx_action">コピー</string>
+    <string name="onboarding_tool_qr_code">QR</string>
+    <string name="onboarding_tool_qr_label">クイック受取 · UPI QR を表示</string>
+    <string name="onboarding_tool_qr_cmd">upi://pay?pa=quickdash@upi</string>
+    <string name="onboarding_tool_qr_action">QR 表示</string>
+
+    <!-- Accessibility Service -->
+    <string name="accessibility_service_description">QuickDash がジェスチャーに反応し、他のアプリ上に表示できるようにします。画面内容の読み取りや収集は一切行いません。</string>
+
+    <!-- Onboarding: Step 2 (Permissions) -->
+    <string name="onboarding_step2_badge">ステップ 2 / 3 · 権限</string>
+    <string name="onboarding_step2_title">権限を\n許可</string>
+    <string name="onboarding_step2_message">QuickDash はフローティング表示、通知、更新に必要な権限のみを求めます。すべて端末内で完結します。</string>
+    <string name="onboarding_perm_overlay_title">他のアプリの上に表示</string>
+    <string name="onboarding_perm_overlay_sub">他のアプリ上に QuickDash ツールを表示</string>
+    <string name="onboarding_perm_overlay_badge">OV</string>
+    <string name="onboarding_perm_allowed">許可済み</string>
+    <string name="onboarding_perm_allow">許可</string>
+    <string name="onboarding_perm_notif_title">通知</string>
+    <string name="onboarding_perm_notif_sub">クイックタイルの状態や更新通知を表示</string>
+    <string name="onboarding_perm_notif_badge">NT</string>
+    <string name="onboarding_perm_install_title">更新のインストール</string>
+    <string name="onboarding_perm_install_sub">アプリ内での更新インストールを許可</string>
+    <string name="onboarding_perm_install_badge">UP</string>
+    <string name="onboarding_perm_access_title">ユーザー補助</string>
+    <string name="onboarding_perm_access_sub">任意 — ジェスチャーとボタン起動を有効化</string>
+    <string name="onboarding_perm_access_badge">AC</string>
+    <string name="onboarding_perm_enabled">有効</string>
+    <string name="onboarding_perm_enable">有効化</string>
+
+    <!-- Onboarding: Step 3 (Looks & Triggers) -->
+    <string name="onboarding_step3_badge">ステップ 3 / 3 · 外観とトリガー</string>
+    <string name="onboarding_step3_title">スタイルと\nトリガーを選択</string>
+    <string name="onboarding_step3_message">設定後、アプリアイコンからは設定画面のみが開きます。登録したトリガーでいつでもツールを呼び出せます。</string>
+    <string name="onboarding_theme_mode_header">テーマモード</string>
+    <string name="onboarding_oled_black">OLED ピッチブラック</string>
+    <string name="onboarding_triggers_header">QUICKDASH の起動方法</string>
+    <string name="onboarding_trigger_search">クイック検索</string>
+    <string name="onboarding_trigger_float">フローティングピル</string>
+    <string name="onboarding_trigger_tile">クイックタイル</string>
+    <string name="onboarding_trigger_native">テキストメニュー</string>
+    <string name="onboarding_pills_header">クイックピル (%1$d/5)</string>
+    <string name="onboarding_pill_quick_collect">クイック受取</string>
+    <string name="onboarding_pill_power_tools">Power Tools</string>
+    <string name="onboarding_pill_freeze_apps">アプリ凍結</string>
+    <string name="onboarding_pill_scan_qr">QR スキャン</string>
+    <string name="onboarding_pill_text_tools">テキスト</string>
+    <string name="onboarding_pill_network_check">ネットワーク</string>
+    <string name="onboarding_pill_selected">✓ %1$s</string>
+    <string name="onboarding_pill_unselected">+ %1$s</string>
+
+    <!-- Home & Shortcut Triggers Sheet -->
+    <string name="home_mode_float">フローティングピル</string>
+    <string name="home_mode_search">クイック検索</string>
+    <string name="home_subtitle_format">%1$s · スワイプで設定へ</string>
+    <string name="home_open_float">フローティングを開く</string>
+    <string name="home_open_search_soon">クイック検索を開く</string>
+    <string name="home_tools_header">ツール</string>
+    <string name="home_quick_pay_title">Quick Pay</string>
+    <string name="home_quick_pay_sub">その場ですぐ使える UPI QR コード</string>
+    <string name="home_quick_pay_manage">UPI (%1$d)、金額、チップを管理</string>
+    <string name="home_quick_pay_configure">UPI、金額、チップを設定</string>
+    <string name="home_overlay_sheet_title">他のアプリ上の表示を許可</string>
+    <string name="home_overlay_sheet_msg">フローティングを開くには他のアプリの上に表示する権限が必要です。</string>
+    <string name="home_overlay_grant">権限を許可</string>
+    <string name="home_triggers_cd">ショートカットトリガーを設定</string>
+    <string name="triggers_sheet_title">ショートカットトリガー</string>
+    <string name="triggers_sheet_subtitle">どこからでも QuickDash を呼び出す</string>
+    <string name="triggers_accessibility_required">ユーザー補助がオフ</string>
+    <string name="triggers_accessibility_required_sub">ハードウェアトリガーに必要です</string>
+    <string name="triggers_accessibility_enable">有効にする</string>
+    <string name="triggers_accessibility_active">ユーザー補助が有効</string>
+    <string name="triggers_section_volume">音量ボタン</string>
+    <string name="triggers_vol_up_title">音量アップ</string>
+    <string name="triggers_vol_up_sub">2回押し</string>
+    <string name="triggers_vol_down_title">音量ダウン</string>
+    <string name="triggers_vol_down_sub">2回押し</string>
+    <string name="triggers_vol_native_ui_title">システム音量バーを表示</string>
+    <string name="triggers_vol_native_ui_sub">サイレント2回押しはオフ</string>
+    <string name="triggers_vol_speed_label">2回押しの速度</string>
+    <string name="triggers_vol_speed_fast">速い</string>
+    <string name="triggers_vol_speed_normal">標準</string>
+    <string name="triggers_vol_speed_relaxed">ゆっくり</string>
+    <string name="triggers_section_motion">モーション</string>
+    <string name="triggers_shake_title">振って開く</string>
+    <string name="triggers_shake_sub">端末を振って QuickDash を開閉</string>
+    <string name="triggers_shake_intensity">シェイク感度</string>
+    <string name="triggers_shake_light">弱め</string>
+    <string name="triggers_shake_medium">普通</string>
+    <string name="triggers_shake_firm">強め</string>
+
+    <!-- Quick Chat -->
+    <string name="home_quick_chat_title">Quick Chat</string>
+    <string name="home_quick_chat_sub">連絡先を保存せずにチャット開始</string>
+    <string name="home_quick_chat_manage">連絡先 (%1$d) と既定アプリ</string>
+    <string name="home_quick_chat_configure">国番号と既定アプリを設定</string>
+    <string name="quick_chat_control_header">フロートと検索の設定</string>
+    <string name="quick_chat_enable_title">Quick Chat を有効化</string>
+    <string name="quick_chat_enable_sub">フローティングピルと検索に表示</string>
+    <string name="quick_chat_contacts_header">クイック連絡先 (%1$d)</string>
+    <string name="quick_chat_add_new">新規追加</string>
+    <string name="quick_chat_empty_title">クイック連絡先がありません</string>
+    <string name="quick_chat_empty_sub">よく使う番号や @ユーザー名を保存</string>
+    <string name="quick_chat_defaults_header">既定値</string>
+    <string name="quick_chat_default_app">既定のチャットアプリ</string>
+    <string name="quick_chat_country_code">既定の国番号</string>
+    <string name="quick_chat_sheet_add">連絡先を追加</string>
+    <string name="quick_chat_sheet_edit">連絡先を編集</string>
+    <string name="quick_chat_name_label">表示名</string>
+    <string name="quick_chat_handle_label">電話番号または @ユーザー名</string>
+    <string name="quick_chat_save_contact">保存</string>
+    <string name="quick_chat_update_contact">更新</string>
+    <string name="quick_chat_save_country_code">国番号を保存</string>
+    <string name="quick_chat_enter_handle">先に番号または @ユーザー名を入力</string>
+    <string name="quick_chat_float_title">Quick Chat</string>
+    <string name="quick_chat_float_hint_phone">電話番号</string>
+    <string name="quick_chat_float_hint_telegram">ユーザー名 (例: @username)</string>
+    <string name="quick_chat_float_hint_messages">電話番号 (SMS)</string>
+    <string name="quick_chat_float_message_hint">メッセージ (任意)</string>
+    <string name="quick_chat_float_open">%1$s で開く</string>
+    <string name="quick_chat_not_installed">%1$s がインストールされていません</string>
+    <string name="quick_chat_paste">貼り付け</string>
+
+    <!-- QR Scanner -->
+    <string name="scan_qr_title">QR・バーコードスキャナー</string>
+    <string name="scan_qr_subtitle">UPI、リンク、Wi-Fi、バーコード</string>
+    <string name="scan_qr_hint">QR またはバーコードに向けてください</string>
+    <string name="scan_qr_camera_needed">スキャンにはカメラ権限が必要です</string>
+    <string name="scan_qr_allow_camera">カメラを許可</string>
+    <string name="scan_qr_pay_upi">UPI アプリで支払う</string>
+    <string name="scan_qr_open_link">リンクを開く</string>
+    <string name="scan_qr_call">発信</string>
+    <string name="scan_qr_copy_wifi">Wi-Fi パスワードをコピー</string>
+    <string name="scan_qr_search_web">Web で検索</string>
+    <string name="scan_qr_copy">コピー</string>
+    <string name="scan_qr_copied">クリップボードにコピーしました</string>
+    <string name="scan_qr_again">もう一度スキャン</string>
+
+    <!-- Text Menu Settings -->
+    <string name="text_menu_sheet_title">テキストメニュー設定</string>
+    <string name="text_menu_sheet_sub">選択テキストに対する QuickDash の動作</string>
+    <string name="text_menu_row_title">テキストメニューの操作</string>
+    <string name="text_menu_row_sub">Quick Chat、UPI、Web 検索を選択</string>
+    <string name="text_menu_quick_chat_title">Quick Chat</string>
+    <string name="text_menu_quick_chat_sub">選択した番号や @ユーザー名をチャットで開く</string>
+    <string name="text_menu_quick_pay_title">Quick Pay (UPI)</string>
+    <string name="text_menu_quick_pay_sub">選択した UPI ID へ直接支払う</string>
+    <string name="text_menu_web_search_title">Web 検索</string>
+    <string name="text_menu_web_search_sub">選択したテキストをブラウザで検索</string>
+
+    <!-- Backup & Restore -->
+    <string name="settings_backup_header">バックアップと復元</string>
+    <string name="settings_export_title">設定をエクスポート</string>
+    <string name="settings_export_sub">プロフィールや連絡先を JSON で保存</string>
+    <string name="settings_import_title">設定を復元</string>
+    <string name="settings_import_sub">QuickDash JSON バックアップから読み込む</string>
+    <string name="settings_export_done">バックアップを保存しました</string>
+    <string name="settings_import_done">バックアップを復元しました</string>
+    <string name="settings_import_failed">無効なバックアップファイルです</string>
+
+    <!-- Process Text Sheet -->
+    <string name="process_text_title">QuickDash で使う</string>
+    <string name="process_text_quick_chat_sub">WhatsApp、Telegram、Signal、SMS で開く</string>
+    <string name="process_text_quick_pay_sub">UPI ID へ支払うか Quick Pay を開く</string>
+    <string name="process_text_web_search_sub">選択テキストをブラウザで検索</string>
+    <string name="process_text_copy_title">テキストをコピー</string>
+    <string name="process_text_copy_sub">クリップボードへコピー</string>
+
+    <!-- Quick Search -->
+    <string name="search_hint">アプリ、₹金額、@チャット、24*7 を検索…</string>
+    <string name="search_run">実行</string>
+    <string name="search_chip_pay">支払う</string>
+    <string name="search_chip_chat">チャット</string>
+    <string name="search_chip_scan">スキャン</string>
+    <string name="search_math_title">= %1$s</string>
+    <string name="search_math_sub">タップして結果をコピー</string>
+    <string name="search_open_app_sub">タップしてアプリを開く</string>
+    <string name="search_header_pill">QuickDash · %1$d ツール · %2$d アプリ</string>
+    <string name="search_pay_amount_title">Quick Pay ₹%1$s</string>
+    <string name="search_open_url_title">%1$s を開く</string>
+    <string name="search_web_query_title">「%1$s」を検索</string>
+    <string name="search_web_query_sub">DuckDuckGo Web 検索</string>
+
+    <!-- Search Bar Widget -->
+    <string name="widget_search_description">ホーム画面から QuickDash 検索またはフロートを起動</string>
+    <string name="widget_search_hint">アプリ、₹支払い、@チャット…</string>
+
+    <!-- Coming Soon Tools -->
+    <string name="home_coming_soon_header">近日公開</string>
+    <string name="home_soon_badge">近日</string>
+    <string name="soon_wifi_title">Wi-Fi リスト</string>
+    <string name="soon_wifi_sub">保存済み Wi-Fi をすばやく切り替え</string>
+    <string name="soon_hotspot_title">テザリングと QR</string>
+    <string name="soon_hotspot_sub">ホットスポット切替と Wi-Fi QR 表示</string>
+    <string name="soon_shizuku_title">Shizuku Power Tools</string>
+    <string name="soon_shizuku_sub">アプリ凍結とシステムクイック操作</string>
+    <string name="soon_raycast_title">Raycast コマンドバー</string>
+    <string name="soon_raycast_sub">内蔵ツールと拡張可能な検索アクション</string>
+
+    <!-- About Me -->
+    <string name="about_me_label">開発者について</string>
+    <string name="about_me_hint">上へスワイプまたはタップ</string>
+    <string name="about_me_dev_name">Balajitechlabs</string>
+    <string name="about_me_dev_handle">\@Balajitechlabs</string>
+    <string name="about_me_dev_bio">高速でトラッカーのない Android &amp; FOSS ツールを開発。</string>
+    <string name="about_me_monogram">BTL</string>
+    <string name="about_me_github_title">GitHub プロフィール</string>
+    <string name="about_me_github_sub">github.com/Balajitechlabs</string>
+    <string name="about_me_email_title">開発者に連絡</string>
+    <string name="about_me_email_sub">quickdash@balajitechlabs.com · メールとコピー</string>
+    <string name="about_me_repo_title">QuickDash ソース</string>
+    <string name="about_me_repo_sub">FOSS · トラッカーなし · オープンソース</string>
+    <string name="about_me_support_header">開発を支援</string>
+    <string name="about_me_upi_title">UPI で寄付</string>
+    <string name="about_me_upi_sub">balaji07@kotakbank · UPI アプリで開く</string>
+    <string name="about_me_razorpay_title">Razorpay で寄付</string>
+    <string name="about_me_razorpay_sub">razorpay.me/\@balajitechlabs</string>
+    <string name="about_me_community_header">コミュニティ</string>
+    <string name="about_me_telegram_title">Telegram コミュニティ</string>
+    <string name="about_me_telegram_sub">最新情報、ヒント、フィードバック</string>
+    <string name="about_me_reddit_title">Reddit コミュニティ</string>
+    <string name="about_me_reddit_sub">r/balajitechlabs</string>
+    <string name="about_me_privacy_badge">トラッカーなし · 100% FOSS</string>
+
+    <!-- Feedback & Bug Report -->
+    <string name="settings_feedback_header">フィードバック</string>
+    <string name="feedback_bug_title">バグを報告</string>
+    <string name="feedback_bug_sub">GitHub に不具合の詳細を送信</string>
+    <string name="feedback_feature_title">機能をリクエスト</string>
+    <string name="feedback_feature_sub">新しいツールや改善案を提案</string>
+    <string name="feedback_sheet_bug">バグを報告</string>
+    <string name="feedback_sheet_feature">機能をリクエスト</string>
+    <string name="feedback_type_bug">バグ報告</string>
+    <string name="feedback_type_feature">機能要望</string>
+    <string name="feedback_title_label">タイトル</string>
+    <string name="feedback_desc_label">発生した問題やアイデアを入力</string>
+    <string name="feedback_submit">GitHub に送信</string>
+    <string name="feedback_enter_title">先にタイトルを入力してください</string>
+    <string name="feedback_opening">GitHub Issue を開いています…</string>
+
+    <!-- App Language -->
+    <string name="settings_language_title">アプリの言語</string>
+    <string name="settings_language_system">システム既定</string>
+    <string name="language_sheet_title">アプリの言語</string>
+    <string name="language_sheet_sub">使用する言語を選択してください</string>
+    <string name="language_changed">言語を更新しました</string>
+</resources>

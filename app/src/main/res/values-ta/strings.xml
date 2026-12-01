@@ -1,0 +1,269 @@
+<resources>
+    <string name="app_name">QuickDash</string>
+
+    <!-- Onboarding: Common -->
+    <string name="onboarding_skip">தவிர்</string>
+    <string name="onboarding_back">← பின்</string>
+    <string name="onboarding_get_started">தொடங்குங்கள் →</string>
+    <string name="onboarding_next_looks">அடுத்து: தோற்றம் &amp; தூண்டிகள் →</string>
+    <string name="onboarding_finish">அமைப்பை முடி ✓</string>
+
+    <!-- Onboarding: Step 1 (Welcome) -->
+    <string name="onboarding_step1_badge">QUICKDASH-க்கு வரவேற்கிறோம்</string>
+    <string name="onboarding_step1_title">ஒரு சைகை.\nஅனைத்து பயனுள்ள கருவிகளும்.</string>
+    <string name="onboarding_step1_message">QR குறியீடுகளை ஸ்கேன் செய்ய, UPI மூலம் பணம் செலுத்த, இணைப்புகளை சுத்தம் செய்ய அல்லது செயலிகளை கட்டுப்படுத்த எந்த செயலியின் மேலேயும் QuickDash-ஐ திறக்கவும்.</string>
+    <string name="onboarding_step1_preview_header">முன்னோட்டத்திற்கு ஒரு கருவியைத் தட்டவும்</string>
+    <string name="onboarding_tool_pw_code">PW</string>
+    <string name="onboarding_tool_pw_label">Power Tools · செயலிகளை முடக்கவும்</string>
+    <string name="onboarding_tool_pw_cmd">பின்னணி செயலிகளை முடக்கு · RAM விடுவி</string>
+    <string name="onboarding_tool_pw_action">இயக்கு</string>
+    <string name="onboarding_tool_tx_code">TX</string>
+    <string name="onboarding_tool_tx_label">உரை உதவி · இணைப்பு சுத்தம் &amp; டீகோட்</string>
+    <string name="onboarding_tool_tx_cmd">இணைப்பை சுத்தம் செய் · கண்காணிப்பு நீக்கப்பட்டது</string>
+    <string name="onboarding_tool_tx_action">நகலெடு</string>
+    <string name="onboarding_tool_qr_code">QR</string>
+    <string name="onboarding_tool_qr_label">விரைவு வசூல் · உங்கள் UPI QR காட்டுக</string>
+    <string name="onboarding_tool_qr_cmd">upi://pay?pa=quickdash@upi</string>
+    <string name="onboarding_tool_qr_action">QR காட்டு</string>
+
+    <!-- Accessibility Service -->
+    <string name="accessibility_service_description">QuickDash சைகை தூண்டிகளுக்கு பதிலளிக்கவும் பிற செயலிகளின் மேல் இயங்கவும் உதவுகிறது. திரை உள்ளடக்கம் எதுவும் படிக்கப்படாது.</string>
+
+    <!-- Onboarding: Step 2 (Permissions) -->
+    <string name="onboarding_step2_badge">படி 2 / 3 · அனுமதிகள்</string>
+    <string name="onboarding_step2_title">அனுமதிகளை\nவழங்குங்கள்</string>
+    <string name="onboarding_step2_message">மிதக்கும் பலகை, அறிவிப்புகள் மற்றும் புதுப்பிப்புகளுக்கு தேவையான அனுமதிகளை மட்டுமே QuickDash கேட்கிறது. எல்லாம் உங்கள் தொலைபேசியிலேயே இருக்கும்.</string>
+    <string name="onboarding_perm_overlay_title">பிற செயலிகளின் மேல் காட்டு</string>
+    <string name="onboarding_perm_overlay_sub">எந்த செயலியின் மேலும் QuickDash கருவிகளைக் காட்டு</string>
+    <string name="onboarding_perm_overlay_badge">OV</string>
+    <string name="onboarding_perm_allowed">அனுமதிக்கப்பட்டது</string>
+    <string name="onboarding_perm_allow">அனுமதி</string>
+    <string name="onboarding_perm_notif_title">அறிவிப்புகள்</string>
+    <string name="onboarding_perm_notif_sub">விரைவு டைல் நிலை மற்றும் புதுப்பிப்பு எச்சரிக்கைகள்</string>
+    <string name="onboarding_perm_notif_badge">NT</string>
+    <string name="onboarding_perm_install_title">புதுப்பிப்புகளை நிறுவு</string>
+    <string name="onboarding_perm_install_sub">செயலிக்குள் புதுப்பிப்புகளை நிறுவ அனுமதி</string>
+    <string name="onboarding_perm_install_badge">UP</string>
+    <string name="onboarding_perm_access_title">அணுகல்தன்மை</string>
+    <string name="onboarding_perm_access_sub">விருப்பமானது — சைகை மற்றும் பொத்தான் தூண்டிகளுக்கு</string>
+    <string name="onboarding_perm_access_badge">AC</string>
+    <string name="onboarding_perm_enabled">இயக்கப்பட்டது</string>
+    <string name="onboarding_perm_enable">இயக்கு</string>
+
+    <!-- Onboarding: Step 3 (Looks & Triggers) -->
+    <string name="onboarding_step3_badge">படி 3 / 3 · தோற்றம் &amp; தூண்டிகள்</string>
+    <string name="onboarding_step3_title">பாணி &amp;\nதூண்டிகளைத் தேர்ந்தெடு</string>
+    <string name="onboarding_step3_message">அமைத்த பிறகு QuickDash ஐகான் அமைப்புகளை மட்டுமே திறக்கும். தூண்டிகள் மூலம் எப்போது வேண்டுமானாலும் கருவிகளைத் திறக்கலாம்.</string>
+    <string name="onboarding_theme_mode_header">தீம் பயன்முறை</string>
+    <string name="onboarding_oled_black">OLED அடர் கருப்பு</string>
+    <string name="onboarding_triggers_header">QUICKDASH திறக்கும் முறை</string>
+    <string name="onboarding_trigger_search">விரைவு தேடல்</string>
+    <string name="onboarding_trigger_float">மிதக்கும் மாத்திரைகள்</string>
+    <string name="onboarding_trigger_tile">விரைவு டைல்</string>
+    <string name="onboarding_trigger_native">உரை மெனு</string>
+    <string name="onboarding_pills_header">விரைவு பொத்தான்கள் (%1$d/5)</string>
+    <string name="onboarding_pill_quick_collect">விரைவு வசூல்</string>
+    <string name="onboarding_pill_power_tools">Power Tools</string>
+    <string name="onboarding_pill_freeze_apps">செயலி முடக்கம்</string>
+    <string name="onboarding_pill_scan_qr">QR ஸ்கேன்</string>
+    <string name="onboarding_pill_text_tools">உரை கருவிகள்</string>
+    <string name="onboarding_pill_network_check">நெட்வொர்க் சோதனை</string>
+    <string name="onboarding_pill_selected">✓ %1$s</string>
+    <string name="onboarding_pill_unselected">+ %1$s</string>
+
+    <!-- Home & Shortcut Triggers Sheet -->
+    <string name="home_mode_float">மிதக்கும் மாத்திரைகள்</string>
+    <string name="home_mode_search">விரைவு தேடல்</string>
+    <string name="home_subtitle_format">%1$s · அமைப்புகளுக்கு ஸ்வைப் செய்க</string>
+    <string name="home_open_float">மிதக்கும் பலகையைத் திற</string>
+    <string name="home_open_search_soon">விரைவு தேடலைத் திற</string>
+    <string name="home_tools_header">கருவிகள்</string>
+    <string name="home_quick_pay_title">Quick Pay</string>
+    <string name="home_quick_pay_sub">உடனடி UPI QR குறியீடு</string>
+    <string name="home_quick_pay_manage">UPI (%1$d), தொகை &amp; சில்லுகளை நிர்வகி</string>
+    <string name="home_quick_pay_configure">UPI, தொகை &amp; சில்லுகளை அமை</string>
+    <string name="home_overlay_sheet_title">பிற செயலிகளின் மேல் காட்ட அனுமதி</string>
+    <string name="home_overlay_sheet_msg">மிதக்கும் பலகையைத் திறக்க QuickDash-க்கு அனுமதி தேவை.</string>
+    <string name="home_overlay_grant">அனுமதி வழங்கு</string>
+    <string name="home_triggers_cd">குறுக்குவழி தூண்டிகளை அமை</string>
+    <string name="triggers_sheet_title">குறுக்குவழி தூண்டிகள்</string>
+    <string name="triggers_sheet_subtitle">எங்கிருந்தும் QuickDash-ஐத் திறக்கவும்</string>
+    <string name="triggers_accessibility_required">அணுகல்தன்மை முடக்கப்பட்டுள்ளது</string>
+    <string name="triggers_accessibility_required_sub">வன்பொருள் தூண்டிகளுக்கு தேவை</string>
+    <string name="triggers_accessibility_enable">இயக்கு</string>
+    <string name="triggers_accessibility_active">அணுகல்தன்மை இயக்கத்தில் உள்ளது</string>
+    <string name="triggers_section_volume">ஒலி அளவு</string>
+    <string name="triggers_vol_up_title">ஒலி உயர்த்து</string>
+    <string name="triggers_vol_up_sub">இருமுறை அழுத்தவும்</string>
+    <string name="triggers_vol_down_title">ஒலி குறை</string>
+    <string name="triggers_vol_down_sub">இருமுறை அழுத்தவும்</string>
+    <string name="triggers_vol_native_ui_title">கணினி ஒலி UI காட்டு</string>
+    <string name="triggers_vol_native_ui_sub">அமைதியான இருமுறை அழுத்தத்திற்கு அணைக்கவும்</string>
+    <string name="triggers_vol_speed_label">இருமுறை அழுத்தும் வேகம்</string>
+    <string name="triggers_vol_speed_fast">வேகம்</string>
+    <string name="triggers_vol_speed_normal">சாதாரணம்</string>
+    <string name="triggers_vol_speed_relaxed">மெதுவான</string>
+    <string name="triggers_section_motion">இயக்கம்</string>
+    <string name="triggers_shake_title">குலுக்கித் திறக்கவும்</string>
+    <string name="triggers_shake_sub">குலுக்குவதன் மூலம் QuickDash-ஐத் திறக்கவும்</string>
+    <string name="triggers_shake_intensity">குலுக்கல் தீவிரம்</string>
+    <string name="triggers_shake_light">மென்மை</string>
+    <string name="triggers_shake_medium">நடுத்தரம்</string>
+    <string name="triggers_shake_firm">வலுவான</string>
+
+    <!-- Quick Chat -->
+    <string name="home_quick_chat_title">Quick Chat</string>
+    <string name="home_quick_chat_sub">எண்ணைச் சேமிக்காமல் உரையாடலைத் தொடங்கு</string>
+    <string name="home_quick_chat_manage">தொடர்புகள் (%1$d) &amp; இயல்பு செயலி</string>
+    <string name="home_quick_chat_configure">நாட்டு குறியீடு &amp; இயல்பு செயலியை அமை</string>
+    <string name="quick_chat_control_header">மிதவை &amp; தேடல் கட்டுப்பாடு</string>
+    <string name="quick_chat_enable_title">Quick Chat-ஐ இயக்கு</string>
+    <string name="quick_chat_enable_sub">மிதக்கும் பலகை மற்றும் தேடலில் காட்டு</string>
+    <string name="quick_chat_contacts_header">விரைவு தொடர்புகள் (%1$d)</string>
+    <string name="quick_chat_add_new">புதிதாக சேர்</string>
+    <string name="quick_chat_empty_title">விரைவு தொடர்புகள் இல்லை</string>
+    <string name="quick_chat_empty_sub">அடிக்கடி பயன்படுத்தும் எண்கள் அல்லது @பெயர்களைச் சேர்க்கவும்</string>
+    <string name="quick_chat_defaults_header">இயல்புநிலைகள்</string>
+    <string name="quick_chat_default_app">இயல்பு அரட்டை செயலி</string>
+    <string name="quick_chat_country_code">இயல்பு நாட்டு குறியீடு</string>
+    <string name="quick_chat_sheet_add">விரைவு தொடர்பு சேர்</string>
+    <string name="quick_chat_sheet_edit">தொடர்பைத் திருத்து</string>
+    <string name="quick_chat_name_label">பெயர்</string>
+    <string name="quick_chat_handle_label">தொலைபேசி எண் அல்லது @பெயர்</string>
+    <string name="quick_chat_save_contact">தொடர்பைச் சேமி</string>
+    <string name="quick_chat_update_contact">புதுப்பி</string>
+    <string name="quick_chat_save_country_code">நாட்டு குறியீட்டைச் சேமி</string>
+    <string name="quick_chat_enter_handle">முதலில் எண் அல்லது @பெயரை உள்ளிடவும்</string>
+    <string name="quick_chat_float_title">Quick Chat</string>
+    <string name="quick_chat_float_hint_phone">தொலைபேசி எண் (எ.கா. 9876543210)</string>
+    <string name="quick_chat_float_hint_telegram">பயனர்பெயர் (எ.கா. @username)</string>
+    <string name="quick_chat_float_hint_messages">தொலைபேசி எண் (SMS)</string>
+    <string name="quick_chat_float_message_hint">செய்தி (விருப்பமானது)</string>
+    <string name="quick_chat_float_open">%1$s-இல் திற</string>
+    <string name="quick_chat_not_installed">%1$s நிறுவப்படவில்லை</string>
+    <string name="quick_chat_paste">ஒட்டு</string>
+
+    <!-- QR Scanner -->
+    <string name="scan_qr_title">QR &amp; பார்கோடு ஸ்கேனர்</string>
+    <string name="scan_qr_subtitle">UPI, இணைப்புகள், Wi-Fi &amp; பார்கோடுகள்</string>
+    <string name="scan_qr_hint">QR குறியீடு அல்லது பார்கோடை நோக்கவும்</string>
+    <string name="scan_qr_camera_needed">QR குறியீடுகளை ஸ்கேன் செய்ய கேமரா அனுமதி தேவை</string>
+    <string name="scan_qr_allow_camera">கேமராவை அனுமதி</string>
+    <string name="scan_qr_pay_upi">UPI செயலியில் செலுத்து</string>
+    <string name="scan_qr_open_link">இணைப்பைத் திற</string>
+    <string name="scan_qr_call">அழை</string>
+    <string name="scan_qr_copy_wifi">Wi-Fi கடவுச்சொல்லை நகலெடு</string>
+    <string name="scan_qr_search_web">இணையத்தில் தேடு</string>
+    <string name="scan_qr_copy">நகலெடு</string>
+    <string name="scan_qr_copied">நகலெடுக்கப்பட்டது</string>
+    <string name="scan_qr_again">மீண்டும் ஸ்கேன் செய்</string>
+
+    <!-- Text Menu Settings -->
+    <string name="text_menu_sheet_title">உரை மெனு கட்டுப்பாடுகள்</string>
+    <string name="text_menu_sheet_sub">தேர்ந்தெடுத்த உரைக்கான QuickDash செயல்கள்</string>
+    <string name="text_menu_row_title">உரை மெனு செயல்கள்</string>
+    <string name="text_menu_row_sub">Quick Chat, UPI அல்லது இணைய தேடலைத் தேர்ந்தெடு</string>
+    <string name="text_menu_quick_chat_title">Quick Chat</string>
+    <string name="text_menu_quick_chat_sub">எண்கள் மற்றும் @பெயர்களை அரட்டையில் திற</string>
+    <string name="text_menu_quick_pay_title">Quick Pay (UPI)</string>
+    <string name="text_menu_quick_pay_sub">தேர்ந்தெடுத்த UPI ID-க்கு நேரடியாகச் செலுத்து</string>
+    <string name="text_menu_web_search_title">இணைய தேடல்</string>
+    <string name="text_menu_web_search_sub">தேர்ந்தெடுத்த உரையை உலாவியில் தேடு</string>
+
+    <!-- Backup & Restore -->
+    <string name="settings_backup_header">காப்புப்பிரதி &amp; மீட்டெடுப்பு</string>
+    <string name="settings_export_title">அமைப்புகளை ஏற்றுமதி செய்</string>
+    <string name="settings_export_sub">சுயவிவரம், தொடர்புகளை JSON-ஆக சேமி</string>
+    <string name="settings_import_title">அமைப்புகளை மீட்டெடு</string>
+    <string name="settings_import_sub">QuickDash JSON காப்புப்பிரதியிலிருந்து ஏற்று</string>
+    <string name="settings_export_done">காப்புப்பிரதி சேமிக்கப்பட்டது</string>
+    <string name="settings_import_done">அமைப்புகள் மீட்டெடுக்கப்பட்டன</string>
+    <string name="settings_import_failed">தவறான காப்புப்பிரதி கோப்பு</string>
+
+    <!-- Process Text Sheet -->
+    <string name="process_text_title">QuickDash உடன் பயன்படுத்து</string>
+    <string name="process_text_quick_chat_sub">WhatsApp, Telegram, Signal அல்லது SMS-இல் திற</string>
+    <string name="process_text_quick_pay_sub">UPI ID-க்கு செலுத்து அல்லது Quick Pay திற</string>
+    <string name="process_text_web_search_sub">தேர்ந்தெடுத்த உரையை உலாவியில் தேடு</string>
+    <string name="process_text_copy_title">உரையை நகலெடு</string>
+    <string name="process_text_copy_sub">கிளிப்போர்டில் நகலெடு</string>
+
+    <!-- Quick Search -->
+    <string name="search_hint">செயலிகள், ₹தொகை, @அரட்டை அல்லது 24*7…</string>
+    <string name="search_run">இயக்கு</string>
+    <string name="search_chip_pay">Pay</string>
+    <string name="search_chip_chat">Chat</string>
+    <string name="search_chip_scan">Scan</string>
+    <string name="search_math_title">= %1$s</string>
+    <string name="search_math_sub">நகலெடுக்கத் தட்டவும்</string>
+    <string name="search_open_app_sub">செயலியைத் திறக்கத் தட்டவும்</string>
+    <string name="search_header_pill">QuickDash · %1$d கருவிகள் · %2$d செயலிகள்</string>
+    <string name="search_pay_amount_title">Quick Pay ₹%1$s</string>
+    <string name="search_open_url_title">%1$s திற</string>
+    <string name="search_web_query_title">\"%1$s\" தேடு</string>
+    <string name="search_web_query_sub">DuckDuckGo இணைய தேடல்</string>
+
+    <!-- Search Bar Widget -->
+    <string name="widget_search_description">முகப்புத் திரையிலிருந்து QuickDash தேடல் அல்லது மிதவையைத் திற</string>
+    <string name="widget_search_hint">செயலிகள், ₹பணம், @அரட்டை…</string>
+
+    <!-- Coming Soon Tools -->
+    <string name="home_coming_soon_header">விரைவில் வருகிறது</string>
+    <string name="home_soon_badge">விரைவில்</string>
+    <string name="soon_wifi_title">Wi-Fi பட்டியல்</string>
+    <string name="soon_wifi_sub">சேமித்த Wi-Fi நெட்வொர்க்குகளை விரைவாக மாற்று</string>
+    <string name="soon_hotspot_title">ஹாட்ஸ்பாட் &amp; QR</string>
+    <string name="soon_hotspot_sub">ஹாட்ஸ்பாட் மற்றும் உடனடி Wi-Fi QR</string>
+    <string name="soon_shizuku_title">Shizuku Power Tools</string>
+    <string name="soon_shizuku_sub">செயலி முடக்கம் &amp; கணினி விரைவு செயல்கள்</string>
+    <string name="soon_raycast_title">Raycast கட்டளை பட்டி</string>
+    <string name="soon_raycast_sub">உள்ளமைக்கப்பட்ட கருவிகள் &amp; தேடல்</string>
+
+    <!-- About Me -->
+    <string name="about_me_label">என்னைப் பற்றி</string>
+    <string name="about_me_hint">மேலே ஸ்வைப் செய் அல்லது தட்டு</string>
+    <string name="about_me_dev_name">Balajitechlabs</string>
+    <string name="about_me_dev_handle">\@Balajitechlabs</string>
+    <string name="about_me_dev_bio">கண்காணிப்பு இல்லாத வேகமான Android &amp; FOSS கருவிகள்.</string>
+    <string name="about_me_monogram">BTL</string>
+    <string name="about_me_github_title">GitHub சுயவிவரம்</string>
+    <string name="about_me_github_sub">github.com/Balajitechlabs</string>
+    <string name="about_me_email_title">டெவலப்பரைத் தொடர்புகொள்</string>
+    <string name="about_me_email_sub">quickdash@balajitechlabs.com · அஞ்சல் &amp; நகல்</string>
+    <string name="about_me_repo_title">QuickDash மூலக் குறியீடு</string>
+    <string name="about_me_repo_sub">FOSS · கண்காணிப்பு இல்லை · திறந்த மூலம்</string>
+    <string name="about_me_support_header">உருவாக்கத்தை ஆதரிக்கவும்</string>
+    <string name="about_me_upi_title">UPI மூலம் நன்கொடை</string>
+    <string name="about_me_upi_sub">balaji07@kotakbank · UPI செயலியில் திற</string>
+    <string name="about_me_razorpay_title">Razorpay மூலம் நன்கொடை</string>
+    <string name="about_me_razorpay_sub">razorpay.me/\@balajitechlabs</string>
+    <string name="about_me_community_header">சமூகம்</string>
+    <string name="about_me_telegram_title">Telegram சமூகம்</string>
+    <string name="about_me_telegram_sub">புதுப்பிப்புகள், குறிப்புகள் &amp; கருத்துகள்</string>
+    <string name="about_me_reddit_title">Reddit சமூகம்</string>
+    <string name="about_me_reddit_sub">r/balajitechlabs</string>
+    <string name="about_me_privacy_badge">கண்காணிப்பு இல்லை · 100% FOSS</string>
+
+    <!-- Feedback & Bug Report -->
+    <string name="settings_feedback_header">கருத்து</string>
+    <string name="feedback_bug_title">பிழையைப் புகாரளி</string>
+    <string name="feedback_bug_sub">GitHub-க்கு விவரங்களை அனுப்பு</string>
+    <string name="feedback_feature_title">புதிய அம்சம் கோரு</string>
+    <string name="feedback_feature_sub">புதிய கருவி அல்லது மேம்பாட்டைப் பரிந்துரை</string>
+    <string name="feedback_sheet_bug">பிழையைப் புகாரளி</string>
+    <string name="feedback_sheet_feature">புதிய அம்சம் கோரு</string>
+    <string name="feedback_type_bug">பிழை அறிக்கை</string>
+    <string name="feedback_type_feature">அம்ச கோரிக்கை</string>
+    <string name="feedback_title_label">தலைப்பு</string>
+    <string name="feedback_desc_label">நடந்ததை அல்லது உங்கள் கருத்தை விவரிக்கவும்</string>
+    <string name="feedback_submit">GitHub-க்கு அனுப்பு</string>
+    <string name="feedback_enter_title">முதலில் தலைப்பை உள்ளிடவும்</string>
+    <string name="feedback_opening">GitHub Issue திறக்கப்படுகிறது…</string>
+
+    <!-- App Language -->
+    <string name="settings_language_title">செயலி மொழி</string>
+    <string name="settings_language_system">கணினி இயல்புநிலை</string>
+    <string name="language_sheet_title">செயலி மொழி</string>
+    <string name="language_sheet_sub">உங்கள் விருப்ப மொழியைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="language_changed">மொழி மாற்றப்பட்டது</string>
+</resources>

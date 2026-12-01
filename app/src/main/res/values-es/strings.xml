@@ -1,0 +1,269 @@
+<resources>
+    <string name="app_name">QuickDash</string>
+
+    <!-- Onboarding: Common -->
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_back">← Atrás</string>
+    <string name="onboarding_get_started">Empezar →</string>
+    <string name="onboarding_next_looks">Siguiente: Estilo y gestos →</string>
+    <string name="onboarding_finish">Finalizar ✓</string>
+
+    <!-- Onboarding: Step 1 (Welcome) -->
+    <string name="onboarding_step1_badge">BIENVENIDO A QUICKDASH</string>
+    <string name="onboarding_step1_title">Un gesto.\nTodas tus herramientas.</string>
+    <string name="onboarding_step1_message">Abre QuickDash sobre cualquier app para escanear códigos QR, pagar con UPI, limpiar enlaces o controlar apps sin salir de tu pantalla.</string>
+    <string name="onboarding_step1_preview_header">TOCA UNA HERRAMIENTA PARA PREVISUALIZAR</string>
+    <string name="onboarding_tool_pw_code">PW</string>
+    <string name="onboarding_tool_pw_label">Power Tools · Congelar o detener apps</string>
+    <string name="onboarding_tool_pw_cmd">Congelar apps en segundo plano · Liberar RAM</string>
+    <string name="onboarding_tool_pw_action">Ejecutar</string>
+    <string name="onboarding_tool_tx_code">TX</string>
+    <string name="onboarding_tool_tx_label">Texto · Limpiar enlaces y decodificar</string>
+    <string name="onboarding_tool_tx_cmd">Limpiar enlace · Rastreadores eliminados</string>
+    <string name="onboarding_tool_tx_action">Copiar</string>
+    <string name="onboarding_tool_qr_code">QR</string>
+    <string name="onboarding_tool_qr_label">Cobro rápido · Mostrar tu QR UPI</string>
+    <string name="onboarding_tool_qr_cmd">upi://pay?pa=quickdash@upi</string>
+    <string name="onboarding_tool_qr_action">Mostrar QR</string>
+
+    <!-- Accessibility Service -->
+    <string name="accessibility_service_description">Permite que QuickDash responda a gestos y flote sobre otras apps. Nunca se lee ni recopila el contenido de la pantalla.</string>
+
+    <!-- Onboarding: Step 2 (Permissions) -->
+    <string name="onboarding_step2_badge">PASO 2 DE 3 · PERMISOS</string>
+    <string name="onboarding_step2_title">Conceder\npermisos</string>
+    <string name="onboarding_step2_message">QuickDash solo pide lo necesario para flotar, notificar y actualizar. Todo permanece estrictamente en tu teléfono.</string>
+    <string name="onboarding_perm_overlay_title">Mostrar sobre otras apps</string>
+    <string name="onboarding_perm_overlay_sub">Mostrar herramientas flotantes de QuickDash</string>
+    <string name="onboarding_perm_overlay_badge">OV</string>
+    <string name="onboarding_perm_allowed">Permitido</string>
+    <string name="onboarding_perm_allow">Permitir</string>
+    <string name="onboarding_perm_notif_title">Notificaciones</string>
+    <string name="onboarding_perm_notif_sub">Mostrar estado del ajuste rápido y alertas</string>
+    <string name="onboarding_perm_notif_badge">NT</string>
+    <string name="onboarding_perm_install_title">Instalar actualizaciones</string>
+    <string name="onboarding_perm_install_sub">Permitir instalar actualizaciones desde la app</string>
+    <string name="onboarding_perm_install_badge">UP</string>
+    <string name="onboarding_perm_access_title">Accesibilidad</string>
+    <string name="onboarding_perm_access_sub">Opcional — activa gestos y botones físicos</string>
+    <string name="onboarding_perm_access_badge">AC</string>
+    <string name="onboarding_perm_enabled">Activado</string>
+    <string name="onboarding_perm_enable">Activar</string>
+
+    <!-- Onboarding: Step 3 (Looks & Triggers) -->
+    <string name="onboarding_step3_badge">PASO 3 DE 3 · ESTILO Y GESTOS</string>
+    <string name="onboarding_step3_title">Elige estilo y\nactivadores</string>
+    <string name="onboarding_step3_message">Tras configurar, el icono de QuickDash solo abre Ajustes. Invoca las herramientas cuando quieras con tus activadores.</string>
+    <string name="onboarding_theme_mode_header">MODO DE TEMA</string>
+    <string name="onboarding_oled_black">Negro puro OLED</string>
+    <string name="onboarding_triggers_header">ABRIR QUICKDASH CON</string>
+    <string name="onboarding_trigger_search">Búsqueda rápida</string>
+    <string name="onboarding_trigger_float">Píldoras flotantes</string>
+    <string name="onboarding_trigger_tile">Ajuste rápido</string>
+    <string name="onboarding_trigger_native">Menú de texto</string>
+    <string name="onboarding_pills_header">ACCESOS RÁPIDOS (%1$d/5)</string>
+    <string name="onboarding_pill_quick_collect">Cobro rápido</string>
+    <string name="onboarding_pill_power_tools">Power Tools</string>
+    <string name="onboarding_pill_freeze_apps">Congelar apps</string>
+    <string name="onboarding_pill_scan_qr">Escanear QR</string>
+    <string name="onboarding_pill_text_tools">Texto</string>
+    <string name="onboarding_pill_network_check">Red</string>
+    <string name="onboarding_pill_selected">✓ %1$s</string>
+    <string name="onboarding_pill_unselected">+ %1$s</string>
+
+    <!-- Home & Shortcut Triggers Sheet -->
+    <string name="home_mode_float">Píldoras flotantes</string>
+    <string name="home_mode_search">Búsqueda rápida</string>
+    <string name="home_subtitle_format">%1$s · Desliza para Ajustes</string>
+    <string name="home_open_float">Abrir panel flotante</string>
+    <string name="home_open_search_soon">Abrir búsqueda rápida</string>
+    <string name="home_tools_header">HERRAMIENTAS</string>
+    <string name="home_quick_pay_title">Quick Pay</string>
+    <string name="home_quick_pay_sub">Código QR UPI al instante</string>
+    <string name="home_quick_pay_manage">Gestionar UPI (%1$d), importes y chips</string>
+    <string name="home_quick_pay_configure">Configurar UPI, importes y chips</string>
+    <string name="home_overlay_sheet_title">Permitir mostrar sobre otras apps</string>
+    <string name="home_overlay_sheet_msg">QuickDash necesita permiso para mostrarse sobre otras apps.</string>
+    <string name="home_overlay_grant">Conceder permiso</string>
+    <string name="home_triggers_cd">Configurar activadores</string>
+    <string name="triggers_sheet_title">Activadores rápidos</string>
+    <string name="triggers_sheet_subtitle">Abre QuickDash desde cualquier lugar</string>
+    <string name="triggers_accessibility_required">Accesibilidad desactivada</string>
+    <string name="triggers_accessibility_required_sub">Necesario para botones físicos</string>
+    <string name="triggers_accessibility_enable">Activar</string>
+    <string name="triggers_accessibility_active">Accesibilidad activa</string>
+    <string name="triggers_section_volume">VOLUMEN</string>
+    <string name="triggers_vol_up_title">Subir volumen</string>
+    <string name="triggers_vol_up_sub">Doble pulsación</string>
+    <string name="triggers_vol_down_title">Bajar volumen</string>
+    <string name="triggers_vol_down_sub">Doble pulsación</string>
+    <string name="triggers_vol_native_ui_title">Mostrar barra de volumen</string>
+    <string name="triggers_vol_native_ui_sub">Desactívalo para doble toque silencioso</string>
+    <string name="triggers_vol_speed_label">Velocidad de doble toque</string>
+    <string name="triggers_vol_speed_fast">Rápida</string>
+    <string name="triggers_vol_speed_normal">Normal</string>
+    <string name="triggers_vol_speed_relaxed">Lenta</string>
+    <string name="triggers_section_motion">MOVIMIENTO</string>
+    <string name="triggers_shake_title">Agitar para abrir</string>
+    <string name="triggers_shake_sub">Abre QuickDash agitando el teléfono</string>
+    <string name="triggers_shake_intensity">Intensidad al agitar</string>
+    <string name="triggers_shake_light">Suave</string>
+    <string name="triggers_shake_medium">Media</string>
+    <string name="triggers_shake_firm">Fuerte</string>
+
+    <!-- Quick Chat -->
+    <string name="home_quick_chat_title">Quick Chat</string>
+    <string name="home_quick_chat_sub">Inicia chats sin guardar contactos</string>
+    <string name="home_quick_chat_manage">Contactos (%1$d) y app predeterminada</string>
+    <string name="home_quick_chat_configure">Configurar prefijo y app predeterminada</string>
+    <string name="quick_chat_control_header">PANEL FLOTANTE Y BÚSQUEDA</string>
+    <string name="quick_chat_enable_title">Activar Quick Chat</string>
+    <string name="quick_chat_enable_sub">Mostrar en píldoras flotantes y búsqueda</string>
+    <string name="quick_chat_contacts_header">CONTACTOS RÁPIDOS (%1$d)</string>
+    <string name="quick_chat_add_new">Añadir</string>
+    <string name="quick_chat_empty_title">Sin contactos rápidos</string>
+    <string name="quick_chat_empty_sub">Toca para guardar números o @usuarios frecuentes</string>
+    <string name="quick_chat_defaults_header">PREDETERMINADOS</string>
+    <string name="quick_chat_default_app">App de chat predeterminada</string>
+    <string name="quick_chat_country_code">Prefijo de país predeterminado</string>
+    <string name="quick_chat_sheet_add">Añadir contacto rápido</string>
+    <string name="quick_chat_sheet_edit">Editar contacto</string>
+    <string name="quick_chat_name_label">Nombre</string>
+    <string name="quick_chat_handle_label">Teléfono o @usuario</string>
+    <string name="quick_chat_save_contact">Guardar contacto</string>
+    <string name="quick_chat_update_contact">Actualizar</string>
+    <string name="quick_chat_save_country_code">Guardar prefijo</string>
+    <string name="quick_chat_enter_handle">Introduce primero un número o @usuario</string>
+    <string name="quick_chat_float_title">Quick Chat</string>
+    <string name="quick_chat_float_hint_phone">Número de teléfono</string>
+    <string name="quick_chat_float_hint_telegram">Usuario (ej. @usuario)</string>
+    <string name="quick_chat_float_hint_messages">Número de teléfono (SMS)</string>
+    <string name="quick_chat_float_message_hint">Mensaje (opcional)</string>
+    <string name="quick_chat_float_open">Abrir en %1$s</string>
+    <string name="quick_chat_not_installed">%1$s no está instalado</string>
+    <string name="quick_chat_paste">Pegar</string>
+
+    <!-- QR Scanner -->
+    <string name="scan_qr_title">Escáner QR y códigos</string>
+    <string name="scan_qr_subtitle">UPI, enlaces, Wi-Fi y códigos de barras</string>
+    <string name="scan_qr_hint">Apunta a cualquier código QR o de barras</string>
+    <string name="scan_qr_camera_needed">Se necesita permiso de cámara para escanear</string>
+    <string name="scan_qr_allow_camera">Permitir cámara</string>
+    <string name="scan_qr_pay_upi">Pagar con app UPI</string>
+    <string name="scan_qr_open_link">Abrir enlace</string>
+    <string name="scan_qr_call">Llamar</string>
+    <string name="scan_qr_copy_wifi">Copiar clave Wi-Fi</string>
+    <string name="scan_qr_search_web">Buscar en la web</string>
+    <string name="scan_qr_copy">Copiar</string>
+    <string name="scan_qr_copied">Copiado al portapapeles</string>
+    <string name="scan_qr_again">Escanear de nuevo</string>
+
+    <!-- Text Menu Settings -->
+    <string name="text_menu_sheet_title">Controles del menú de texto</string>
+    <string name="text_menu_sheet_sub">Elige qué gestiona QuickDash al seleccionar texto</string>
+    <string name="text_menu_row_title">Acciones del menú de texto</string>
+    <string name="text_menu_row_sub">Elige Quick Chat, UPI o búsqueda web</string>
+    <string name="text_menu_quick_chat_title">Quick Chat</string>
+    <string name="text_menu_quick_chat_sub">Abrir números y @usuarios en chat</string>
+    <string name="text_menu_quick_pay_title">Quick Pay (UPI)</string>
+    <string name="text_menu_quick_pay_sub">Pagar directamente a IDs UPI seleccionados</string>
+    <string name="text_menu_web_search_title">Búsqueda web</string>
+    <string name="text_menu_web_search_sub">Buscar otro texto en el navegador</string>
+
+    <!-- Backup & Restore -->
+    <string name="settings_backup_header">COPIA DE SEGURIDAD</string>
+    <string name="settings_export_title">Exportar ajustes</string>
+    <string name="settings_export_sub">Guardar perfiles, contactos y preferencias en JSON</string>
+    <string name="settings_import_title">Restaurar ajustes</string>
+    <string name="settings_import_sub">Cargar ajustes desde una copia JSON</string>
+    <string name="settings_export_done">Copia guardada</string>
+    <string name="settings_import_done">Copia restaurada</string>
+    <string name="settings_import_failed">Archivo de copia no válido</string>
+
+    <!-- Process Text Sheet -->
+    <string name="process_text_title">Usar con QuickDash</string>
+    <string name="process_text_quick_chat_sub">Abrir en WhatsApp, Telegram, Signal o SMS</string>
+    <string name="process_text_quick_pay_sub">Pagar ID UPI o abrir Quick Pay</string>
+    <string name="process_text_web_search_sub">Buscar texto seleccionado en navegador</string>
+    <string name="process_text_copy_title">Copiar texto</string>
+    <string name="process_text_copy_sub">Copiar selección al portapapeles</string>
+
+    <!-- Quick Search -->
+    <string name="search_hint">Buscar apps, ₹importe, @chat o 24*7…</string>
+    <string name="search_run">Ir</string>
+    <string name="search_chip_pay">Pagar</string>
+    <string name="search_chip_chat">Chat</string>
+    <string name="search_chip_scan">Escanear</string>
+    <string name="search_math_title">= %1$s</string>
+    <string name="search_math_sub">Toca para copiar el resultado</string>
+    <string name="search_open_app_sub">Toca para abrir la app</string>
+    <string name="search_header_pill">QuickDash · %1$d Herram. · %2$d Apps</string>
+    <string name="search_pay_amount_title">Quick Pay ₹%1$s</string>
+    <string name="search_open_url_title">Abrir %1$s</string>
+    <string name="search_web_query_title">Buscar \"%1$s\"</string>
+    <string name="search_web_query_sub">Búsqueda web DuckDuckGo</string>
+
+    <!-- Search Bar Widget -->
+    <string name="widget_search_description">Abre QuickDash Search o Float desde tu pantalla de inicio</string>
+    <string name="widget_search_hint">Buscar apps, ₹pago, @chat…</string>
+
+    <!-- Coming Soon Tools -->
+    <string name="home_coming_soon_header">PRÓXIMAMENTE</string>
+    <string name="home_soon_badge">Pronto</string>
+    <string name="soon_wifi_title">Lista de Wi-Fi</string>
+    <string name="soon_wifi_sub">Cambio rápido entre redes Wi-Fi guardadas</string>
+    <string name="soon_hotspot_title">Punto de acceso y QR</string>
+    <string name="soon_hotspot_sub">Activar zona Wi-Fi y mostrar QR al instante</string>
+    <string name="soon_shizuku_title">Shizuku Power Tools</string>
+    <string name="soon_shizuku_sub">Congelar apps y acciones del sistema</string>
+    <string name="soon_raycast_title">Barra de comandos Raycast</string>
+    <string name="soon_raycast_sub">Herramientas integradas y búsqueda extensible</string>
+
+    <!-- About Me -->
+    <string name="about_me_label">sobre mí</string>
+    <string name="about_me_hint">Desliza hacia arriba o toca</string>
+    <string name="about_me_dev_name">Balajitechlabs</string>
+    <string name="about_me_dev_handle">\@Balajitechlabs</string>
+    <string name="about_me_dev_bio">Creando utilidades Android y FOSS rápidas y sin rastreadores.</string>
+    <string name="about_me_monogram">BTL</string>
+    <string name="about_me_github_title">Perfil de GitHub</string>
+    <string name="about_me_github_sub">github.com/Balajitechlabs</string>
+    <string name="about_me_email_title">Contactar al desarrollador</string>
+    <string name="about_me_email_sub">quickdash@balajitechlabs.com · Correo y copia</string>
+    <string name="about_me_repo_title">Código de QuickDash</string>
+    <string name="about_me_repo_sub">FOSS · Sin rastreadores · Código abierto</string>
+    <string name="about_me_support_header">APOYAR EL DESARROLLO</string>
+    <string name="about_me_upi_title">Donar por UPI</string>
+    <string name="about_me_upi_sub">balaji07@kotakbank · Abrir con app UPI</string>
+    <string name="about_me_razorpay_title">Donar por Razorpay</string>
+    <string name="about_me_razorpay_sub">razorpay.me/\@balajitechlabs</string>
+    <string name="about_me_community_header">COMUNIDAD</string>
+    <string name="about_me_telegram_title">Comunidad en Telegram</string>
+    <string name="about_me_telegram_sub">Novedades, consejos y comentarios</string>
+    <string name="about_me_reddit_title">Comunidad en Reddit</string>
+    <string name="about_me_reddit_sub">r/balajitechlabs</string>
+    <string name="about_me_privacy_badge">Sin rastreadores · 100% FOSS</string>
+
+    <!-- Feedback & Bug Report -->
+    <string name="settings_feedback_header">COMENTARIOS</string>
+    <string name="feedback_bug_title">Reportar un error</string>
+    <string name="feedback_bug_sub">Enviar detalles del fallo a GitHub</string>
+    <string name="feedback_feature_title">Sugerir una función</string>
+    <string name="feedback_feature_sub">Proponer una nueva herramienta o mejora</string>
+    <string name="feedback_sheet_bug">Reportar un error</string>
+    <string name="feedback_sheet_feature">Sugerir una función</string>
+    <string name="feedback_type_bug">Error</string>
+    <string name="feedback_type_feature">Sugerencia</string>
+    <string name="feedback_title_label">Título</string>
+    <string name="feedback_desc_label">Describe qué pasó o tu idea</string>
+    <string name="feedback_submit">Enviar a GitHub</string>
+    <string name="feedback_enter_title">Escribe primero un título</string>
+    <string name="feedback_opening">Abriendo GitHub Issue…</string>
+
+    <!-- App Language -->
+    <string name="settings_language_title">Idioma de la app</string>
+    <string name="settings_language_system">Predeterminado del sistema</string>
+    <string name="language_sheet_title">Idioma de la app</string>
+    <string name="language_sheet_sub">Elige tu idioma preferido</string>
+    <string name="language_changed">Idioma actualizado</string>
+</resources>
