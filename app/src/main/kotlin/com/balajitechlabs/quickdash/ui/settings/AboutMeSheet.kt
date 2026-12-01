@@ -97,6 +97,9 @@ private const val DEV_EMAIL_URI = "mailto:balajitechlabs.github@gmail.com"
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AboutMeSettingsFooter(
+    revealed: Boolean,
+    externalPullPx: Float,
+    onReveal: () -> Unit,
     onOpenAboutMe: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -110,7 +113,7 @@ fun AboutMeSettingsFooter(
 
     val pullOffset = remember { Animatable(0f) }
     var ripplePulse by remember { mutableLongStateOf(0L) }
-    var revealed by remember { mutableStateOf(false) }
+    val combinedPull = (pullOffset.value + externalPullPx).coerceIn(-pullThresholdPx * 1.6f, 16f)
 
     val spinTransition = rememberInfiniteTransition(label = "recordSpin")
     val recordRotation by spinTransition.animateFloat(
@@ -145,7 +148,7 @@ fun AboutMeSettingsFooter(
         ripplePulse = System.nanoTime()
         view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
         if (!revealed) {
-            revealed = true
+            onReveal()
             edgeFeedback(
                 context.getString(R.string.about_me_dev_name),
                 context.getString(R.string.about_me_label),
@@ -160,7 +163,7 @@ fun AboutMeSettingsFooter(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .pointerInput(Unit) {
+            .pointerInput(revealed) {
                 detectVerticalDragGestures(
                     onDragEnd = {
                         if (pullOffset.value <= -pullThresholdPx) {
@@ -185,7 +188,7 @@ fun AboutMeSettingsFooter(
                 )
             }
             .graphicsLayer {
-                translationY = pullOffset.value * 0.45f
+                translationY = combinedPull * 0.45f
             },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -194,7 +197,7 @@ fun AboutMeSettingsFooter(
                 .fillMaxWidth()
                 .height(46.dp),
         ) {
-            val dynamicSag = size.height * (1.05f + 0.16f * curveWave) + (-pullOffset.value * 0.25f)
+            val dynamicSag = size.height * (1.05f + 0.16f * curveWave) + (-combinedPull * 0.25f)
             val path = Path().apply {
                 moveTo(0f, 6.dp.toPx())
                 quadraticTo(
@@ -261,7 +264,7 @@ fun AboutMeSettingsFooter(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            rotationZ = recordRotation * 0.45f + (pullOffset.value * -0.6f)
+                            rotationZ = recordRotation * 0.45f + (combinedPull * -0.6f)
                         }
                         .clip(cookieShape)
                         .background(

@@ -77,8 +77,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -180,6 +186,51 @@ fun SettingsScreen(
     var hasAccessibility by remember { mutableStateOf(PermissionUtils.isAccessibilityEnabled(context)) }
     var showTextMenuSheet by remember { mutableStateOf(false) }
     var showAboutMeSheet by remember { mutableStateOf(false) }
+    var aboutMeRevealed by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
+    val pullThresholdPx = with(density) { 40.dp.toPx() }
+    val overscrollPull = remember { Animatable(0f) }
+
+    val bottomOverscrollConnection = remember(aboutMeRevealed) {
+        object : NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                if (source == NestedScrollSource.UserInput && available.y < 0f) {
+                    scope.launch {
+                        val next = (overscrollPull.value + available.y).coerceIn(-pullThresholdPx * 1.6f, 0f)
+                        overscrollPull.snapTo(next)
+                    }
+                    return Offset(0f, available.y)
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                if (overscrollPull.value <= -pullThresholdPx) {
+                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                    if (!aboutMeRevealed) {
+                        aboutMeRevealed = true
+                        edgeFeedback(
+                            context.getString(R.string.about_me_dev_name),
+                            context.getString(R.string.about_me_label),
+                            context.getString(R.string.about_me_monogram),
+                            true,
+                        )
+                    } else {
+                        showAboutMeSheet = true
+                    }
+                }
+                overscrollPull.animateTo(
+                    0f,
+                    spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                )
+                return Velocity.Zero
+            }
+        }
+    }
 
     val notificationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -239,7 +290,9 @@ fun SettingsScreen(
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(bottomOverscrollConnection),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
@@ -492,6 +545,9 @@ fun SettingsScreen(
 
         item {
             AboutMeSettingsFooter(
+                revealed = aboutMeRevealed,
+                externalPullPx = overscrollPull.value,
+                onReveal = { aboutMeRevealed = true },
                 onOpenAboutMe = { showAboutMeSheet = true },
                 modifier = Modifier.staggeredRiseIn(index = 6),
             )
