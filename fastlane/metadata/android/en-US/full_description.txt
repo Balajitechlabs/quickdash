@@ -1,0 +1,7 @@
+QuickDash is a fast, tracker-free Android utility that lets you summon everyday tools over any app via Quick Settings Tile, Volume Double-Press, Shake, or the Text Selection menu.
+
+Features:
+- Quick Pay: Instant UPI QR codes with custom amounts, multi-UPI profiles, aurora privacy veil, and auto-brightness.
+- Quick Chat: Start WhatsApp, Telegram (@username), Signal, or SMS Messages chats without saving contacts.
+- FOSS QR Scanner: Fast CameraX + ZXing QR scanner for UPI payments, links, and text with zero trackers.
+- Backup & Restore: Export and restore all profiles, contacts, and settings as JSON.
