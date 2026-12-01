@@ -153,4 +153,14 @@
     <string name="scan_qr_copy">Copy</string>
     <string name="scan_qr_copied">Copied to clipboard</string>
     <string name="scan_qr_again">Scan Again</string>
+
+    <!-- Backup & Restore -->
+    <string name="settings_backup_header">BACKUP &amp; RESTORE</string>
+    <string name="settings_export_title">Export Settings</string>
+    <string name="settings_export_sub">Save profiles, contacts &amp; preferences as JSON</string>
+    <string name="settings_import_title">Restore Settings</string>
+    <string name="settings_import_sub">Load settings from a QuickDash JSON backup</string>
+    <string name="settings_export_done">Backup saved</string>
+    <string name="settings_import_done">Backup restored</string>
+    <string name="settings_import_failed">Invalid backup file</string>
 </resources>
