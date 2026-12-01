@@ -24,11 +24,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
+import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -75,8 +75,8 @@ fun HomeScreen(
     hazeState: HazeState,
     onOpenQuickPay: () -> Unit,
     onToggleQuickPay: (Boolean) -> Unit,
-    onToggleDoublePressVolume: (Boolean) -> Unit,
-    onToggleVolumeChord: (Boolean) -> Unit,
+    onToggleVolumeUpDoublePress: (Boolean) -> Unit,
+    onToggleVolumeDownDoublePress: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -198,26 +198,26 @@ fun HomeScreen(
                 Spacer(Modifier.height(8.dp))
                 SegmentedCardGroup(hazeState = hazeState) {
                     QuickDashSwitchItemCard(
-                        title = "Double-Press Volume",
-                        subtitle = "Press Vol Up or Down twice quickly · won't change volume",
+                        title = "Double-Press Volume Up",
+                        subtitle = "Press Vol Up twice quickly to open QuickDash",
                         badgeIcon = Icons.AutoMirrored.Rounded.VolumeUp,
                         badgeColors = extras.badgeSky,
-                        checked = prefs.volumeDoublePressEnabled,
+                        checked = prefs.volumeUpDoublePressEnabled,
                         onCheckedChange = { enabled ->
-                            onToggleDoublePressVolume(enabled)
+                            onToggleVolumeUpDoublePress(enabled)
                             if (enabled && !PermissionUtils.isAccessibilityEnabled(context)) {
                                 showAccessibilitySheet = true
                             }
                         },
                     )
                     QuickDashSwitchItemCard(
-                        title = "Both Volume Keys",
-                        subtitle = "Press Vol Up + Down together · won't change volume",
-                        badgeIcon = Icons.Rounded.Tune,
+                        title = "Double-Press Volume Down",
+                        subtitle = "Press Vol Down twice quickly to open QuickDash",
+                        badgeIcon = Icons.AutoMirrored.Rounded.VolumeDown,
                         badgeColors = extras.badgeAmber,
-                        checked = prefs.volumeChordEnabled,
+                        checked = prefs.volumeDownDoublePressEnabled,
                         onCheckedChange = { enabled ->
-                            onToggleVolumeChord(enabled)
+                            onToggleVolumeDownDoublePress(enabled)
                             if (enabled && !PermissionUtils.isAccessibilityEnabled(context)) {
                                 showAccessibilitySheet = true
                             }
