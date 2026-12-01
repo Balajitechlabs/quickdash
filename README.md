@@ -18,7 +18,8 @@
 <a href="https://github.com/Balajitechlabs"><img src="https://img.shields.io/badge/BY-%7C%7CBTL%7C%7C%E2%84%A2-21262d?style=for-the-badge&labelColor=0d1117" alt="||BTL||™" /></a>
 </p>
 
-<table border="0" cellpadding="0" cellspacing="0" width="480" align="center" style="max-width: 100%; border-collapse: collapse;">
+<div align="center">
+<table border="0" cellpadding="0" cellspacing="0" width="480" style="max-width: 100%; border-collapse: collapse; margin: 0 auto;">
 <tr>
 <td colspan="3" align="center" style="border: none; padding: 0;">
 <a href="https://github.com/Balajitechlabs/quickdash"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/card_quickdash_top.svg" width="100%" style="display: block;" alt="QuickDash Card" /></a>
@@ -30,12 +31,14 @@
 <td width="33.3%" align="center" style="border: none; padding: 0;"><a href="https://github.com/Balajitechlabs/quickdash/releases/latest" title="GitHub Releases"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/tray_qd_gh.svg" width="100%" style="display: block;" alt="Releases" /></a></td>
 </tr>
 </table>
+</div>
 
 ---
 
 <p align="center"><strong>&lt;/&gt; BUILT WITH</strong></p>
 
-<table border="1" cellpadding="8" align="center" style="border-collapse: collapse;">
+<div align="center">
+<table border="1" cellpadding="8" style="border-collapse: collapse; margin: 0 auto;">
 <tr>
 <td align="center" width="48"><a href="https://developer.android.com" title="Android"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/android.svg" width="26" height="26" alt="Android" /></a></td>
 <td align="center" width="48"><a href="https://kotlinlang.org" title="Kotlin"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/kotlin.svg" width="26" height="26" alt="Kotlin" /></a></td>
@@ -45,10 +48,12 @@
 <td align="center" width="48"><a href="https://git-scm.com" title="Git"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/git.svg" width="26" height="26" alt="Git" /></a></td>
 </tr>
 </table>
+</div>
 
 <p align="center"><strong>COMMUNITY &amp; SUPPORT</strong></p>
 
-<table border="1" cellpadding="8" align="center" style="border-collapse: collapse;">
+<div align="center">
+<table border="1" cellpadding="8" style="border-collapse: collapse; margin: 0 auto;">
 <tr>
 <td align="center" width="48"><a href="https://t.me/btldotdev/" title="Telegram Community"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/telegram.svg" width="26" height="26" alt="Telegram" /></a></td>
 <td align="center" width="48"><a href="https://www.reddit.com/r/balajitechlabs/" title="Reddit Community"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/reddit.svg" width="26" height="26" alt="Reddit" /></a></td>
@@ -56,6 +61,7 @@
 <td align="center" width="48"><a href="https://github.com/sponsors/balajitechlabs" title="GitHub Sponsors"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/githubsponsors.svg" width="26" height="26" alt="Sponsors" /></a></td>
 </tr>
 </table>
+</div>
 
 ---
 
@@ -64,32 +70,32 @@
 <table border="1" cellpadding="12" align="center" style="width: 100%; border-collapse: collapse;">
 <tr>
 <td width="50%" align="center" valign="top">
-<b>Floating Pills &amp; Quick Search</b><br /><br />
-Summon QuickDash anywhere over any app via Quick Tile, double-press Volume keys, Shake gesture, Text Selection menu, or the Home Screen widget.
+<p><strong>Floating Pills &amp; Quick Search</strong></p>
+<p>Summon QuickDash anywhere over any app via Quick Tile, double-press Volume keys, Shake gesture, Text Selection menu, or the Home Screen widget.</p>
 </td>
 <td width="50%" align="center" valign="top">
-<b>Quick Pay (UPI) &amp; Quick Chat</b><br /><br />
-Show your UPI QR code with preset amount chips &amp; auto-brightness, or start chats in WhatsApp, Telegram, Signal, and SMS without saving numbers.
-</td>
-</tr>
-<tr>
-<td width="50%" align="center" valign="top">
-<b>QR &amp; Barcode + Text Menu</b><br /><br />
-On-device camera scanner for UPI, links, and Wi-Fi passwords, plus direct actions when highlighting numbers, <code>@usernames</code>, or UPI IDs.
-</td>
-<td width="50%" align="center" valign="top">
-<b>Material 3 Expressive &amp; 10 Languages</b><br /><br />
-<code>QuickDashKit</code> frosted glass, <code>LIQUID_RIPPLE_AGSL</code> shaders, OLED Pitch Black, and full support for EN, RU, HI, TA, ES, FR, DE, PT, JA, ZH.
+<p><strong>Quick Pay (UPI) &amp; Quick Chat</strong></p>
+<p>Show your UPI QR code with preset amount chips &amp; auto-brightness, or start chats in WhatsApp, Telegram, Signal, and SMS without saving numbers.</p>
 </td>
 </tr>
 <tr>
 <td width="50%" align="center" valign="top">
-<b>In-App GitHub Updater</b><br /><br />
-Stable &amp; Pre-release channels, dev-build warning banner, 4-hour background <code>JobScheduler</code> notifications, and direct APK download + install.
+<p><strong>QR &amp; Barcode + Text Menu</strong></p>
+<p>On-device camera scanner for UPI, links, and Wi-Fi passwords, plus direct actions when highlighting numbers, <code>@usernames</code>, or UPI IDs.</p>
 </td>
 <td width="50%" align="center" valign="top">
-<b>Crash Log Reporter &amp; JSON Backup</b><br /><br />
-Captures uncaught crashes locally so you can attach them to GitHub bug reports, plus offline JSON export &amp; restore.
+<p><strong>Material 3 Expressive &amp; 10 Languages</strong></p>
+<p><code>QuickDashKit</code> frosted glass, <code>LIQUID_RIPPLE_AGSL</code> shaders, OLED Pitch Black, and full support for EN, RU, HI, TA, ES, FR, DE, PT, JA, ZH.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+<p><strong>In-App GitHub Updater</strong></p>
+<p>Stable &amp; Pre-release channels, dev-build warning banner, 4-hour background <code>JobScheduler</code> notifications, and direct APK download + install.</p>
+</td>
+<td width="50%" align="center" valign="top">
+<p><strong>Crash Log Reporter &amp; JSON Backup</strong></p>
+<p>Captures uncaught crashes locally so you can attach them to GitHub bug reports, plus offline JSON export &amp; restore.</p>
 </td>
 </tr>
 </table>
