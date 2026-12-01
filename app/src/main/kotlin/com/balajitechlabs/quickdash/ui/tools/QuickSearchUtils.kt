@@ -1,0 +1,133 @@
+package com.balajitechlabs.quickdash.ui.tools
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import kotlin.math.abs
+
+data class LaunchableApp(
+    val label: String,
+    val packageName: String,
+)
+
+fun loadLaunchableApps(context: Context): List<LaunchableApp> {
+    val pm = context.packageManager
+    val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+    val resolved = runCatching {
+        pm.queryIntentActivities(query, PackageManager.ResolveInfoFlags.of(0))
+    }.getOrElse {
+        @Suppress("DEPRECATION")
+        runCatching { pm.queryIntentActivities(query, 0) }.getOrDefault(emptyList())
+    }
+    return resolved
+        .mapNotNull { info ->
+            val pkg = info.activityInfo?.packageName ?: return@mapNotNull null
+            if (pkg == context.packageName) return@mapNotNull null
+            val label = info.loadLabel(pm)?.toString()?.trim().orEmpty()
+            if (label.isBlank()) null else LaunchableApp(label = label, packageName = pkg)
+        }
+        .distinctBy { it.packageName }
+        .sortedBy { it.label.lowercase() }
+}
+
+fun launchPackage(context: Context, packageName: String): Boolean {
+    val intent = context.packageManager.getLaunchIntentForPackage(packageName)?.apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    } ?: return false
+    return runCatching {
+        context.startActivity(intent)
+        true
+    }.getOrDefault(false)
+}
+
+fun evaluateQuickMath(raw: String): String? {
+    val expr = raw.trim().removePrefix("=").replace(" ", "")
+    if (expr.isEmpty() || expr.none { it in "+-*/%" } || expr.all { it.isDigit() || it == '.' }) {
+        return null
+    }
+    if (expr.any { !it.isDigit() && it !in "+-*/%()." }) {
+        return null
+    }
+    val value = runCatching { QuickMathParser(expr).parse() }.getOrNull() ?: return null
+    if (value.isNaN() || value.isInfinite()) return null
+    val asLong = value.toLong()
+    return if (abs(value - asLong.toDouble()) < 1e-9) {
+        asLong.toString()
+    } else {
+        String.format(java.util.Locale.US, "%.4f", value).trimEnd('0').trimEnd('.')
+    }
+}
+
+private class QuickMathParser(private val input: String) {
+    private var pos = -1
+    private var ch = 0
+
+    fun parse(): Double {
+        nextChar()
+        val x = parseExpression()
+        if (pos < input.length) error("Unexpected char")
+        return x
+    }
+
+    private fun nextChar() {
+        pos++
+        ch = if (pos < input.length) input[pos].code else -1
+    }
+
+    private fun eat(charToEat: Int): Boolean {
+        while (ch == ' '.code) nextChar()
+        if (ch == charToEat) {
+            nextChar()
+            return true
+        }
+        return false
+    }
+
+    private fun parseExpression(): Double {
+        var x = parseTerm()
+        while (true) {
+            when {
+                eat('+'.code) -> x += parseTerm()
+                eat('-'.code) -> x -= parseTerm()
+                else -> return x
+            }
+        }
+    }
+
+    private fun parseTerm(): Double {
+        var x = parseFactor()
+        while (true) {
+            when {
+                eat('*'.code) -> x *= parseFactor()
+                eat('/'.code) -> {
+                    val divisor = parseFactor()
+                    if (divisor == 0.0) error("Divide by zero")
+                    x /= divisor
+                }
+                eat('%'.code) -> {
+                    val divisor = parseFactor()
+                    if (divisor == 0.0) error("Divide by zero")
+                    x %= divisor
+                }
+                else -> return x
+            }
+        }
+    }
+
+    private fun parseFactor(): Double {
+        if (eat('+'.code)) return parseFactor()
+        if (eat('-'.code)) return -parseFactor()
+        val startPos = pos
+        val x: Double = if (eat('('.code)) {
+            val inner = parseExpression()
+            if (!eat(')'.code)) error("Missing closing paren")
+            inner
+        } else if (ch in '0'.code..'9'.code || ch == '.'.code) {
+            while (ch in '0'.code..'9'.code || ch == '.'.code) nextChar()
+            input.substring(startPos, pos).toDouble()
+        } else {
+            error("Unexpected token")
+        }
+        return x
+    }
+}
