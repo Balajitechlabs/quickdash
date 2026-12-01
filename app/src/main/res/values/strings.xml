@@ -72,6 +72,19 @@
     <string name="onboarding_pill_unselected">+ %1$s</string>
 
     <!-- Home & Shortcut Triggers Sheet -->
+    <string name="home_mode_float">Floating Pills</string>
+    <string name="home_mode_search">Quick Search</string>
+    <string name="home_subtitle_format">%1$s · Swipe for Settings</string>
+    <string name="home_open_float">Open Float Overlay</string>
+    <string name="home_open_search_soon">Open Search (Soon)</string>
+    <string name="home_tools_header">TOOLS</string>
+    <string name="home_quick_pay_title">Quick Pay</string>
+    <string name="home_quick_pay_sub">Instant UPI QR code for people around you</string>
+    <string name="home_quick_pay_manage">Manage UPIs (%1$d), amounts &amp; chips</string>
+    <string name="home_quick_pay_configure">Configure UPIs, amounts &amp; chips</string>
+    <string name="home_overlay_sheet_title">Allow Display Over Other Apps</string>
+    <string name="home_overlay_sheet_msg">QuickDash needs permission to draw over other apps before opening the Float overlay.</string>
+    <string name="home_overlay_grant">Grant Overlay Permission</string>
     <string name="home_triggers_cd">Configure shortcut triggers</string>
     <string name="triggers_sheet_title">Shortcut Triggers</string>
     <string name="triggers_sheet_subtitle">Choose how to summon QuickDash anywhere</string>

@@ -146,13 +146,11 @@ fun HomeScreen(
                                 fontWeight = FontWeight.Bold,
                                 color = scheme.onSurface,
                             )
-                            val modeLabel = if ("Float" in prefs.selectedTriggers && "Search" !in prefs.selectedTriggers) {
-                                "Floating Pills"
-                            } else {
-                                "Quick Search"
-                            }
+                            val modeLabel = stringResource(
+                                if (isFloatMode) R.string.home_mode_float else R.string.home_mode_search,
+                            )
                             Text(
-                                text = "$modeLabel · Swipe for Settings",
+                                text = stringResource(R.string.home_subtitle_format, modeLabel),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = scheme.onSurfaceVariant,
                             )
@@ -189,7 +187,11 @@ fun HomeScreen(
                                 modifier = Modifier.size(ButtonDefaults.IconSize),
                             )
                             Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                            Text(if (isFloatMode) "Open Float Overlay" else "Open Search (Soon)")
+                            Text(
+                                stringResource(
+                                    if (isFloatMode) R.string.home_open_float else R.string.home_open_search_soon,
+                                ),
+                            )
                         }
 
                         val hasActiveTrigger = prefs.volumeUpDoublePressEnabled ||
@@ -219,7 +221,7 @@ fun HomeScreen(
         item {
             Column(modifier = Modifier.staggeredRiseIn(index = 1)) {
                 Text(
-                    text = "TOOLS",
+                    text = stringResource(R.string.home_tools_header),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp,
@@ -262,13 +264,13 @@ fun HomeScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Quick Pay",
+                                    text = stringResource(R.string.home_quick_pay_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = scheme.onSurface,
                                 )
                                 Text(
-                                    text = "Instant UPI QR code for people around you",
+                                    text = stringResource(R.string.home_quick_pay_sub),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = scheme.onSurfaceVariant,
                                 )
@@ -278,6 +280,12 @@ fun HomeScreen(
                                 onCheckedChange = { enabled ->
                                     view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                     onToggleQuickPay(enabled)
+                                    edgeFeedback(
+                                        context.getString(R.string.home_quick_pay_title),
+                                        context.getString(R.string.home_quick_pay_sub),
+                                        "QP",
+                                        enabled,
+                                    )
                                 },
                             )
                         }
@@ -290,9 +298,9 @@ fun HomeScreen(
                             val profileCount = prefs.quickPayProfiles.size
                             Text(
                                 text = if (profileCount > 0) {
-                                    "Manage UPIs ($profileCount), amounts & chips"
+                                    stringResource(R.string.home_quick_pay_manage, profileCount)
                                 } else {
-                                    "Configure UPIs, amounts & chips"
+                                    stringResource(R.string.home_quick_pay_configure)
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Medium,
@@ -324,13 +332,13 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = "Allow Display Over Other Apps",
+                    text = stringResource(R.string.home_overlay_sheet_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = scheme.onSurface,
                 )
                 Text(
-                    text = "QuickDash needs permission to draw over other apps before opening the Float overlay.",
+                    text = stringResource(R.string.home_overlay_sheet_msg),
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                 )
@@ -342,7 +350,7 @@ fun HomeScreen(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Grant Overlay Permission")
+                    Text(stringResource(R.string.home_overlay_grant))
                 }
             }
         }
