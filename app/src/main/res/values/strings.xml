@@ -202,4 +202,8 @@
     <string name="search_open_url_title">Open %1$s</string>
     <string name="search_web_query_title">Search \"%1$s\"</string>
     <string name="search_web_query_sub">DuckDuckGo web search</string>
+
+    <!-- Search Bar Widget -->
+    <string name="widget_search_description">Summon QuickDash Search or Float from your home screen</string>
+    <string name="widget_search_hint">Search apps, ₹pay, @chat…</string>
 </resources>
