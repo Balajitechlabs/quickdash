@@ -243,4 +243,20 @@
     <string name="about_me_reddit_title">Reddit Community</string>
     <string name="about_me_reddit_sub">r/balajitechlabs</string>
     <string name="about_me_privacy_badge">Zero Trackers · 100% FOSS</string>
+
+    <!-- Feedback & Bug Report -->
+    <string name="settings_feedback_header">FEEDBACK</string>
+    <string name="feedback_bug_title">Report a Bug</string>
+    <string name="feedback_bug_sub">Send issue details to GitHub</string>
+    <string name="feedback_feature_title">Request a Feature</string>
+    <string name="feedback_feature_sub">Suggest a new tool or improvement</string>
+    <string name="feedback_sheet_bug">Report a Bug</string>
+    <string name="feedback_sheet_feature">Request a Feature</string>
+    <string name="feedback_type_bug">Bug Report</string>
+    <string name="feedback_type_feature">Feature Request</string>
+    <string name="feedback_title_label">Title</string>
+    <string name="feedback_desc_label">Describe what happened or your idea</string>
+    <string name="feedback_submit">Submit to GitHub</string>
+    <string name="feedback_enter_title">Enter a title first</string>
+    <string name="feedback_opening">Opening GitHub Issue…</string>
 </resources>
