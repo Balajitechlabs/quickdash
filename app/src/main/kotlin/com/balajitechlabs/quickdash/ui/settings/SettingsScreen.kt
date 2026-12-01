@@ -179,6 +179,7 @@ fun SettingsScreen(
     var canInstallUpdates by remember { mutableStateOf(PermissionUtils.canInstallUpdates(context)) }
     var hasAccessibility by remember { mutableStateOf(PermissionUtils.isAccessibilityEnabled(context)) }
     var showTextMenuSheet by remember { mutableStateOf(false) }
+    var showAboutMeSheet by remember { mutableStateOf(false) }
 
     val notificationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -488,6 +489,13 @@ fun SettingsScreen(
                 )
             }
         }
+
+        item {
+            AboutMeSettingsFooter(
+                onOpenAboutMe = { showAboutMeSheet = true },
+                modifier = Modifier.staggeredRiseIn(index = 6),
+            )
+        }
     }
 
     if (showTextMenuSheet) {
@@ -498,6 +506,13 @@ fun SettingsScreen(
             onToggleQuickChat = { enabled -> scope.launch { store.setTextMenuShowQuickChat(enabled) } },
             onToggleQuickPay = { enabled -> scope.launch { store.setTextMenuShowQuickPay(enabled) } },
             onToggleWebSearch = { enabled -> scope.launch { store.setTextMenuShowWebSearch(enabled) } },
+        )
+    }
+
+    if (showAboutMeSheet) {
+        AboutMeSheet(
+            hazeState = hazeState,
+            onDismiss = { showAboutMeSheet = false },
         )
     }
 }
