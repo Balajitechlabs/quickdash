@@ -17,6 +17,7 @@ class QuickDashSearchWidgetProvider : AppWidgetProvider() {
     ) {
         appWidgetIds.forEach { widgetId ->
             val launchIntent = Intent(context, FloatTriggerActivity::class.java).apply {
+                putExtra(FloatTriggerActivity.EXTRA_OPEN_SEARCH, true)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
             val pendingIntent = PendingIntent.getActivity(

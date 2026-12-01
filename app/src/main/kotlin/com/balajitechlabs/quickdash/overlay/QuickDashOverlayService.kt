@@ -154,6 +154,20 @@ object QuickDashOverlayController {
         )
     }
 
+    fun showSearch(context: Context) {
+        if (!Settings.canDrawOverlays(context)) {
+            Toast.makeText(context, "Allow Display over other apps to use Quick Search", Toast.LENGTH_SHORT).show()
+            PermissionUtils.openOverlaySettings(context)
+            return
+        }
+        context.startService(
+            Intent(context, QuickDashOverlayService::class.java).apply {
+                action = ACTION_SHOW
+                putExtra(EXTRA_FORCE_SEARCH, true)
+            },
+        )
+    }
+
     fun showQuickChat(context: Context, prefillText: String) {
         if (!Settings.canDrawOverlays(context)) {
             Toast.makeText(context, "Allow Display over other apps to use Float", Toast.LENGTH_SHORT).show()
@@ -195,6 +209,7 @@ object QuickDashOverlayController {
     internal const val CMD_HIDE = ACTION_HIDE
     internal const val EXTRA_INITIAL_TAB = "extra_initial_tab"
     internal const val EXTRA_PREFILL_TEXT = "extra_prefill_text"
+    internal const val EXTRA_FORCE_SEARCH = "extra_force_search"
     internal const val TAB_QUICK_CHAT = "quick_chat"
 }
 
@@ -238,17 +253,18 @@ class QuickDashOverlayService : Service() {
             FloatTab.PILLS
         }
         val prefillText = intent?.getStringExtra(QuickDashOverlayController.EXTRA_PREFILL_TEXT).orEmpty()
+        val forceSearch = intent?.getBooleanExtra(QuickDashOverlayController.EXTRA_FORCE_SEARCH, false) == true
 
         when (intent?.action) {
             QuickDashOverlayController.CMD_HIDE -> dismissOverlay()
             QuickDashOverlayController.CMD_TOGGLE -> {
-                if (rootView != null) dismissOverlay() else checkModeAndShowOverlay(initialTab, prefillText)
+                if (rootView != null) dismissOverlay() else checkModeAndShowOverlay(initialTab, prefillText, forceSearch)
             }
             else -> {
                 if (prefillText.isNotBlank() && rootView != null) {
                     dismissOverlay()
                 }
-                checkModeAndShowOverlay(initialTab, prefillText)
+                checkModeAndShowOverlay(initialTab, prefillText, forceSearch)
             }
         }
         return START_NOT_STICKY
@@ -257,13 +273,14 @@ class QuickDashOverlayService : Service() {
     private fun checkModeAndShowOverlay(
         initialTab: FloatTab = FloatTab.PILLS,
         prefillText: String = "",
+        forceSearch: Boolean = false,
     ) {
         serviceScope.launch {
             val prefs = withContext(Dispatchers.IO) {
                 ThemeSettingsStore(applicationContext).prefsFlow.first()
             }
             val isFloatMode = "Float" in prefs.selectedTriggers && "Search" !in prefs.selectedTriggers
-            val useSearchMode = !isFloatMode && initialTab == FloatTab.PILLS
+            val useSearchMode = (forceSearch || !isFloatMode) && initialTab == FloatTab.PILLS
             showOverlay(initialTab, prefillText, useSearchMode)
         }
     }
