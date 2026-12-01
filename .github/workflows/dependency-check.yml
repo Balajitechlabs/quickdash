@@ -1,0 +1,90 @@
+name: Dependency & Security Alerts
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  security-events: read
+
+jobs:
+  check-updates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Check website & Dependabot updates
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, urllib.request
+
+          sections = []
+
+          # 1. Website outdated packages via bun
+          res = subprocess.run(
+              ["bun", "outdated"],
+              cwd="website",
+              capture_output=True,
+              text=True,
+          )
+          out = (res.stdout or "").strip()
+          if out and "No outdated" not in out:
+              sections.append("### Website Package Updates (`website/`)\n```\n" + out[:3000] + "\n```")
+
+          # 2. Open Dependabot security alerts
+          try:
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{os.environ['REPO']}/dependabot/alerts?state=open&per_page=20",
+                  headers={
+                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                      "Accept": "application/vnd.github+json",
+                      "User-Agent": "QuickDash-Security-Check",
+                  },
+              )
+              with urllib.request.urlopen(req) as resp:
+                  alerts = json.loads(resp.read().decode())
+              if alerts:
+                  lines = [
+                      f"- **{a['security_advisory']['severity'].upper()}**: `{a['dependency']['package']['name']}` — {a['security_advisory']['summary']}"
+                      for a in alerts
+                  ]
+                  sections.append("### Open Security Alerts\n" + "\n".join(lines))
+          except Exception:
+              pass
+
+          if not sections:
+              print("Everything is up to date.")
+              raise SystemExit(0)
+
+          body = (
+              "Automated weekly check found package or security updates:\n\n"
+              + "\n\n".join(sections)
+          )
+          title = "Package & Security Updates Available"
+
+          # Create issue if none is open with this title
+          existing = subprocess.run(
+              ["gh", "issue", "list", "--state", "open", "--search", f'"{title}" in:title', "--json", "number"],
+              capture_output=True,
+              text=True,
+          )
+          open_issues = json.loads(existing.stdout or "[]")
+          if open_issues:
+              num = str(open_issues[0]["number"])
+              subprocess.run(["gh", "issue", "edit", num, "--body", body], check=True)
+              print(f"Updated existing issue #{num}")
+          else:
+              subprocess.run(
+                  ["gh", "issue", "create", "--title", title, "--body", body],
+                  check=True,
+              )
+              print("Created new update issue")
+          PY

@@ -41,12 +41,12 @@
 <div align="center">
 <table border="1" cellpadding="8" style="border-collapse: collapse; margin: 0 auto;">
 <tr>
-<td align="center" width="48"><a href="https://developer.android.com" title="Android"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/android.svg" width="26" height="26" alt="Android" /></a></td>
-<td align="center" width="48"><a href="https://kotlinlang.org" title="Kotlin"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/kotlin.svg" width="26" height="26" alt="Kotlin" /></a></td>
-<td align="center" width="48"><a href="https://developer.android.com/jetpack/compose" title="Jetpack Compose"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/compose.svg" width="26" height="26" alt="Jetpack Compose" /></a></td>
-<td align="center" width="48"><a href="https://m3.material.io" title="Material Design 3"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/materialdesign.svg" width="26" height="26" alt="Material Design 3" /></a></td>
-<td align="center" width="48"><a href="https://gradle.org" title="Gradle"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/gradle.svg" width="26" height="26" alt="Gradle" /></a></td>
-<td align="center" width="48"><a href="https://git-scm.com" title="Git"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/git.svg" width="26" height="26" alt="Git" /></a></td>
+<td align="center" width="48"><a href="https://developer.android.com" title="Android"><img src="https://cdn.simpleicons.org/android/ffffff" width="24" height="24" alt="Android" /></a></td>
+<td align="center" width="48"><a href="https://kotlinlang.org" title="Kotlin"><img src="https://cdn.simpleicons.org/kotlin/ffffff" width="24" height="24" alt="Kotlin" /></a></td>
+<td align="center" width="48"><a href="https://developer.android.com/jetpack/compose" title="Jetpack Compose"><img src="https://cdn.simpleicons.org/jetpackcompose/ffffff" width="24" height="24" alt="Jetpack Compose" /></a></td>
+<td align="center" width="48"><a href="https://m3.material.io" title="Material Design 3"><img src="https://cdn.simpleicons.org/materialdesign/ffffff" width="24" height="24" alt="Material Design 3" /></a></td>
+<td align="center" width="48"><a href="https://gradle.org" title="Gradle"><img src="https://cdn.simpleicons.org/gradle/ffffff" width="24" height="24" alt="Gradle" /></a></td>
+<td align="center" width="48"><a href="https://git-scm.com" title="Git"><img src="https://cdn.simpleicons.org/git/ffffff" width="24" height="24" alt="Git" /></a></td>
 </tr>
 </table>
 </div>
@@ -56,10 +56,10 @@
 <div align="center">
 <table border="1" cellpadding="8" style="border-collapse: collapse; margin: 0 auto;">
 <tr>
-<td align="center" width="48"><a href="https://t.me/btldotdev/" title="Telegram Community"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/telegram.svg" width="26" height="26" alt="Telegram" /></a></td>
-<td align="center" width="48"><a href="https://www.reddit.com/r/balajitechlabs/" title="Reddit Community"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/reddit.svg" width="26" height="26" alt="Reddit" /></a></td>
-<td align="center" width="48"><a href="https://rzp.io/rzp/btl-donation" title="Donate via Razorpay"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/razorpay.svg" width="26" height="26" alt="Razorpay" /></a></td>
-<td align="center" width="48"><a href="https://github.com/sponsors/balajitechlabs" title="GitHub Sponsors"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/githubsponsors.svg" width="26" height="26" alt="Sponsors" /></a></td>
+<td align="center" width="48"><a href="https://t.me/btldotdev/" title="Telegram Community"><img src="https://cdn.simpleicons.org/telegram/ffffff" width="24" height="24" alt="Telegram" /></a></td>
+<td align="center" width="48"><a href="https://www.reddit.com/r/balajitechlabs/" title="Reddit Community"><img src="https://cdn.simpleicons.org/reddit/ffffff" width="24" height="24" alt="Reddit" /></a></td>
+<td align="center" width="48"><a href="https://rzp.io/rzp/btl-donation" title="Donate via Razorpay"><img src="https://cdn.simpleicons.org/razorpay/ffffff" width="24" height="24" alt="Razorpay" /></a></td>
+<td align="center" width="48"><a href="https://github.com/sponsors/balajitechlabs" title="GitHub Sponsors"><img src="https://cdn.simpleicons.org/githubsponsors/ffffff" width="24" height="24" alt="Sponsors" /></a></td>
 </tr>
 </table>
 </div>
