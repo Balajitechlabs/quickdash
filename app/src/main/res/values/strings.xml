@@ -76,7 +76,7 @@
     <string name="home_mode_search">Quick Search</string>
     <string name="home_subtitle_format">%1$s · Swipe for Settings</string>
     <string name="home_open_float">Open Float Overlay</string>
-    <string name="home_open_search_soon">Open Search (Soon)</string>
+    <string name="home_open_search_soon">Open Quick Search</string>
     <string name="home_tools_header">TOOLS</string>
     <string name="home_quick_pay_title">Quick Pay</string>
     <string name="home_quick_pay_sub">Instant UPI QR code for people around you</string>
@@ -187,4 +187,15 @@
     <string name="process_text_web_search_sub">Search selected text in browser</string>
     <string name="process_text_copy_title">Copy Text</string>
     <string name="process_text_copy_sub">Copy selection to clipboard</string>
+
+    <!-- Quick Search -->
+    <string name="search_hint">Search apps, ₹amount, @chat, or 24*7…</string>
+    <string name="search_run">Run</string>
+    <string name="search_chip_pay">Pay</string>
+    <string name="search_chip_chat">Chat</string>
+    <string name="search_chip_scan">Scan</string>
+    <string name="search_math_title">= %1$s</string>
+    <string name="search_math_sub">Tap to copy result</string>
+    <string name="search_open_app_sub">Tap to open app</string>
+    <string name="search_header_pill">QuickDash · %1$d Tools</string>
 </resources>
