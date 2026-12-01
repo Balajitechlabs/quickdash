@@ -146,7 +146,7 @@ fun AboutMeSettingsFooter(
         label = "curveWave",
     )
 
-    val triggerRevealOrOpen = {
+    val triggerRevealOrOpen: () -> Unit = {
         ripplePulse = System.nanoTime()
         view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
         if (!revealed) {
