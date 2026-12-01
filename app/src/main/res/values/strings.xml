@@ -110,4 +110,34 @@
     <string name="triggers_shake_light">Light</string>
     <string name="triggers_shake_medium">Medium</string>
     <string name="triggers_shake_firm">Firm</string>
+
+    <!-- Quick Chat -->
+    <string name="home_quick_chat_title">Quick Chat</string>
+    <string name="home_quick_chat_sub">Start chats without saving contacts</string>
+    <string name="home_quick_chat_manage">Manage contacts (%1$d) &amp; default app</string>
+    <string name="home_quick_chat_configure">Configure country code &amp; default app</string>
+    <string name="quick_chat_control_header">FLOAT &amp; SEARCH CONTROL</string>
+    <string name="quick_chat_enable_title">Enable Quick Chat</string>
+    <string name="quick_chat_enable_sub">Show Quick Chat in Floating Pills &amp; Quick Search</string>
+    <string name="quick_chat_contacts_header">QUICK CONTACTS (%1$d)</string>
+    <string name="quick_chat_add_new">Add New</string>
+    <string name="quick_chat_empty_title">No quick contacts yet</string>
+    <string name="quick_chat_empty_sub">Tap to save frequent numbers or @usernames</string>
+    <string name="quick_chat_defaults_header">DEFAULTS</string>
+    <string name="quick_chat_default_app">Default Chat App</string>
+    <string name="quick_chat_country_code">Default Country Code</string>
+    <string name="quick_chat_sheet_add">Add Quick Contact</string>
+    <string name="quick_chat_sheet_edit">Edit Quick Contact</string>
+    <string name="quick_chat_name_label">Display Name</string>
+    <string name="quick_chat_handle_label">Phone Number or @username</string>
+    <string name="quick_chat_save_contact">Save Contact</string>
+    <string name="quick_chat_update_contact">Update Contact</string>
+    <string name="quick_chat_save_country_code">Save Country Code</string>
+    <string name="quick_chat_enter_handle">Enter a number or @username first</string>
+    <string name="quick_chat_float_title">Quick Chat</string>
+    <string name="quick_chat_float_hint_phone">Phone number (e.g. 9876543210)</string>
+    <string name="quick_chat_float_hint_telegram">Phone or @username</string>
+    <string name="quick_chat_float_hint_messenger">Messenger username</string>
+    <string name="quick_chat_float_message_hint">Message (optional)</string>
+    <string name="quick_chat_float_open">Open in %1$s</string>
 </resources>
