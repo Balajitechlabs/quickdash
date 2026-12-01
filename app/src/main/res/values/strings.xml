@@ -206,4 +206,16 @@
     <!-- Search Bar Widget -->
     <string name="widget_search_description">Summon QuickDash Search or Float from your home screen</string>
     <string name="widget_search_hint">Search apps, ₹pay, @chat…</string>
+
+    <!-- Coming Soon Tools -->
+    <string name="home_coming_soon_header">COMING SOON</string>
+    <string name="home_soon_badge">Soon</string>
+    <string name="soon_wifi_title">Wi-Fi List</string>
+    <string name="soon_wifi_sub">Quick switch saved Wi-Fi networks</string>
+    <string name="soon_hotspot_title">Hotspot &amp; QR</string>
+    <string name="soon_hotspot_sub">Toggle hotspot &amp; show instant Wi-Fi QR</string>
+    <string name="soon_shizuku_title">Shizuku Power Tools</string>
+    <string name="soon_shizuku_sub">Freeze apps &amp; system quick actions</string>
+    <string name="soon_raycast_title">Raycast Command Bar</string>
+    <string name="soon_raycast_sub">Built-in tools &amp; extensible search actions</string>
 </resources>
