@@ -122,6 +122,24 @@ fun AboutMeSettingsFooter(
         ),
         label = "recordAngle",
     )
+    val curveShimmer by spinTransition.animateFloat(
+        initialValue = -0.3f,
+        targetValue = 1.3f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "curveShimmer",
+    )
+    val curveWave by spinTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2400, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "curveWave",
+    )
 
     val triggerRevealOrOpen = {
         ripplePulse = System.nanoTime()
@@ -174,29 +192,35 @@ fun AboutMeSettingsFooter(
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(42.dp),
+                .height(46.dp),
         ) {
+            val dynamicSag = size.height * (1.05f + 0.16f * curveWave) + (-pullOffset.value * 0.25f)
             val path = Path().apply {
                 moveTo(0f, 6.dp.toPx())
                 quadraticTo(
                     size.width / 2f,
-                    size.height * 1.15f,
+                    dynamicSag,
                     size.width,
                     6.dp.toPx(),
                 )
             }
+            val shimmerX = size.width * curveShimmer
+            val shimmerWidth = size.width * 0.32f
             drawPath(
                 path = path,
                 brush = Brush.horizontalGradient(
                     colors = listOf(
                         Color.Transparent,
-                        scheme.primary.copy(alpha = 0.65f),
+                        scheme.primary.copy(alpha = 0.28f),
+                        scheme.tertiary.copy(alpha = 0.85f),
                         scheme.primary,
-                        scheme.primary.copy(alpha = 0.65f),
+                        scheme.primary.copy(alpha = 0.28f),
                         Color.Transparent,
                     ),
+                    startX = shimmerX - shimmerWidth,
+                    endX = shimmerX + shimmerWidth,
                 ),
-                style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
+                style = Stroke(width = 3.5.dp.toPx(), cap = StrokeCap.Round),
             )
         }
 
