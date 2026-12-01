@@ -70,4 +70,31 @@
     <string name="onboarding_pill_network_check">Network Check</string>
     <string name="onboarding_pill_selected">✓ %1$s</string>
     <string name="onboarding_pill_unselected">+ %1$s</string>
+
+    <!-- Home & Shortcut Triggers Sheet -->
+    <string name="home_triggers_cd">Configure shortcut triggers</string>
+    <string name="triggers_sheet_title">Shortcut Triggers</string>
+    <string name="triggers_sheet_subtitle">Choose how to summon QuickDash anywhere</string>
+    <string name="triggers_accessibility_required">Accessibility Service is off</string>
+    <string name="triggers_accessibility_required_sub">Enable QuickDash Accessibility to use hardware triggers</string>
+    <string name="triggers_accessibility_enable">Enable</string>
+    <string name="triggers_accessibility_active">Accessibility Service active</string>
+    <string name="triggers_section_volume">VOLUME BUTTONS</string>
+    <string name="triggers_vol_up_title">Double-Press Volume Up</string>
+    <string name="triggers_vol_up_sub">Press Vol Up twice quickly to open QuickDash</string>
+    <string name="triggers_vol_down_title">Double-Press Volume Down</string>
+    <string name="triggers_vol_down_sub">Press Vol Down twice quickly to open QuickDash</string>
+    <string name="triggers_vol_native_ui_title">Keep Native Volume UI</string>
+    <string name="triggers_vol_native_ui_sub">Show system slider on single press; turn off for silent double-press</string>
+    <string name="triggers_vol_speed_label">Double-Press Speed</string>
+    <string name="triggers_vol_speed_fast">Fast</string>
+    <string name="triggers_vol_speed_normal">Normal</string>
+    <string name="triggers_vol_speed_relaxed">Relaxed</string>
+    <string name="triggers_section_motion">MOTION GESTURE</string>
+    <string name="triggers_shake_title">Shake to Open</string>
+    <string name="triggers_shake_sub">Shake your phone to toggle QuickDash</string>
+    <string name="triggers_shake_intensity">Shake Intensity</string>
+    <string name="triggers_shake_light">Light</string>
+    <string name="triggers_shake_medium">Medium</string>
+    <string name="triggers_shake_firm">Firm</string>
 </resources>

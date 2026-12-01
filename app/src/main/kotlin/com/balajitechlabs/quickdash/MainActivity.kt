@@ -235,6 +235,18 @@ class MainActivity : ComponentActivity() {
                                                         onToggleVolumeDownDoublePress = { enabled ->
                                                             scope.launch { store.setVolumeDownDoublePressEnabled(enabled) }
                                                         },
+                                                        onToggleVolumeKeepNativeUi = { keep ->
+                                                            scope.launch { store.setVolumeKeepNativeUi(keep) }
+                                                        },
+                                                        onSelectVolumeDoublePressWindow = { ms ->
+                                                            scope.launch { store.setVolumeDoublePressWindowMs(ms) }
+                                                        },
+                                                        onToggleShakeTrigger = { enabled ->
+                                                            scope.launch { store.setShakeTriggerEnabled(enabled) }
+                                                        },
+                                                        onChangeShakeIntensity = { intensity ->
+                                                            scope.launch { store.setShakeIntensity(intensity) }
+                                                        },
                                                     )
                                                     else -> SettingsScreen(
                                                         prefs = prefs,

@@ -3,6 +3,8 @@ package com.balajitechlabs.quickdash.data
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -52,6 +54,10 @@ data class QuickDashPrefs(
     val floatTileAdded: Boolean = false,
     val volumeUpDoublePressEnabled: Boolean = false,
     val volumeDownDoublePressEnabled: Boolean = false,
+    val volumeDoublePressWindowMs: Int = 320,
+    val volumeKeepNativeUi: Boolean = true,
+    val shakeTriggerEnabled: Boolean = false,
+    val shakeIntensity: Float = 0.5f,
 ) {
     val presetAmountList: List<String>
         get() = quickPayPresetAmounts
@@ -88,6 +94,10 @@ class ThemeSettingsStore(private val context: Context) {
         val FLOAT_TILE_ADDED = booleanPreferencesKey("float_tile_added")
         val VOLUME_UP_DOUBLE_PRESS = booleanPreferencesKey("volume_up_double_press_enabled")
         val VOLUME_DOWN_DOUBLE_PRESS = booleanPreferencesKey("volume_down_double_press_enabled")
+        val VOLUME_DOUBLE_PRESS_WINDOW_MS = intPreferencesKey("volume_double_press_window_ms")
+        val VOLUME_KEEP_NATIVE_UI = booleanPreferencesKey("volume_keep_native_ui")
+        val SHAKE_TRIGGER_ENABLED = booleanPreferencesKey("shake_trigger_enabled")
+        val SHAKE_INTENSITY = floatPreferencesKey("shake_intensity")
     }
 
     val prefsFlow: Flow<QuickDashPrefs> = context.dataStore.data.map { prefs ->
@@ -132,6 +142,10 @@ class ThemeSettingsStore(private val context: Context) {
             floatTileAdded = prefs[Keys.FLOAT_TILE_ADDED] ?: false,
             volumeUpDoublePressEnabled = prefs[Keys.VOLUME_UP_DOUBLE_PRESS] ?: false,
             volumeDownDoublePressEnabled = prefs[Keys.VOLUME_DOWN_DOUBLE_PRESS] ?: false,
+            volumeDoublePressWindowMs = prefs[Keys.VOLUME_DOUBLE_PRESS_WINDOW_MS] ?: 320,
+            volumeKeepNativeUi = prefs[Keys.VOLUME_KEEP_NATIVE_UI] ?: true,
+            shakeTriggerEnabled = prefs[Keys.SHAKE_TRIGGER_ENABLED] ?: false,
+            shakeIntensity = prefs[Keys.SHAKE_INTENSITY] ?: 0.5f,
         )
     }
 
@@ -217,6 +231,22 @@ class ThemeSettingsStore(private val context: Context) {
 
     suspend fun setVolumeDownDoublePressEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.VOLUME_DOWN_DOUBLE_PRESS] = enabled }
+    }
+
+    suspend fun setVolumeDoublePressWindowMs(windowMs: Int) {
+        context.dataStore.edit { it[Keys.VOLUME_DOUBLE_PRESS_WINDOW_MS] = windowMs }
+    }
+
+    suspend fun setVolumeKeepNativeUi(keep: Boolean) {
+        context.dataStore.edit { it[Keys.VOLUME_KEEP_NATIVE_UI] = keep }
+    }
+
+    suspend fun setShakeTriggerEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.SHAKE_TRIGGER_ENABLED] = enabled }
+    }
+
+    suspend fun setShakeIntensity(intensity: Float) {
+        context.dataStore.edit { it[Keys.SHAKE_INTENSITY] = intensity.coerceIn(0f, 1f) }
     }
 
     suspend fun resetToDefaults() {
