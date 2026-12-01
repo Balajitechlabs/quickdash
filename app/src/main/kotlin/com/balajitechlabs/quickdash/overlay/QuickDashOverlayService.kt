@@ -855,8 +855,8 @@ private fun QuickPayFloatCard(
                                 QuickDashAuroraVeil(modifier = Modifier.fillMaxSize())
                                 Surface(
                                     shape = CircleShape,
-                                    color = scheme.surfaceContainerHigh.copy(alpha = 0.90f),
-                                    shadowElevation = 4.dp,
+                                    color = if (canReveal) scheme.primary else scheme.surfaceContainerHigh.copy(alpha = 0.90f),
+                                    shadowElevation = if (canReveal) 6.dp else 4.dp,
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -866,18 +866,18 @@ private fun QuickPayFloatCard(
                                         Icon(
                                             imageVector = Icons.Rounded.QrCode2,
                                             contentDescription = null,
-                                            tint = if (canReveal) scheme.primary else scheme.onSurfaceVariant,
+                                            tint = if (canReveal) scheme.onPrimary else scheme.onSurfaceVariant,
                                             modifier = Modifier.size(16.dp),
                                         )
                                         Text(
                                             text = when {
-                                                hasValidAmount -> "Tap to show ₹${amountText.trim()}"
-                                                !prefs.quickPayRequireAmount -> "Tap to show QR"
+                                                hasValidAmount -> "Tap to view QR · ₹${amountText.trim()}"
+                                                !prefs.quickPayRequireAmount -> "Tap to view QR code"
                                                 else -> "Enter amount first"
                                             },
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = scheme.onSurface,
+                                            color = if (canReveal) scheme.onPrimary else scheme.onSurface,
                                         )
                                     }
                                 }
