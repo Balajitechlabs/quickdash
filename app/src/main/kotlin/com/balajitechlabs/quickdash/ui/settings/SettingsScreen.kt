@@ -51,6 +51,8 @@ import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SystemUpdate
@@ -69,6 +71,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,6 +80,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -86,6 +90,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.balajitechlabs.quickdash.BuildConfig
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
+import com.balajitechlabs.quickdash.data.ThemeSettingsStore
 import com.balajitechlabs.quickdash.ui.components.LocalEdgeFeedback
 import com.balajitechlabs.quickdash.ui.components.QuickDashSwitchItemCard
 import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
@@ -97,6 +102,9 @@ import com.balajitechlabs.quickdash.ui.components.kit.staggeredRiseIn
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.util.PermissionUtils
 import dev.chrisbanes.haze.HazeState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val GITHUB_REPO_URL = "https://github.com/Balajitechlabs/quickdash"
 private const val GITHUB_RELEASES_URL = "https://github.com/Balajitechlabs/quickdash/releases"
@@ -117,6 +125,54 @@ fun SettingsScreen(
     val scheme = MaterialTheme.colorScheme
     val extras = QuickDashThemeExtras.current
     val edgeFeedback = LocalEdgeFeedback.current
+    val scope = rememberCoroutineScope()
+    val store = remember(context) { ThemeSettingsStore(context.applicationContext) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val json = store.exportBackupJson()
+                val ok = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                            out.write(json.toByteArray())
+                        } != null
+                    }.getOrDefault(false)
+                }
+                if (ok) {
+                    edgeFeedback(
+                        context.getString(R.string.settings_export_title),
+                        context.getString(R.string.settings_export_done),
+                        "BK",
+                        true,
+                    )
+                }
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val raw = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    }.getOrNull()
+                }
+                val ok = !raw.isNullOrBlank() && store.importBackupJson(raw)
+                edgeFeedback(
+                    context.getString(R.string.settings_import_title),
+                    context.getString(if (ok) R.string.settings_import_done else R.string.settings_import_failed),
+                    "RS",
+                    ok,
+                )
+            }
+        }
+    }
 
     var hasOverlay by remember { mutableStateOf(PermissionUtils.hasOverlayPermission(context)) }
     var hasNotifications by remember { mutableStateOf(PermissionUtils.hasNotificationPermission(context)) }
@@ -369,6 +425,31 @@ fun SettingsScreen(
                                 notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             }
                         },
+                    )
+                }
+            }
+        }
+
+        item {
+            Column(modifier = Modifier.staggeredRiseIn(index = 5)) {
+                SectionLabel(stringResource(R.string.settings_backup_header))
+                Spacer(Modifier.height(8.dp))
+                SegmentedCardGroup(hazeState = hazeState) {
+                    SegmentedItemCard(
+                        title = stringResource(R.string.settings_export_title),
+                        subtitle = stringResource(R.string.settings_export_sub),
+                        badgeLabel = "EX",
+                        badgeIcon = Icons.Rounded.FileUpload,
+                        badgeColors = extras.badgeSky,
+                        onClick = { exportLauncher.launch("quickdash-backup.json") },
+                    )
+                    SegmentedItemCard(
+                        title = stringResource(R.string.settings_import_title),
+                        subtitle = stringResource(R.string.settings_import_sub),
+                        badgeLabel = "IM",
+                        badgeIcon = Icons.Rounded.FileDownload,
+                        badgeColors = extras.badgeMint,
+                        onClick = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
                     )
                 }
             }
