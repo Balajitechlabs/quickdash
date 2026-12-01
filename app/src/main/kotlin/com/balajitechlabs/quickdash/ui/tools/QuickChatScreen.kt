@@ -91,6 +91,7 @@ fun QuickChatScreen(
     val extras = QuickDashThemeExtras.current
     val edgeFeedback = LocalEdgeFeedback.current
 
+    var selectedFilterApp by remember(prefs.quickChatDefaultApp) { mutableStateOf(prefs.quickChatDefaultApp) }
     var showContactSheet by remember { mutableStateOf(false) }
     var isNewContact by remember { mutableStateOf(true) }
     var editingId by remember { mutableStateOf(UUID.randomUUID().toString()) }
@@ -147,6 +148,7 @@ fun QuickChatScreen(
 
         if (prefs.quickChatEnabled) {
             item {
+                val filteredContacts = prefs.quickChatContacts.filter { it.app == selectedFilterApp }
                 Column(modifier = Modifier.staggeredRiseIn(index = 1)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -154,7 +156,7 @@ fun QuickChatScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = stringResource(R.string.quick_chat_contacts_header, prefs.quickChatContacts.size),
+                            text = stringResource(R.string.quick_chat_contacts_header, filteredContacts.size),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.8.sp,
@@ -169,7 +171,7 @@ fun QuickChatScreen(
                                     editingId = UUID.randomUUID().toString()
                                     contactName = ""
                                     contactHandle = ""
-                                    contactApp = prefs.quickChatDefaultApp
+                                    contactApp = selectedFilterApp
                                     showContactSheet = true
                                 },
                             shape = CircleShape,
@@ -196,57 +198,52 @@ fun QuickChatScreen(
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    if (prefs.quickChatContacts.isEmpty()) {
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
-                                .clickable {
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        QuickChatApp.entries.forEachIndexed { index, app ->
+                            SegmentedButton(
+                                selected = selectedFilterApp == app,
+                                onClick = {
                                     view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    selectedFilterApp = app
+                                },
+                                shape = SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = QuickChatApp.entries.size,
+                                ),
+                            ) {
+                                Text(
+                                    text = app.label,
+                                    maxLines = 1,
+                                    fontSize = 11.sp,
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    if (filteredContacts.isEmpty()) {
+                        SegmentedCardGroup(hazeState = hazeState) {
+                            SegmentedItemCard(
+                                title = stringResource(R.string.quick_chat_empty_title),
+                                subtitle = stringResource(R.string.quick_chat_empty_sub),
+                                badgeLabel = "+",
+                                badgeIcon = Icons.Rounded.Add,
+                                badgeColors = extras.badgeSky,
+                                onClick = {
                                     isNewContact = true
                                     editingId = UUID.randomUUID().toString()
                                     contactName = ""
                                     contactHandle = ""
-                                    contactApp = prefs.quickChatDefaultApp
+                                    contactApp = selectedFilterApp
                                     showContactSheet = true
                                 },
-                            shape = RoundedCornerShape(20.dp),
-                            color = scheme.surfaceContainerHigh,
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = stringResource(R.string.quick_chat_empty_title),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = scheme.onSurface,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.quick_chat_empty_sub),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = scheme.onSurfaceVariant,
-                                    )
-                                }
-                                Icon(
-                                    imageVector = Icons.Rounded.Add,
-                                    contentDescription = null,
-                                    tint = scheme.primary,
-                                )
-                            }
+                            )
                         }
                     } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            prefs.quickChatContacts.forEach { contact ->
+                        SegmentedCardGroup(hazeState = hazeState) {
+                            filteredContacts.forEach { contact ->
                                 Surface(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(20.dp))
                                         .clickable {
                                             view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                                             openQuickChat(
@@ -256,13 +253,12 @@ fun QuickChatScreen(
                                                 defaultCountryCode = prefs.quickChatCountryCode,
                                             )
                                         },
-                                    shape = RoundedCornerShape(20.dp),
                                     color = scheme.surfaceContainerHigh,
                                 ) {
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                                            .padding(horizontal = 16.dp, vertical = 12.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     ) {
