@@ -87,6 +87,9 @@ fun findInstalledPackage(context: Context, app: QuickChatApp): String? {
     }
 }
 
+fun isQuickChatAppInstalled(context: Context, app: QuickChatApp): Boolean =
+    findInstalledPackage(context, app) != null
+
 fun openQuickChat(
     context: Context,
     app: QuickChatApp,
@@ -94,30 +97,28 @@ fun openQuickChat(
     defaultCountryCode: String,
     message: String = "",
 ): Boolean {
+    val installedPkg = findInstalledPackage(context, app)
+    if (installedPkg == null) {
+        Toast.makeText(
+            context,
+            context.getString(com.balajitechlabs.quickdash.R.string.quick_chat_not_installed, app.label),
+            Toast.LENGTH_SHORT,
+        ).show()
+        return false
+    }
+
     val uri = buildQuickChatUri(app, handle, defaultCountryCode, message)
     if (uri == null) {
         Toast.makeText(context, "Enter a valid number or username", Toast.LENGTH_SHORT).show()
         return false
     }
 
-    val installedPkg = findInstalledPackage(context, app)
-    if (installedPkg != null) {
-        val targeted = Intent(Intent.ACTION_VIEW, uri).apply {
-            setPackage(installedPkg)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        val launched = runCatching {
-            context.startActivity(targeted)
-            true
-        }.getOrDefault(false)
-        if (launched) return true
-    }
-
-    val fallback = Intent(Intent.ACTION_VIEW, uri).apply {
+    val targeted = Intent(Intent.ACTION_VIEW, uri).apply {
+        setPackage(installedPkg)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
     return runCatching {
-        context.startActivity(fallback)
+        context.startActivity(targeted)
         true
     }.getOrElse {
         Toast.makeText(context, "Could not open ${app.label}", Toast.LENGTH_SHORT).show()

@@ -140,4 +140,6 @@
     <string name="quick_chat_float_hint_messenger">Messenger username</string>
     <string name="quick_chat_float_message_hint">Message (optional)</string>
     <string name="quick_chat_float_open">Open in %1$s</string>
+    <string name="quick_chat_not_installed">%1$s is not installed</string>
+    <string name="quick_chat_paste">Paste</string>
 </resources>
