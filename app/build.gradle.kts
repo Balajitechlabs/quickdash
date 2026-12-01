@@ -41,7 +41,8 @@ android {
 
   buildTypes {
     release {
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       if (!System.getenv("QD_KEYSTORE_PATH").isNullOrBlank()) {
         signingConfig = signingConfigs.getByName("release")
       }
