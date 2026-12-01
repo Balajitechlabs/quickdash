@@ -1,29 +1,30 @@
 <!-- markdownlint-disable MD033 MD041 -->
 
-<div align="center">
+<p align="center">
+<a href="https://github.com/Balajitechlabs"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/capsule.svg" width="320" alt="||BTL||™" /></a>
+</p>
 
-<a href="https://github.com/Balajitechlabs"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/capsule.svg" width="320" style="max-width: 100%; display: block; margin: 0 auto 8px auto;" alt="||BTL||™" /></a>
+<h1 align="center">quickdash</h1>
+<p align="center"><strong>||BTL||<sup>™</sup></strong> · Unified utility dashboard for Android — instant UPI QR, direct chat without saving numbers, QR scanner, and rapid shortcuts.</p>
 
-<h1>quickdash</h1>
-<p><strong>||BTL||<sup>™</sup></strong> · Unified utility dashboard for Android — instant UPI QR, direct chat without saving numbers, QR scanner, and rapid shortcuts.</p>
-
-<p>
+<p align="center">
 <a href="https://github.com/Balajitechlabs/quickdash/releases/latest"><img src="https://img.shields.io/github/v/release/Balajitechlabs/quickdash?style=for-the-badge&color=6750A4" alt="Latest Release" /></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0" /></a>
 <a href="PRIVACY.md"><img src="https://img.shields.io/badge/100%25-FOSS%20%C2%B7%20Zero%20Trackers-2E7D32?style=for-the-badge" alt="FOSS" /></a>
 <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
 </p>
 
-<a href="https://github.com/Balajitechlabs/quickdash"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/card_quickdash_top.svg" width="460" style="max-width: 100%; display: block; margin: 0 auto;" alt="QuickDash Card" /></a>
-<table border="0" cellpadding="0" cellspacing="0" width="460" style="max-width: 100%; border-collapse: collapse; margin: 0 auto 14px auto;">
+<p align="center">
+<a href="https://github.com/Balajitechlabs/quickdash"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/card_quickdash_top.svg" width="460" alt="QuickDash Card" /></a>
+</p>
+
+<table border="0" cellpadding="0" cellspacing="0" width="460" align="center" style="max-width: 100%; border-collapse: collapse; margin: 0 auto 14px auto;">
 <tr>
 <td width="33.3%" align="center" style="border: none; padding: 0;"><a href="https://quickdash.balajitechlab.com" title="Live Website"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/tray_qd_web.svg" width="100%" style="display: block;" alt="Live" /></a></td>
 <td width="33.4%" align="center" style="border: none; padding: 0;"><a href="https://play.google.com/store/apps/details?id=com.balajitechlabs.quickdash" title="Google Play Store"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/tray_qd_play.svg" width="100%" style="display: block;" alt="Play" /></a></td>
 <td width="33.3%" align="center" style="border: none; padding: 0;"><a href="https://github.com/Balajitechlabs/quickdash/releases/latest" title="GitHub Releases"><img src="https://raw.githubusercontent.com/Balajitechlabs/Balajitechlabs/main/icons/tray_qd_gh.svg" width="100%" style="display: block;" alt="Releases" /></a></td>
 </tr>
 </table>
-
-</div>
 
 <hr style="border: none; border-top: 1px solid #30363d; margin: 22px 0;" />
 
