@@ -117,6 +117,10 @@ fun AboutMeSettingsFooter(
     var ripplePulse by remember { mutableLongStateOf(0L) }
     val combinedPull = (pullOffset.value + externalPullPx).coerceIn(-pullThresholdPx * 1.6f, 16f)
 
+    LaunchedEffect(revealed) {
+        ripplePulse = System.nanoTime()
+    }
+
     val spinTransition = rememberInfiniteTransition(label = "recordSpin")
     val recordRotation by spinTransition.animateFloat(
         initialValue = 0f,
