@@ -218,4 +218,18 @@
     <string name="soon_shizuku_sub">Freeze apps &amp; system quick actions</string>
     <string name="soon_raycast_title">Raycast Command Bar</string>
     <string name="soon_raycast_sub">Built-in tools &amp; extensible search actions</string>
+
+    <!-- About Me -->
+    <string name="about_me_label">about me</string>
+    <string name="about_me_hint">Swipe up or tap to open</string>
+    <string name="about_me_dev_name">Balajitechlabs</string>
+    <string name="about_me_dev_handle">\@Balajitechlabs</string>
+    <string name="about_me_dev_bio">Building fast, tracker-free Android &amp; FOSS utilities.</string>
+    <string name="about_me_monogram">BTL</string>
+    <string name="about_me_github_title">GitHub Profile</string>
+    <string name="about_me_github_sub">github.com/Balajitechlabs</string>
+    <string name="about_me_email_title">Contact Developer</string>
+    <string name="about_me_email_sub">balajitechlabs.github@gmail.com</string>
+    <string name="about_me_repo_title">QuickDash Source</string>
+    <string name="about_me_repo_sub">FOSS · Tracker-Free · Open Source</string>
 </resources>
