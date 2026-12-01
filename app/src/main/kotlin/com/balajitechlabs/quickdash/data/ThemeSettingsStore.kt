@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
@@ -333,6 +334,70 @@ class ThemeSettingsStore(private val context: Context) {
     suspend fun resetToDefaults() {
         context.dataStore.edit { it.clear() }
     }
+
+    suspend fun exportBackupJson(): String {
+        val current = prefsFlow.first()
+        return JSONObject().apply {
+            put("version", 1)
+            put("themeMode", current.themeMode.key)
+            put("amoledMode", current.amoledMode)
+            put("themeColorSeed", current.themeColorSeed)
+            put("selectedTriggers", JSONArray(current.selectedTriggers.toList()))
+            put("quickPayEnabled", current.quickPayEnabled)
+            put("quickPayActiveId", current.activeQuickPayId)
+            put("quickPayPresets", current.quickPayPresetAmounts)
+            put("quickPayRequireAmount", current.quickPayRequireAmount)
+            put("quickPayAutoBrightness", current.quickPayAutoBrightness)
+            put("quickPayProfiles", JSONArray(encodeProfiles(current.quickPayProfiles)))
+            put("quickChatEnabled", current.quickChatEnabled)
+            put("quickChatDefaultApp", current.quickChatDefaultApp.key)
+            put("quickChatCountryCode", current.quickChatCountryCode)
+            put("quickChatContacts", JSONArray(encodeQuickChatContacts(current.quickChatContacts)))
+            put("volumeUpDoublePress", current.volumeUpDoublePressEnabled)
+            put("volumeDownDoublePress", current.volumeDownDoublePressEnabled)
+            put("volumeDoublePressWindowMs", current.volumeDoublePressWindowMs)
+            put("volumeKeepNativeUi", current.volumeKeepNativeUi)
+            put("shakeTriggerEnabled", current.shakeTriggerEnabled)
+            put("shakeIntensity", current.shakeIntensity.toDouble())
+        }.toString(2)
+    }
+
+    suspend fun importBackupJson(raw: String): Boolean = runCatching {
+        val obj = JSONObject(raw)
+        val profiles = decodeProfiles(obj.optJSONArray("quickPayProfiles")?.toString())
+        val contacts = decodeQuickChatContacts(obj.optJSONArray("quickChatContacts")?.toString())
+        val triggersArr = obj.optJSONArray("selectedTriggers")
+        val triggers = buildSet {
+            if (triggersArr != null) {
+                for (i in 0 until triggersArr.length()) {
+                    triggersArr.optString(i).takeIf { it.isNotBlank() }?.let(::add)
+                }
+            }
+        }
+        context.dataStore.edit { prefs ->
+            obj.optString("themeMode").takeIf { it.isNotBlank() }?.let { prefs[Keys.THEME_MODE] = it }
+            if (obj.has("amoledMode")) prefs[Keys.AMOLED_MODE] = obj.optBoolean("amoledMode", true)
+            obj.optString("themeColorSeed").takeIf { it.isNotBlank() }?.let { prefs[Keys.THEME_COLOR_SEED] = it }
+            if (triggers.isNotEmpty()) prefs[Keys.TRIGGERS] = triggers
+            if (obj.has("quickPayEnabled")) prefs[Keys.QUICK_PAY_ENABLED] = obj.optBoolean("quickPayEnabled", true)
+            obj.optString("quickPayActiveId").takeIf { it.isNotBlank() }?.let { prefs[Keys.QUICK_PAY_ACTIVE_ID] = it }
+            obj.optString("quickPayPresets").takeIf { it.isNotBlank() }?.let { prefs[Keys.QUICK_PAY_PRESETS] = it }
+            if (obj.has("quickPayRequireAmount")) prefs[Keys.QUICK_PAY_REQUIRE_AMOUNT] = obj.optBoolean("quickPayRequireAmount", true)
+            if (obj.has("quickPayAutoBrightness")) prefs[Keys.QUICK_PAY_AUTO_BRIGHTNESS] = obj.optBoolean("quickPayAutoBrightness", true)
+            if (profiles.isNotEmpty()) prefs[Keys.QUICK_PAY_PROFILES] = encodeProfiles(profiles)
+            if (obj.has("quickChatEnabled")) prefs[Keys.QUICK_CHAT_ENABLED] = obj.optBoolean("quickChatEnabled", true)
+            obj.optString("quickChatDefaultApp").takeIf { it.isNotBlank() }?.let { prefs[Keys.QUICK_CHAT_DEFAULT_APP] = it }
+            obj.optString("quickChatCountryCode").takeIf { it.isNotBlank() }?.let { prefs[Keys.QUICK_CHAT_COUNTRY_CODE] = it }
+            if (contacts.isNotEmpty()) prefs[Keys.QUICK_CHAT_CONTACTS] = encodeQuickChatContacts(contacts)
+            if (obj.has("volumeUpDoublePress")) prefs[Keys.VOLUME_UP_DOUBLE_PRESS] = obj.optBoolean("volumeUpDoublePress", false)
+            if (obj.has("volumeDownDoublePress")) prefs[Keys.VOLUME_DOWN_DOUBLE_PRESS] = obj.optBoolean("volumeDownDoublePress", false)
+            if (obj.has("volumeDoublePressWindowMs")) prefs[Keys.VOLUME_DOUBLE_PRESS_WINDOW_MS] = obj.optInt("volumeDoublePressWindowMs", 320)
+            if (obj.has("volumeKeepNativeUi")) prefs[Keys.VOLUME_KEEP_NATIVE_UI] = obj.optBoolean("volumeKeepNativeUi", true)
+            if (obj.has("shakeTriggerEnabled")) prefs[Keys.SHAKE_TRIGGER_ENABLED] = obj.optBoolean("shakeTriggerEnabled", false)
+            if (obj.has("shakeIntensity")) prefs[Keys.SHAKE_INTENSITY] = obj.optDouble("shakeIntensity", 0.5).toFloat().coerceIn(0f, 1f)
+        }
+        true
+    }.getOrDefault(false)
 
     private inline fun <T> encodeJsonList(list: List<T>, toJson: (T) -> JSONObject): String =
         JSONArray().apply { list.forEach { put(toJson(it)) } }.toString()
