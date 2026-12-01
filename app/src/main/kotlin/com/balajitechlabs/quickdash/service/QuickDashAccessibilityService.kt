@@ -68,8 +68,8 @@ class QuickDashAccessibilityService : AccessibilityService() {
                 if (code == KeyEvent.KEYCODE_VOLUME_UP) isVolumeUpDown = true
                 if (code == KeyEvent.KEYCODE_VOLUME_DOWN) isVolumeDownDown = true
 
-                // Volume Up + Volume Down chord
-                if (chordEnabled && isVolumeUpDown && isVolumeDownDown) {
+                // Volume Up + Volume Down chord (either held together or pressed within window)
+                if (chordEnabled && ((isVolumeUpDown && isVolumeDownDown) || (pendingSingleKeyCode != null && pendingSingleKeyCode != code))) {
                     handler.removeCallbacks(singleTapRunnable)
                     pendingSingleKeyCode = null
                     chordTriggered = true
@@ -122,11 +122,15 @@ class QuickDashAccessibilityService : AccessibilityService() {
         } else {
             AudioManager.ADJUST_LOWER
         }
-        audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI)
+        audio.adjustSuggestedStreamVolume(
+            direction,
+            AudioManager.USE_DEFAULT_STREAM_TYPE,
+            AudioManager.FLAG_SHOW_UI,
+        )
     }
 
     companion object {
         private const val DOUBLE_PRESS_WINDOW_MS = 320L
-        private const val CHORD_WINDOW_MS = 90L
+        private const val CHORD_WINDOW_MS = 180L
     }
 }
