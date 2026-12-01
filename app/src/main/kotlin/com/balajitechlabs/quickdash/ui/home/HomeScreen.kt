@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Search
@@ -35,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -68,6 +68,7 @@ fun HomeScreen(
     prefs: QuickDashPrefs,
     hazeState: HazeState,
     onOpenQuickPay: () -> Unit,
+    onToggleQuickPay: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -233,54 +234,13 @@ fun HomeScreen(
                                     color = scheme.onSurfaceVariant,
                                 )
                             }
-                            Surface(
-                                shape = CircleShape,
-                                color = if (prefs.quickPayEnabled) scheme.primaryContainer else scheme.surfaceContainerHighest,
-                            ) {
-                                Text(
-                                    text = if (prefs.quickPayEnabled) "Active" else "Off",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (prefs.quickPayEnabled) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                )
-                            }
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
-                                contentDescription = null,
-                                tint = scheme.onSurfaceVariant,
-                                modifier = Modifier.size(14.dp),
+                            Switch(
+                                checked = prefs.quickPayEnabled,
+                                onCheckedChange = { enabled ->
+                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    onToggleQuickPay(enabled)
+                                },
                             )
-                        }
-
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = scheme.surfaceContainer,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = if (prefs.quickPayUpiId.isNotBlank()) {
-                                        prefs.quickPayUpiId
-                                    } else {
-                                        "Tap to add your UPI ID"
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.Medium,
-                                    color = if (prefs.quickPayUpiId.isNotBlank()) scheme.onSurface else scheme.onSurfaceVariant,
-                                )
-                                if (prefs.quickPayName.isNotBlank()) {
-                                    Text(
-                                        text = prefs.quickPayName,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = scheme.primary,
-                                    )
-                                }
-                            }
                         }
                     }
                 }

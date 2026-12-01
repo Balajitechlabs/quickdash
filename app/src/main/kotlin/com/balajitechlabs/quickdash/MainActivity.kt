@@ -226,6 +226,9 @@ class MainActivity : ComponentActivity() {
                                                         onOpenQuickPay = {
                                                             destination = AppDestination.QUICK_PAY
                                                         },
+                                                        onToggleQuickPay = { enabled ->
+                                                            scope.launch { store.setQuickPayEnabled(enabled) }
+                                                        },
                                                     )
                                                     else -> SettingsScreen(
                                                         prefs = prefs,
