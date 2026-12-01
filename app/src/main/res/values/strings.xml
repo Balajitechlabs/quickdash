@@ -198,4 +198,8 @@
     <string name="search_math_sub">Tap to copy result</string>
     <string name="search_open_app_sub">Tap to open app</string>
     <string name="search_header_pill">QuickDash · %1$d Tools</string>
+    <string name="search_pay_amount_title">Quick Pay ₹%1$s</string>
+    <string name="search_open_url_title">Open %1$s</string>
+    <string name="search_web_query_title">Search \"%1$s\"</string>
+    <string name="search_web_query_sub">DuckDuckGo web search</string>
 </resources>
