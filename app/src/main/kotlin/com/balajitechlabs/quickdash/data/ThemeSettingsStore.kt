@@ -295,20 +295,31 @@ class ThemeSettingsStore(private val context: Context) {
     }
 
     suspend fun setQuickChatCountryCode(code: String) {
-        val clean = code.trim().let { if (it.startsWith("+")) it else "+$it" }
-        context.dataStore.edit { it[Keys.QUICK_CHAT_COUNTRY_CODE] = clean.ifBlank { "+91" } }
+        val digits = code.filter { it.isDigit() }.take(4)
+        context.dataStore.edit {
+            it[Keys.QUICK_CHAT_COUNTRY_CODE] = if (digits.isNotEmpty()) "+$digits" else "+91"
+        }
     }
 
     suspend fun upsertQuickChatContact(contact: QuickChatContact) {
+        val cleanHandle = contact.handle.trim().take(40)
+        if (cleanHandle.isEmpty()) return
         context.dataStore.edit { prefs ->
             val current = decodeQuickChatContacts(prefs[Keys.QUICK_CHAT_CONTACTS]).toMutableList()
             val clean = contact.copy(
-                name = contact.name.trim(),
-                handle = contact.handle.trim(),
+                name = contact.name.trim().take(40),
+                handle = cleanHandle,
             )
-            val idx = current.indexOfFirst { it.id == clean.id }
-            if (idx >= 0) current[idx] = clean else current.add(clean)
-            prefs[Keys.QUICK_CHAT_CONTACTS] = encodeQuickChatContacts(current)
+            val normalizedKey = clean.handle.lowercase()
+            val idx = current.indexOfFirst {
+                it.id == clean.id || (it.app == clean.app && it.handle.lowercase() == normalizedKey)
+            }
+            if (idx >= 0) {
+                current[idx] = clean.copy(id = current[idx].id)
+            } else {
+                current.add(0, clean)
+            }
+            prefs[Keys.QUICK_CHAT_CONTACTS] = encodeQuickChatContacts(current.take(50))
         }
     }
 
@@ -323,81 +334,66 @@ class ThemeSettingsStore(private val context: Context) {
         context.dataStore.edit { it.clear() }
     }
 
-    private fun encodeProfiles(list: List<QuickPayProfile>): String {
-        val arr = JSONArray()
-        list.forEach { p ->
-            arr.put(
-                JSONObject().apply {
-                    put("id", p.id)
-                    put("upiId", p.upiId)
-                    put("name", p.name)
-                    put("note", p.note)
-                    put("defaultAmount", p.defaultAmount)
-                },
-            )
-        }
-        return arr.toString()
-    }
+    private inline fun <T> encodeJsonList(list: List<T>, toJson: (T) -> JSONObject): String =
+        JSONArray().apply { list.forEach { put(toJson(it)) } }.toString()
 
-    private fun decodeProfiles(raw: String?): List<QuickPayProfile> {
+    private inline fun <T> decodeJsonList(raw: String?, fromJson: (JSONObject) -> T?): List<T> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching {
             val arr = JSONArray(raw)
             buildList {
                 for (i in 0 until arr.length()) {
-                    val obj = arr.getJSONObject(i)
-                    val upi = obj.optString("upiId")
-                    if (upi.isNotBlank()) {
-                        add(
-                            QuickPayProfile(
-                                id = obj.optString("id").ifBlank { UUID.randomUUID().toString() },
-                                upiId = upi,
-                                name = obj.optString("name"),
-                                note = obj.optString("note"),
-                                defaultAmount = obj.optString("defaultAmount"),
-                            ),
-                        )
-                    }
+                    fromJson(arr.getJSONObject(i))?.let(::add)
                 }
             }
         }.getOrDefault(emptyList())
     }
 
-    private fun encodeQuickChatContacts(list: List<QuickChatContact>): String {
-        val arr = JSONArray()
-        list.forEach { c ->
-            arr.put(
-                JSONObject().apply {
-                    put("id", c.id)
-                    put("name", c.name)
-                    put("handle", c.handle)
-                    put("app", c.app.key)
-                },
+    private fun encodeProfiles(list: List<QuickPayProfile>): String = encodeJsonList(list) { p ->
+        JSONObject().apply {
+            put("id", p.id)
+            put("upiId", p.upiId)
+            put("name", p.name)
+            put("note", p.note)
+            put("defaultAmount", p.defaultAmount)
+        }
+    }
+
+    private fun decodeProfiles(raw: String?): List<QuickPayProfile> = decodeJsonList(raw) { obj ->
+        val upi = obj.optString("upiId")
+        if (upi.isBlank()) {
+            null
+        } else {
+            QuickPayProfile(
+                id = obj.optString("id").ifBlank { UUID.randomUUID().toString() },
+                upiId = upi,
+                name = obj.optString("name"),
+                note = obj.optString("note"),
+                defaultAmount = obj.optString("defaultAmount"),
             )
         }
-        return arr.toString()
     }
 
-    private fun decodeQuickChatContacts(raw: String?): List<QuickChatContact> {
-        if (raw.isNullOrBlank()) return emptyList()
-        return runCatching {
-            val arr = JSONArray(raw)
-            buildList {
-                for (i in 0 until arr.length()) {
-                    val obj = arr.getJSONObject(i)
-                    val handle = obj.optString("handle")
-                    if (handle.isNotBlank()) {
-                        add(
-                            QuickChatContact(
-                                id = obj.optString("id").ifBlank { UUID.randomUUID().toString() },
-                                name = obj.optString("name"),
-                                handle = handle,
-                                app = QuickChatApp.fromKey(obj.optString("app")),
-                            ),
-                        )
-                    }
-                }
-            }
-        }.getOrDefault(emptyList())
+    private fun encodeQuickChatContacts(list: List<QuickChatContact>): String = encodeJsonList(list) { c ->
+        JSONObject().apply {
+            put("id", c.id)
+            put("name", c.name)
+            put("handle", c.handle)
+            put("app", c.app.key)
+        }
+    }
+
+    private fun decodeQuickChatContacts(raw: String?): List<QuickChatContact> = decodeJsonList(raw) { obj ->
+        val handle = obj.optString("handle")
+        if (handle.isBlank()) {
+            null
+        } else {
+            QuickChatContact(
+                id = obj.optString("id").ifBlank { UUID.randomUUID().toString() },
+                name = obj.optString("name"),
+                handle = handle,
+                app = QuickChatApp.fromKey(obj.optString("app")),
+            )
+        }
     }
 }
