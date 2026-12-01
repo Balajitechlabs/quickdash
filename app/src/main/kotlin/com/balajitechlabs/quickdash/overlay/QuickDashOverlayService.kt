@@ -145,6 +145,21 @@ object QuickDashOverlayController {
         )
     }
 
+    fun showQuickChat(context: Context, prefillText: String) {
+        if (!Settings.canDrawOverlays(context)) {
+            Toast.makeText(context, "Allow Display over other apps to use Float", Toast.LENGTH_SHORT).show()
+            PermissionUtils.openOverlaySettings(context)
+            return
+        }
+        context.startService(
+            Intent(context, QuickDashOverlayService::class.java).apply {
+                action = ACTION_SHOW
+                putExtra(EXTRA_INITIAL_TAB, TAB_QUICK_CHAT)
+                putExtra(EXTRA_PREFILL_TEXT, prefillText)
+            },
+        )
+    }
+
     fun toggleFloatingPills(context: Context) {
         if (!Settings.canDrawOverlays(context)) {
             Toast.makeText(context, "Allow Display over other apps to use Float", Toast.LENGTH_SHORT).show()
@@ -169,6 +184,9 @@ object QuickDashOverlayController {
     internal const val CMD_SHOW = ACTION_SHOW
     internal const val CMD_TOGGLE = ACTION_TOGGLE
     internal const val CMD_HIDE = ACTION_HIDE
+    internal const val EXTRA_INITIAL_TAB = "extra_initial_tab"
+    internal const val EXTRA_PREFILL_TEXT = "extra_prefill_text"
+    internal const val TAB_QUICK_CHAT = "quick_chat"
 }
 
 private class OverlayLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
@@ -205,23 +223,38 @@ class QuickDashOverlayService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val initialTab = if (intent?.getStringExtra(QuickDashOverlayController.EXTRA_INITIAL_TAB) == QuickDashOverlayController.TAB_QUICK_CHAT) {
+            FloatTab.QUICK_CHAT
+        } else {
+            FloatTab.PILLS
+        }
+        val prefillText = intent?.getStringExtra(QuickDashOverlayController.EXTRA_PREFILL_TEXT).orEmpty()
+
         when (intent?.action) {
             QuickDashOverlayController.CMD_HIDE -> dismissOverlay()
             QuickDashOverlayController.CMD_TOGGLE -> {
-                if (rootView != null) dismissOverlay() else checkModeAndShowOverlay()
+                if (rootView != null) dismissOverlay() else checkModeAndShowOverlay(initialTab, prefillText)
             }
-            else -> checkModeAndShowOverlay()
+            else -> {
+                if (prefillText.isNotBlank() && rootView != null) {
+                    dismissOverlay()
+                }
+                checkModeAndShowOverlay(initialTab, prefillText)
+            }
         }
         return START_NOT_STICKY
     }
 
-    private fun checkModeAndShowOverlay() {
+    private fun checkModeAndShowOverlay(
+        initialTab: FloatTab = FloatTab.PILLS,
+        prefillText: String = "",
+    ) {
         serviceScope.launch {
             val prefs = withContext(Dispatchers.IO) {
                 ThemeSettingsStore(applicationContext).prefsFlow.first()
             }
             val isFloatMode = "Float" in prefs.selectedTriggers && "Search" !in prefs.selectedTriggers
-            if (!isFloatMode) {
+            if (!isFloatMode && initialTab == FloatTab.PILLS) {
                 Toast.makeText(
                     applicationContext,
                     "Quick Search coming soon — switch to Floating Pills in Settings",
@@ -230,11 +263,14 @@ class QuickDashOverlayService : Service() {
                 stopSelf()
                 return@launch
             }
-            showOverlay()
+            showOverlay(initialTab, prefillText)
         }
     }
 
-    private fun showOverlay() {
+    private fun showOverlay(
+        initialTab: FloatTab = FloatTab.PILLS,
+        prefillText: String = "",
+    ) {
         if (rootView != null || !Settings.canDrawOverlays(this)) return
         val wm = getSystemService(WindowManager::class.java) ?: return
         windowManager = wm
@@ -263,6 +299,8 @@ class QuickDashOverlayService : Service() {
                 QuickDashTheme(prefs = prefs) {
                     FloatingPillsOverlayContent(
                         prefs = prefs,
+                        initialTab = initialTab,
+                        initialChatText = prefillText,
                         onSelectProfile = { id ->
                             scope.launch { store.setActiveQuickPayProfile(id) }
                         },
@@ -341,6 +379,8 @@ private enum class FloatTab {
 @Composable
 private fun FloatingPillsOverlayContent(
     prefs: QuickDashPrefs,
+    initialTab: FloatTab = FloatTab.PILLS,
+    initialChatText: String = "",
     onSelectProfile: (String) -> Unit,
     onSetMaxBrightness: (Boolean) -> Unit,
     onOpenSetup: () -> Unit,
@@ -348,7 +388,7 @@ private fun FloatingPillsOverlayContent(
 ) {
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
-    var currentTab by remember { mutableStateOf(FloatTab.PILLS) }
+    var currentTab by remember(initialTab) { mutableStateOf(initialTab) }
 
     Box(
         modifier = Modifier
@@ -557,6 +597,7 @@ private fun FloatingPillsOverlayContent(
 
                     FloatTab.QUICK_CHAT -> QuickChatFloatCard(
                         prefs = prefs,
+                        initialHandle = initialChatText,
                         onBack = { currentTab = FloatTab.PILLS },
                         onDismiss = onDismiss,
                     )
@@ -570,6 +611,7 @@ private fun FloatingPillsOverlayContent(
 @Composable
 private fun QuickChatFloatCard(
     prefs: QuickDashPrefs,
+    initialHandle: String = "",
     onBack: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -577,8 +619,19 @@ private fun QuickChatFloatCard(
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
 
-    var selectedApp by remember(prefs.quickChatDefaultApp) { mutableStateOf(prefs.quickChatDefaultApp) }
-    var handleText by remember { mutableStateOf("") }
+    val inferredApp = remember(initialHandle, prefs.quickChatDefaultApp) {
+        val trimmed = initialHandle.trim()
+        when {
+            trimmed.isBlank() -> prefs.quickChatDefaultApp
+            trimmed.startsWith("@") || trimmed.any { it.isLetter() } -> QuickChatApp.TELEGRAM
+            prefs.quickChatDefaultApp == QuickChatApp.TELEGRAM -> QuickChatApp.WHATSAPP
+            else -> prefs.quickChatDefaultApp
+        }
+    }
+    var selectedApp by remember(inferredApp) { mutableStateOf(inferredApp) }
+    var handleText by remember(initialHandle, inferredApp) {
+        mutableStateOf(filterQuickChatHandleInput(inferredApp, initialHandle))
+    }
     var messageText by remember { mutableStateOf("") }
 
     Surface(
