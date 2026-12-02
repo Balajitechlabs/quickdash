@@ -12,11 +12,18 @@ object StoreServices {
     const val isPlayStoreBuild: Boolean = false
     private const val GITHUB_REPO_URI = "https://github.com/Balajitechlabs/quickdash"
 
-    fun checkForPlayUpdate(activity: Activity, onUpdateAvailable: () -> Unit = {}) = Unit
+    fun checkForPlayUpdate(
+        activity: Activity,
+        onUpdateAvailable: (Boolean) -> Unit = {},
+    ) = Unit
 
     fun resumePendingPlayUpdateIfDownloaded(activity: Activity) = Unit
 
+    fun unregisterUpdateListener() = Unit
+
     fun openStoreUpdate(activity: Activity) = Unit
+
+    fun maybePromptInAppReview(activity: Activity) = Unit
 
     fun requestInAppReview(activity: Activity, openStoreFallback: Boolean = false) {
         if (openStoreFallback) {

@@ -110,6 +110,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (StoreServices.isPlayStoreBuild) {
+            StoreServices.resumePendingPlayUpdateIfDownloaded(this)
+        }
+    }
+
+    override fun onDestroy() {
+        StoreServices.unregisterUpdateListener()
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CrashLogStore.install(applicationContext)
@@ -127,6 +139,7 @@ class MainActivity : ComponentActivity() {
             var showLaunchReveal by remember { mutableStateOf(true) }
             var showUpdateSheet by remember { mutableStateOf(false) }
             var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
+            var hasPlayUpdateAvailable by remember { mutableStateOf(false) }
             var isCheckingUpdate by remember { mutableStateOf(false) }
             var preReleaseEnabled by remember {
                 mutableStateOf(AppUpdater.isPreReleaseEnabled(this@MainActivity))
@@ -159,7 +172,10 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(prefs.onboardingCompleted) {
                 if (prefs.onboardingCompleted) {
                     if (StoreServices.isPlayStoreBuild) {
-                        StoreServices.checkForPlayUpdate(this@MainActivity)
+                        StoreServices.checkForPlayUpdate(this@MainActivity) { available ->
+                            hasPlayUpdateAvailable = available
+                        }
+                        StoreServices.maybePromptInAppReview(this@MainActivity)
                     } else {
                         UpdateCheckJobService.schedule(this@MainActivity)
                         runUpdateCheck(manual = false)
@@ -345,7 +361,11 @@ class MainActivity : ComponentActivity() {
                                                         onChangeShakeIntensity = { intensity ->
                                                             scope.launch { store.setShakeIntensity(intensity) }
                                                         },
-                                                        hasUpdateAvailable = updateInfo?.isUpdateAvailable == true,
+                                                        hasUpdateAvailable = if (StoreServices.isPlayStoreBuild) {
+                                                            hasPlayUpdateAvailable
+                                                        } else {
+                                                            updateInfo?.isUpdateAvailable == true
+                                                        },
                                                         isDevBuild = updateInfo?.isDevBuild == true,
                                                         onOpenUpdateSheet = {
                                                             if (StoreServices.isPlayStoreBuild) {

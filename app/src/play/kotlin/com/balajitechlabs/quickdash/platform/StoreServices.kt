@@ -1,10 +1,13 @@
 package com.balajitechlabs.quickdash.platform
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
@@ -20,17 +23,40 @@ object StoreServices {
     private const val PLAY_STORE_MARKET_URI = "market://details?id=com.balajitechlabs.quickdash"
     private const val PLAY_STORE_WEB_URI = "https://play.google.com/store/apps/details?id=com.balajitechlabs.quickdash"
 
-    fun checkForPlayUpdate(activity: Activity, onUpdateAvailable: () -> Unit = {}) {
+    private const val PREFS_NAME = "quickdash_play_prefs"
+    private const val KEY_LAUNCH_COUNT = "launch_count"
+    private const val KEY_LAST_REVIEW_PROMPT_MS = "last_review_prompt_ms"
+    private const val MIN_LAUNCHES_FOR_REVIEW = 5
+    private const val REVIEW_COOLDOWN_MS = 30L * 24 * 60 * 60 * 1000 // 30 days
+
+    private var activeManager: AppUpdateManager? = null
+    private var installListener: InstallStateUpdatedListener? = null
+
+    fun checkForPlayUpdate(
+        activity: Activity,
+        onUpdateAvailable: (Boolean) -> Unit = {},
+    ) {
         val manager = AppUpdateManagerFactory.create(activity)
+        activeManager = manager
+
+        installListener?.let { manager.unregisterListener(it) }
+        val listener = InstallStateUpdatedListener { state ->
+            if (state.installStatus() == InstallStatus.DOWNLOADED) {
+                manager.completeUpdate()
+            }
+        }
+        installListener = listener
+        manager.registerListener(listener)
+
         manager.appUpdateInfo.addOnSuccessListener { info ->
             if (info.installStatus() == InstallStatus.DOWNLOADED) {
                 manager.completeUpdate()
                 return@addOnSuccessListener
             }
-            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+            val available = info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                 info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
-            ) {
-                onUpdateAvailable()
+            onUpdateAvailable(available)
+            if (available) {
                 runCatching {
                     manager.startUpdateFlowForResult(
                         info,
@@ -50,6 +76,12 @@ object StoreServices {
                 manager.completeUpdate()
             }
         }
+    }
+
+    fun unregisterUpdateListener() {
+        val manager = activeManager ?: return
+        installListener?.let { manager.unregisterListener(it) }
+        installListener = null
     }
 
     fun openStoreUpdate(activity: Activity) {
@@ -78,6 +110,23 @@ object StoreServices {
             .addOnFailureListener {
                 openPlayStoreListing(activity)
             }
+    }
+
+    /**
+     * Prompts Google Play In-App Review at a natural milestone (5+ launches, max once per 30 days).
+     */
+    fun maybePromptInAppReview(activity: Activity) {
+        val prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val launches = prefs.getInt(KEY_LAUNCH_COUNT, 0) + 1
+        val lastPrompt = prefs.getLong(KEY_LAST_REVIEW_PROMPT_MS, 0L)
+        val now = System.currentTimeMillis()
+
+        prefs.edit().putInt(KEY_LAUNCH_COUNT, launches).apply()
+
+        if (launches >= MIN_LAUNCHES_FOR_REVIEW && (now - lastPrompt) >= REVIEW_COOLDOWN_MS) {
+            prefs.edit().putLong(KEY_LAST_REVIEW_PROMPT_MS, now).apply()
+            requestInAppReview(activity, openStoreFallback = false)
+        }
     }
 
     fun requestInAppReview(activity: Activity, openStoreFallback: Boolean = false) {
