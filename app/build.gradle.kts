@@ -103,6 +103,10 @@ dependencies {
   implementation(libs.androidx.camera.camera2)
   implementation(libs.androidx.camera.lifecycle)
   implementation(libs.androidx.camera.view)
+
+  // Google Play In-App Updates & In-App Review (Play flavor only — excluded from FOSS)
+  "playImplementation"(libs.play.app.update.ktx)
+  "playImplementation"(libs.play.review.ktx)
   // Tooling
   debugImplementation(libs.androidx.compose.ui.tooling)
   // Instrumented tests

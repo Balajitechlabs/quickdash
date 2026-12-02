@@ -71,6 +71,7 @@ import com.balajitechlabs.quickdash.ui.settings.QuickTileScreen
 import com.balajitechlabs.quickdash.data.AppUpdater
 import com.balajitechlabs.quickdash.data.CrashLogStore
 import com.balajitechlabs.quickdash.data.UpdateInfo
+import com.balajitechlabs.quickdash.platform.StoreServices
 import com.balajitechlabs.quickdash.services.UpdateCheckJobService
 import com.balajitechlabs.quickdash.ui.settings.SettingsScreen
 import com.balajitechlabs.quickdash.ui.settings.UpdateSheet
@@ -132,6 +133,14 @@ class MainActivity : ComponentActivity() {
             }
 
             fun runUpdateCheck(manual: Boolean, includePre: Boolean = preReleaseEnabled) {
+                if (StoreServices.isPlayStoreBuild) {
+                    if (manual) {
+                        StoreServices.openStoreUpdate(this@MainActivity)
+                    } else {
+                        StoreServices.checkForPlayUpdate(this@MainActivity)
+                    }
+                    return
+                }
                 if (isCheckingUpdate) return
                 isCheckingUpdate = true
                 scope.launch {
@@ -149,16 +158,24 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(prefs.onboardingCompleted) {
                 if (prefs.onboardingCompleted) {
-                    UpdateCheckJobService.schedule(this@MainActivity)
-                    runUpdateCheck(manual = false)
+                    if (StoreServices.isPlayStoreBuild) {
+                        StoreServices.checkForPlayUpdate(this@MainActivity)
+                    } else {
+                        UpdateCheckJobService.schedule(this@MainActivity)
+                        runUpdateCheck(manual = false)
+                    }
                 }
             }
 
             LaunchedEffect(pendingUpdateSheetFromIntent) {
                 if (pendingUpdateSheetFromIntent) {
                     pendingUpdateSheetFromIntent = false
-                    showUpdateSheet = true
-                    runUpdateCheck(manual = true)
+                    if (StoreServices.isPlayStoreBuild) {
+                        StoreServices.openStoreUpdate(this@MainActivity)
+                    } else {
+                        showUpdateSheet = true
+                        runUpdateCheck(manual = true)
+                    }
                 }
             }
 
@@ -331,8 +348,12 @@ class MainActivity : ComponentActivity() {
                                                         hasUpdateAvailable = updateInfo?.isUpdateAvailable == true,
                                                         isDevBuild = updateInfo?.isDevBuild == true,
                                                         onOpenUpdateSheet = {
-                                                            showUpdateSheet = true
-                                                            runUpdateCheck(manual = true)
+                                                            if (StoreServices.isPlayStoreBuild) {
+                                                                StoreServices.openStoreUpdate(this@MainActivity)
+                                                            } else {
+                                                                showUpdateSheet = true
+                                                                runUpdateCheck(manual = true)
+                                                            }
                                                         },
                                                     )
                                                     else -> SettingsScreen(

@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.balajitechlabs.quickdash.R
+import com.balajitechlabs.quickdash.platform.StoreServices
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.util.PermissionUtils
@@ -71,19 +72,21 @@ fun QuickDashPermissionsList(
                 }
             },
         )
-        SegmentedItemCard(
-            title = stringResource(R.string.onboarding_perm_install_title),
-            subtitle = stringResource(R.string.onboarding_perm_install_sub),
-            badgeLabel = stringResource(R.string.onboarding_perm_install_badge),
-            badgeColors = extras.badgeAmber,
-            badgeIcon = Icons.Rounded.SystemUpdate,
-            trailingText = stringResource(if (canInstallUpdates) R.string.onboarding_perm_allowed else R.string.onboarding_perm_allow),
-            isGranted = canInstallUpdates,
-            onClick = {
-                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                PermissionUtils.openInstallUpdatesSettings(context)
-            },
-        )
+        if (!StoreServices.isPlayStoreBuild) {
+            SegmentedItemCard(
+                title = stringResource(R.string.onboarding_perm_install_title),
+                subtitle = stringResource(R.string.onboarding_perm_install_sub),
+                badgeLabel = stringResource(R.string.onboarding_perm_install_badge),
+                badgeColors = extras.badgeAmber,
+                badgeIcon = Icons.Rounded.SystemUpdate,
+                trailingText = stringResource(if (canInstallUpdates) R.string.onboarding_perm_allowed else R.string.onboarding_perm_allow),
+                isGranted = canInstallUpdates,
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    PermissionUtils.openInstallUpdatesSettings(context)
+                },
+            )
+        }
         SegmentedItemCard(
             title = stringResource(R.string.onboarding_perm_access_title),
             subtitle = stringResource(R.string.onboarding_perm_access_sub),

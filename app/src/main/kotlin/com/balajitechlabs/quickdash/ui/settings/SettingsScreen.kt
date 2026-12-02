@@ -100,6 +100,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.balajitechlabs.quickdash.BuildConfig
+import com.balajitechlabs.quickdash.platform.StoreServices
 import com.balajitechlabs.quickdash.R
 import com.balajitechlabs.quickdash.data.QuickDashPrefs
 import com.balajitechlabs.quickdash.data.ThemeSettingsStore
@@ -287,7 +288,12 @@ fun SettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val grantedCount = listOf(hasOverlay, hasNotifications, canInstallUpdates, hasAccessibility).count { it }
+    val totalPermissions = if (StoreServices.isPlayStoreBuild) 3 else 4
+    val grantedCount = if (StoreServices.isPlayStoreBuild) {
+        listOf(hasOverlay, hasNotifications, hasAccessibility).count { it }
+    } else {
+        listOf(hasOverlay, hasNotifications, canInstallUpdates, hasAccessibility).count { it }
+    }
     val triggerOptions = listOf(
         Triple("Search", "Quick Search", Icons.Rounded.Search),
         Triple("Float", "Floating Bubble", Icons.Rounded.Layers),
@@ -379,7 +385,7 @@ fun SettingsScreen(
                         }
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = "$grantedCount/4 permissions · ${prefs.selectedTriggers.size} triggers active",
+                            text = "$grantedCount/$totalPermissions permissions · ${prefs.selectedTriggers.size} triggers active",
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                         )
@@ -484,17 +490,46 @@ fun SettingsScreen(
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)))
                         },
                     )
-                    SegmentedItemCard(
-                        title = "Releases & Changelog",
-                        subtitle = "Check latest builds and release notes",
-                        badgeLabel = "RL",
-                        badgeColors = extras.badgeAmber,
-                        badgeIcon = Icons.Rounded.NewReleases,
-                        trailingText = "View",
-                        onClick = {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_URL)))
-                        },
-                    )
+                    if (StoreServices.isPlayStoreBuild) {
+                        SegmentedItemCard(
+                            title = "Rate QuickDash on Play Store",
+                            subtitle = "Leave a rating & review via Google Play",
+                            badgeLabel = "★",
+                            badgeColors = extras.badgeAmber,
+                            badgeIcon = Icons.Rounded.NewReleases,
+                            trailingText = "Rate",
+                            onClick = {
+                                (context as? android.app.Activity)?.let {
+                                    StoreServices.requestInAppReview(it, openStoreFallback = true)
+                                }
+                            },
+                        )
+                        SegmentedItemCard(
+                            title = "Check for Updates",
+                            subtitle = "Update via Google Play Store",
+                            badgeLabel = "UP",
+                            badgeColors = extras.badgeMint,
+                            badgeIcon = Icons.Rounded.NewReleases,
+                            trailingText = "Check",
+                            onClick = {
+                                (context as? android.app.Activity)?.let {
+                                    StoreServices.openStoreUpdate(it)
+                                }
+                            },
+                        )
+                    } else {
+                        SegmentedItemCard(
+                            title = "Releases & Changelog",
+                            subtitle = "Check latest builds and release notes",
+                            badgeLabel = "RL",
+                            badgeColors = extras.badgeAmber,
+                            badgeIcon = Icons.Rounded.NewReleases,
+                            trailingText = "View",
+                            onClick = {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_URL)))
+                            },
+                        )
+                    }
                     SegmentedItemCard(
                         title = "QuickDash v${BuildConfig.VERSION_NAME}",
                         subtitle = "Flavor: ${BuildConfig.FLAVOR} · Zero trackers · On-device",
@@ -513,7 +548,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(8.dp))
                 QuickDashCollapsibleCard(
                     title = "App Permissions",
-                    subtitle = "$grantedCount of 4 allowed",
+                    subtitle = "$grantedCount of $totalPermissions allowed",
                 ) {
                     QuickDashPermissionsList(
                         context = context,
