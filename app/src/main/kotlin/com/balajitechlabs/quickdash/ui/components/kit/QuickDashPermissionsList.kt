@@ -12,6 +12,10 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -37,6 +41,17 @@ fun QuickDashPermissionsList(
 ) {
     val view = LocalView.current
     val extras = QuickDashThemeExtras.current
+    var showAccessibilityDisclosure by remember { mutableStateOf(false) }
+
+    if (showAccessibilityDisclosure) {
+        AccessibilityDisclosureDialog(
+            onAccept = {
+                showAccessibilityDisclosure = false
+                PermissionUtils.openAccessibilitySettings(context)
+            },
+            onDismiss = { showAccessibilityDisclosure = false },
+        )
+    }
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -97,7 +112,11 @@ fun QuickDashPermissionsList(
             isGranted = hasAccessibility,
             onClick = {
                 view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                PermissionUtils.openAccessibilitySettings(context)
+                if (hasAccessibility) {
+                    PermissionUtils.openAccessibilitySettings(context)
+                } else {
+                    showAccessibilityDisclosure = true
+                }
             },
         )
     }

@@ -28,6 +28,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -43,6 +47,7 @@ import com.balajitechlabs.quickdash.ui.components.SegmentedCardGroup
 import com.balajitechlabs.quickdash.ui.components.sheetLiquidRipple
 import com.balajitechlabs.quickdash.ui.components.SegmentedItemCard
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
+import com.balajitechlabs.quickdash.ui.components.kit.AccessibilityDisclosureDialog
 import com.balajitechlabs.quickdash.util.PermissionUtils
 import dev.chrisbanes.haze.HazeState
 
@@ -106,6 +111,16 @@ fun ShortcutTriggersSheet(
             }
 
             if (!accessibilityReady) {
+                var showDisclosure by remember { mutableStateOf(false) }
+                if (showDisclosure) {
+                    AccessibilityDisclosureDialog(
+                        onAccept = {
+                            showDisclosure = false
+                            PermissionUtils.openAccessibilitySettings(context)
+                        },
+                        onDismiss = { showDisclosure = false },
+                    )
+                }
                 SegmentedCardGroup(hazeState = hazeState) {
                     SegmentedItemCard(
                         title = stringResource(R.string.triggers_accessibility_required),
@@ -114,7 +129,7 @@ fun ShortcutTriggersSheet(
                         badgeIcon = Icons.Rounded.AccessibilityNew,
                         badgeColors = extras.badgeAmber,
                         trailingText = stringResource(R.string.triggers_accessibility_enable),
-                        onClick = { PermissionUtils.openAccessibilitySettings(context) },
+                        onClick = { showDisclosure = true },
                     )
                 }
             } else {
