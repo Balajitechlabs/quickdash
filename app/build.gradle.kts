@@ -11,7 +11,7 @@ android {
     applicationId = "com.balajitechlabs.quickdash"
     minSdk = 26
     targetSdk = 37
-    versionCode = 527
+    versionCode = 528
     versionName = "6.0.0"
   }
 
