@@ -10,6 +10,7 @@ import android.os.Build
 import android.provider.Settings
 import android.text.TextUtils
 import androidx.core.content.ContextCompat
+import com.balajitechlabs.quickdash.platform.StoreServices
 import com.balajitechlabs.quickdash.service.QuickDashAccessibilityService
 
 object PermissionUtils {
@@ -27,7 +28,11 @@ object PermissionUtils {
         }
 
     fun canInstallUpdates(context: Context): Boolean =
-        context.packageManager.canRequestPackageInstalls()
+        if (StoreServices.isPlayStoreBuild) {
+            false
+        } else {
+            runCatching { context.packageManager.canRequestPackageInstalls() }.getOrDefault(false)
+        }
 
     fun isAccessibilityEnabled(context: Context): Boolean {
         val expected = ComponentName(context, QuickDashAccessibilityService::class.java).flattenToString()
