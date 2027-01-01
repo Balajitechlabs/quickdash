@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/Balajitechlabs/quickdash/releases/latest"><img src="https://img.shields.io/github/v/release/Balajitechlabs/quickdash?style=for-the-badge&label=RELEASE&labelColor=0d1117&color=21262d" alt="Latest Release" /></a>
-<a href="https://github.com/Balajitechlabs/quickdash/releases"><img src="https://img.shields.io/github/downloads/Balajitechlabs/quickdash/total?style=for-the-badge&label=DOWNLOADS&labelColor=0d1117&color=21262d" alt="Total Downloads" /></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-GPL--3.0-21262d?style=for-the-badge&labelColor=0d1117" alt="GPL-3.0" /></a>
-<a href="PRIVACY.md"><img src="https://img.shields.io/badge/PRIVACY-ZERO%20TRACKERS%20%C2%B7%20FOSS-21262d?style=for-the-badge&labelColor=0d1117" alt="FOSS" /></a>
-<img src="https://img.shields.io/badge/ANDROID-8.0%2B%20(API%2026)-21262d?style=for-the-badge&labelColor=0d1117&logo=android&logoColor=white" alt="Android 8.0+" />
-<a href="https://github.com/Balajitechlabs"><img src="https://img.shields.io/badge/BY-%7C%7CBTL%7C%7C%E2%84%A2-21262d?style=for-the-badge&labelColor=0d1117" alt="||BTL||™" /></a>
+<a href="https://github.com/Balajitechlabs/quickdash/releases/latest"><img src="https://img.shields.io/github/v/release/Balajitechlabs/quickdash?style=for-the-badge&label=RELEASE&labelColor=000000&color=ffffff" alt="Latest Release" /></a>
+<a href="https://github.com/Balajitechlabs/quickdash/releases"><img src="https://img.shields.io/github/downloads/Balajitechlabs/quickdash/total?style=for-the-badge&label=DOWNLOADS&labelColor=000000&color=ffffff" alt="Total Downloads" /></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-GPL--3.0-ffffff?style=for-the-badge&labelColor=000000" alt="GPL-3.0" /></a>
+<a href="PRIVACY.md"><img src="https://img.shields.io/badge/PRIVACY-ZERO%20TRACKERS%20%C2%B7%20FOSS-ffffff?style=for-the-badge&labelColor=000000" alt="FOSS" /></a>
+<img src="https://img.shields.io/badge/ANDROID-8.0%2B%20(API%2026)-ffffff?style=for-the-badge&labelColor=000000&logo=android&logoColor=white" alt="Android 8.0+" />
+<a href="https://github.com/Balajitechlabs"><img src="https://img.shields.io/badge/BY-%7C%7CBTL%7C%7C%E2%84%A2-ffffff?style=for-the-badge&labelColor=000000" alt="||BTL||™" /></a>
 </p>
 
 <div align="center">
