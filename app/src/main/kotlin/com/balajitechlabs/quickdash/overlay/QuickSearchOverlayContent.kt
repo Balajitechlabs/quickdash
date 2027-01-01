@@ -22,16 +22,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -44,6 +47,7 @@ import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Search
@@ -89,6 +93,7 @@ import com.balajitechlabs.quickdash.ui.components.kit.QuickDashEntryRipple
 import com.balajitechlabs.quickdash.ui.theme.QuickDashThemeExtras
 import com.balajitechlabs.quickdash.ui.tools.LaunchableApp
 import com.balajitechlabs.quickdash.ui.tools.QrScannerActivity
+import com.balajitechlabs.quickdash.ui.tools.copyToClipboard
 import com.balajitechlabs.quickdash.ui.tools.evaluateQuickMath
 import com.balajitechlabs.quickdash.ui.tools.launchPackage
 import com.balajitechlabs.quickdash.ui.tools.loadAppIconBitmap
@@ -96,7 +101,9 @@ import com.balajitechlabs.quickdash.ui.tools.loadLaunchableApps
 import com.balajitechlabs.quickdash.ui.tools.normalizeLikelyUrl
 import com.balajitechlabs.quickdash.ui.tools.openQuickChat
 import com.balajitechlabs.quickdash.ui.tools.parseQuickPayAmount
+import com.balajitechlabs.quickdash.ui.tools.parseShortenCommand
 import com.balajitechlabs.quickdash.ui.tools.searchInApp
+import com.balajitechlabs.quickdash.ui.tools.shortenUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -128,6 +135,9 @@ fun QuickSearchOverlayContent(
 
     var query by remember { mutableStateOf("") }
     var installedApps by remember { mutableStateOf<List<LaunchableApp>>(emptyList()) }
+    var isShortening by remember { mutableStateOf(false) }
+    var shortenedUrl by remember { mutableStateOf<String?>(null) }
+    val shortenScope = rememberCoroutineScope()
     val focusRequester = remember { FocusRequester() }
     val enterProgress = remember { Animatable(0f) }
 
@@ -150,6 +160,11 @@ fun QuickSearchOverlayContent(
     val mathResult = remember(trimmed) { evaluateQuickMath(trimmed) }
     val payAmount = remember(trimmed) { parseQuickPayAmount(trimmed) }
     val likelyUrl = remember(trimmed) { normalizeLikelyUrl(trimmed) }
+    val shortenTarget = remember(trimmed, likelyUrl) { parseShortenCommand(trimmed) ?: likelyUrl }
+
+    LaunchedEffect(trimmed) {
+        shortenedUrl = null
+    }
 
     val results = buildList {
         if (payAmount != null && prefs.quickPayEnabled) {
@@ -184,6 +199,44 @@ fun QuickSearchOverlayContent(
                             )
                         }
                         onDismiss()
+                    },
+                ),
+            )
+        }
+
+        if (shortenTarget != null) {
+            add(
+                SearchResultPill(
+                    id = "shorten_url",
+                    title = when {
+                        isShortening -> "Shortening URL…"
+                        shortenedUrl != null -> "Copied: $shortenedUrl"
+                        else -> "Shorten URL"
+                    },
+                    subtitle = shortenedUrl ?: shortenTarget,
+                    icon = Icons.Rounded.Link,
+                    badgeContainer = extras.badgeLavender.container,
+                    badgeContent = extras.badgeLavender.content,
+                    onClick = {
+                        val existing = shortenedUrl
+                        if (existing != null) {
+                            copyToClipboard(context, "Shortened URL", existing)
+                            Toast.makeText(context, "Copied $existing", Toast.LENGTH_SHORT).show()
+                            onDismiss()
+                        } else if (!isShortening) {
+                            isShortening = true
+                            shortenScope.launch {
+                                val res = shortenUrl(shortenTarget)
+                                isShortening = false
+                                res.onSuccess { short ->
+                                    shortenedUrl = short
+                                    copyToClipboard(context, "Shortened URL", short)
+                                    Toast.makeText(context, "Shortened & copied: $short", Toast.LENGTH_SHORT).show()
+                                }.onFailure { err ->
+                                    Toast.makeText(context, "Shorten failed: ${err.message}", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
                     },
                 ),
             )
@@ -372,7 +425,7 @@ fun QuickSearchOverlayContent(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .imePadding()
+                .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
                 .graphicsLayer {
                     val p = enterProgress.value
                     alpha = p.coerceIn(0f, 1f)
@@ -545,7 +598,6 @@ fun QuickSearchOverlayContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .navigationBarsPadding()
                         .padding(horizontal = 18.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {

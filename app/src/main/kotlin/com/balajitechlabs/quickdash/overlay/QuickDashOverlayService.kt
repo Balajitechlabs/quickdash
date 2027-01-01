@@ -492,11 +492,18 @@ private fun FloatingPillsOverlayContent(
                 label = "floatTab",
             ) { tab ->
                 when (tab) {
-                    FloatTab.PILLS -> Column(
-                        modifier = Modifier.widthIn(min = 276.dp, max = 356.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    FloatTab.PILLS -> Surface(
+                        modifier = Modifier.widthIn(min = 284.dp, max = 364.dp),
+                        shape = RoundedCornerShape(34.dp),
+                        color = scheme.surfaceContainerLowest.copy(alpha = 0.74f),
+                        shadowElevation = 16.dp,
+                        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.35f)),
                     ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
                         if (prefs.quickPayEnabled) {
                             Surface(
                                 modifier = Modifier
@@ -701,6 +708,7 @@ private fun FloatingPillsOverlayContent(
                                 )
                             }
                         }
+                    }
                     }
 
                     FloatTab.QUICK_PAY -> QuickPayFloatCard(

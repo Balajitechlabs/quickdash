@@ -9,6 +9,11 @@ import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
 import kotlin.math.abs
 
 data class LaunchableApp(
@@ -195,5 +200,46 @@ private class QuickMathParser(private val input: String) {
             error("Unexpected token")
         }
         return x
+    }
+}
+
+fun copyToClipboard(context: Context, label: String, text: String) {
+    context.getSystemService(ClipboardManager::class.java)
+        ?.setPrimaryClip(ClipData.newPlainText(label, text))
+}
+
+fun parseShortenCommand(raw: String): String? {
+    val clean = raw.trim()
+    val candidate = when {
+        clean.startsWith("shorten ", ignoreCase = true) -> clean.substring(8).trim()
+        clean.startsWith("short ", ignoreCase = true) -> clean.substring(6).trim()
+        clean.startsWith("s ", ignoreCase = true) -> clean.substring(2).trim()
+        else -> return null
+    }
+    return normalizeLikelyUrl(candidate)
+}
+
+suspend fun shortenUrl(longUrl: String): Result<String> = withContext(Dispatchers.IO) {
+    runCatching {
+        val normalized = normalizeLikelyUrl(longUrl) ?: longUrl.trim()
+        val encoded = URLEncoder.encode(normalized, "UTF-8")
+        val endpoint = URL("https://is.gd/create.php?format=simple&url=$encoded")
+        val conn = (endpoint.openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 6000
+            readTimeout = 6000
+            setRequestProperty("User-Agent", "QuickDash/Android")
+        }
+        try {
+            val code = conn.responseCode
+            val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                ?.bufferedReader()?.use { it.readText() }?.trim().orEmpty()
+            if (code !in 200..299 || !body.startsWith("http")) {
+                error(body.ifBlank { "HTTP $code" })
+            }
+            body
+        } finally {
+            conn.disconnect()
+        }
     }
 }
