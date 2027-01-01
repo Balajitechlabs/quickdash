@@ -1,12 +1,6 @@
 name: Update README Card
 
 on:
-  push:
-    branches: [master]
-  watch:
-    types: [started]
-  schedule:
-    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:
